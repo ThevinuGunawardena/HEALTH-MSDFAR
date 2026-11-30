@@ -62,9 +62,48 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
     attachmentPreviewUrl: string | null = null;
     attachmentPreviewPdfSrc: SafeResourceUrl | null = null;
     attachmentPreviewMimeType: string | null = null;
-    certificateTitle = 'APPLICATION FOR THE ISSUE OF VETERINARY CERTIFICATE TO EU';
+    certificateTitle = 'APPLICATION FOR THE ISSUE OF VETERINARY CERTIFICATE TO EU/NON EU';
     certificateType: 'EU' | 'NonEU' = 'EU';
     countryId: number | null = null;
+
+    processingModes = [
+        { label: 'WHOLE', value: 'WHOLE' },
+        { label: 'SKIN ON', value: 'SKIN ON' },
+        { label: 'SKIN OFF', value: 'SKIN OFF' },
+        { label: 'HO', value: 'HO' },
+        { label: 'HOSO', value: 'HOSO' }
+    ];
+
+    euCountries = [
+        { name: 'Austria', value: 'AT', label: 'Austria (AT)' },
+        { name: 'Belgium', value: 'BE', label: 'Belgium (BE)' },
+        { name: 'Bulgaria', value: 'BG', label: 'Bulgaria (BG)' },
+        { name: 'Croatia', value: 'HR', label: 'Croatia (HR)' },
+        { name: 'Cyprus', value: 'CY', label: 'Cyprus (CY)' },
+        { name: 'Czech Republic', value: 'CZ', label: 'Czech Republic (CZ)' },
+        { name: 'Denmark', value: 'DK', label: 'Denmark (DK)' },
+        { name: 'Estonia', value: 'EE', label: 'Estonia (EE)' },
+        { name: 'Finland', value: 'FI', label: 'Finland (FI)' },
+        { name: 'France', value: 'FR', label: 'France (FR)' },
+        { name: 'Germany', value: 'DE', label: 'Germany (DE)' },
+        { name: 'Greece', value: 'GR', label: 'Greece (GR)' },
+        { name: 'Hungary', value: 'HU', label: 'Hungary (HU)' },
+        { name: 'Ireland', value: 'IE', label: 'Ireland (IE)' },
+        { name: 'Italy', value: 'IT', label: 'Italy (IT)' },
+        { name: 'Latvia', value: 'LV', label: 'Latvia (LV)' },
+        { name: 'Lithuania', value: 'LT', label: 'Lithuania (LT)' },
+        { name: 'Luxembourg', value: 'LU', label: 'Luxembourg (LU)' },
+        { name: 'Malta', value: 'MT', label: 'Malta (MT)' },
+        { name: 'Netherlands', value: 'NL', label: 'Netherlands (NL)' },
+        { name: 'Poland', value: 'PL', label: 'Poland (PL)' },
+        { name: 'Portugal', value: 'PT', label: 'Portugal (PT)' },
+        { name: 'Romania', value: 'RO', label: 'Romania (RO)' },
+        { name: 'Slovakia', value: 'SK', label: 'Slovakia (SK)' },
+        { name: 'Slovenia', value: 'SI', label: 'Slovenia (SI)' },
+        { name: 'Spain', value: 'ES', label: 'Spain (ES)' },
+        { name: 'Sweden', value: 'SE', label: 'Sweden (SE)' }
+    ];
+    selectedEuCountryIso: string | null = null;
 
     weightUnits = [
         { label: 'Kilograms (kg)', value: 'kg' },
@@ -98,6 +137,10 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
     ) {
         this.form = this.fb.group({
             certificateRequestId: [null],
+            // Header License & Ref
+            operationLicenseValidity: [''],
+            exporterLicenseValidity: [''],
+            hcReferenceDate: [new Date()],
             // Step1
             oldHC: [''],
             newHC: [''],
@@ -107,6 +150,13 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
             supplierNameAddress: [''],
             arrivalAtFactory: [''],
             processingDate: [''],
+            // Step1 Wild Caught Column II
+            landingSite2: [''],
+            boatRegistration2: [''],
+            boatNumber2: [''],
+            supplierNameAddress2: [''],
+            arrivalAtFactory2: [''],
+            processingDate2: [''],
             // Step1 aquaculture
             farmLocation: [''],
             farmOwnerName: [''],
@@ -131,13 +181,27 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
             consigneeAddress: [''],
             consigneePostal: [''],
             consigneeTel: [''],
-            countryOriginISO: [''],
-            regionOriginISO: [''],
+            // 2.3.1 Operator responsible for the consignment
+            operatorName: [''],
+            operatorAddress: [''],
+            operatorPostal: [''],
+            operatorTel: [''],
+            // 2.3.2 Place of Destination
+            placeOfDestinationName: [''],
+            placeOfDestinationAddress: [''],
+            placeOfDestinationPostal: [''],
+            placeOfDestinationTel: [''],
+            // 2.4 - 2.6 Origin & Destination
+            countryOriginName: ['SRI LANKA'],
+            countryOriginISO: ['LK'],
+            regionOriginName: ['INDIAN OCEAN'],
+            regionOriginISO: ['57'],
+            countryDestinationName: [''],
             countryDestinationISO: [''],
             processingEstName: [''],
             processingEstAddress: [''],
             approvalNo: [''],
-            placeOfLoading: [''],
+            placeOfLoading: ['COLOMBO/SRI LANKA'],
             dateOfDeparture: [''],
             // Step3
             transportAeroPlane: [false],
@@ -146,8 +210,16 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
             transportRoadVehicle: [false],
             transportOther: [false],
             transportId: [''],
+            sealNumber: [''],
+            awbNo: [''],
+            billOfLadingNo: [''],
+            invoiceNo: [''],
+            catchCertificateNo: [''],
+            iccatNo: [''],
             docReferences: [''],
             entryBIP: [''],
+            goodsCertifiedAs: ['Human consumption'],
+            finalConsumer: [''],
             descCommon: [''],
             descScientific: [''],
             processingType: [''],
@@ -160,7 +232,7 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
             packagingType: [''],
             containerId: [''],
             products: this.fb.array([this.createProductGroup()]),
-            forHumanConsumption: [''],
+            forHumanConsumption: [true],
             forImportEU: ['EU'],
             natureAquaculture: [false],
             natureWildOrigin: [false],
@@ -169,7 +241,7 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
             treatmentLive: [false],
             netWeight: [''],
             // Step4
-            signatureDate: [''],
+            signatureDate: [new Date()],
             signatureTime: [''],
             signature: [''],
             signatoryName: [''],
@@ -180,8 +252,11 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
             attestation61_3: [true],
             attestation61_4: [true],
             attestation61_5: [true],
+            attestation61_6: [true],
             attestation62_1: [true],
             attestation62_2: [true],
+            attestation62_3: [true],
+            attestation62_4: [true],
             // Payment Slip
             paymentSlip: [''],
             paymentSlipFile: [null]
@@ -204,18 +279,96 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
                 this.certificateType = params['type'];
                 this.form.patchValue({ forImportEU: params['type'] });
                 this.products.at(0)?.patchValue({ forImportEU: params['type'] }, { emitEvent: false });
-                const dest = params['country'] ? String(params['country']).toUpperCase() : params['type'].toUpperCase();
-                this.certificateTitle = params['type'].toUpperCase() === 'EU'
-                    ? 'APPLICATION FOR THE ISSUE OF VETERINARY CERTIFICATE TO EU'
-                    : `APPLICATION FOR THE ISSUE OF HEALTH CERTIFICATE TO ${dest}`;
+                this.certificateTitle = 'APPLICATION FOR THE ISSUE OF VETERINARY CERTIFICATE TO EU/NON EU';
             }
             if (params['countryId']) {
                 this.countryId = Number(params['countryId']);
             }
-            if (params['country']) {
-                if (this.certificateType !== 'EU') {
-                    this.certificateTitle = `APPLICATION FOR THE ISSUE OF HEALTH CERTIFICATE TO ${String(params['country']).toUpperCase()}`;
-                    this.form.patchValue({ countryDestinationISO: params['country'] });
+            const euMemberMap: Record<string, string> = {
+                AT: 'Austria',
+                BE: 'Belgium',
+                BG: 'Bulgaria',
+                HR: 'Croatia',
+                CY: 'Cyprus',
+                CZ: 'Czech Republic',
+                DK: 'Denmark',
+                EE: 'Estonia',
+                FI: 'Finland',
+                FR: 'France',
+                DE: 'Germany',
+                GR: 'Greece',
+                HU: 'Hungary',
+                IE: 'Ireland',
+                IT: 'Italy',
+                LV: 'Latvia',
+                LT: 'Lithuania',
+                LU: 'Luxembourg',
+                MT: 'Malta',
+                NL: 'Netherlands',
+                PL: 'Poland',
+                PT: 'Portugal',
+                RO: 'Romania',
+                SK: 'Slovakia',
+                SI: 'Slovenia',
+                ES: 'Spain',
+                SE: 'Sweden'
+            };
+
+            let detectedEuIso = params['euCountryCode'] ? String(params['euCountryCode']).trim().toUpperCase() : '';
+            if (!detectedEuIso && params['ref']) {
+                const refClean = String(params['ref']).trim().replace(/^\*/, '');
+                const refParts = refClean.split('-');
+                if (refParts.length >= 5 && refParts[0].toUpperCase() === 'HC' && refParts[2].toUpperCase() === 'EU') {
+                    detectedEuIso = refParts[3].toUpperCase();
+                }
+            }
+
+            if (detectedEuIso) {
+                this.selectedEuCountryIso = detectedEuIso;
+                const euName = euMemberMap[detectedEuIso] || params['country'] || 'European Union';
+                this.form.patchValue({
+                    countryDestinationName: euName,
+                    countryDestinationISO: detectedEuIso,
+                    forImportEU: `EU (${euName} - ${detectedEuIso})`
+                });
+            } else if (params['country']) {
+                const countryStr = String(params['country']).trim();
+                const isoMap: Record<string, string> = {
+                    'european union': 'EU',
+                    'eu': 'EU',
+                    'armenia': 'AM',
+                    'australia': 'AU',
+                    'brazil': 'BR',
+                    'canada': 'CA',
+                    'china': 'CN',
+                    'hong kong': 'HK',
+                    'india': 'IN',
+                    'indonesia': 'ID',
+                    'israel': 'IL',
+                    'japan': 'JP',
+                    'kazakhstan': 'KZ',
+                    'kuwait': 'KW',
+                    'malaysia': 'MY',
+                    'maldives': 'MV',
+                    'new zealand': 'NZ',
+                    'russia': 'RU',
+                    'saudi arabia': 'SA',
+                    'south africa': 'ZA',
+                    'taiwan': 'TW',
+                    'ukraine': 'UA',
+                    'united kingdom': 'GB',
+                    'uk': 'GB',
+                    'united states of america': 'US',
+                    'united states': 'US',
+                    'usa': 'US'
+                };
+                const mappedIso = isoMap[countryStr.toLowerCase()] || (countryStr.length <= 10 ? countryStr : countryStr.substring(0, 2).toUpperCase());
+                this.form.patchValue({
+                    countryDestinationName: countryStr,
+                    forImportEU: countryStr
+                });
+                if (!this.form.get('countryDestinationISO')?.value) {
+                    this.form.patchValue({ countryDestinationISO: mappedIso });
                 }
             }
             const userRole = (this.authService.getUserRole() || '').toLowerCase();
@@ -415,7 +568,21 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
     }
 
     private mapSavedFormToViewModel(savedForm: VetFormFieldResponse) {
-        const dateFields = new Set(['arrivalAtFactory', 'processingDate', 'harvestDate', 'arrivalTimeProduct', 'arrivalConsignment', 'dateOfDeparture', 'signatureDate', 'signatureTime']);
+        const dateFields = new Set([
+            'operationLicenseValidity',
+            'exporterLicenseValidity',
+            'hcReferenceDate',
+            'arrivalAtFactory',
+            'processingDate',
+            'arrivalAtFactory2',
+            'processingDate2',
+            'harvestDate',
+            'arrivalTimeProduct',
+            'arrivalConsignment',
+            'dateOfDeparture',
+            'signatureDate',
+            'signatureTime'
+        ]);
 
         const patch: Record<string, unknown> = {};
 
@@ -455,9 +622,64 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
         if (this.step > 1) this.step--;
     }
 
+    onEuCountrySelectionChange(isoVal: string | null) {
+        if (!isoVal || this.viewOnly) return;
+        const iso = isoVal.trim().toUpperCase();
+        const euObj = this.euCountries.find((c) => c.value === iso);
+        if (!euObj) return;
+
+        this.selectedEuCountryIso = iso;
+        this.form.patchValue({
+            countryDestinationName: euObj.name,
+            countryDestinationISO: iso,
+            forImportEU: `EU (${euObj.name} - ${iso})`
+        });
+
+        if (this.referenceNumber) {
+            const isRep = this.referenceNumber.trim().startsWith('*');
+            const clean = this.referenceNumber.trim().replace(/^\*/, '');
+            const parts = clean.split('-');
+            if (parts.length === 4 && parts[0].toUpperCase() === 'HC' && parts[2].toUpperCase() === 'EU') {
+                this.referenceNumber = `${isRep ? '*' : ''}HC-${parts[1]}-EU-${iso}-${parts[3]}`;
+                this.form.patchValue({ newHC: this.referenceNumber });
+            } else if (parts.length === 5 && parts[0].toUpperCase() === 'HC' && parts[2].toUpperCase() === 'EU') {
+                this.referenceNumber = `${isRep ? '*' : ''}HC-${parts[1]}-EU-${iso}-${parts[4]}`;
+                this.form.patchValue({ newHC: this.referenceNumber });
+            }
+        }
+
+        const reqId = Number(this.form.get('certificateRequestId')?.value);
+        if (Number.isInteger(reqId) && reqId > 0) {
+            this.certificateRequestService.updateEuCountryCode(reqId, iso).subscribe({
+                next: (res) => {
+                    if (res?.referenceNumber) {
+                        this.referenceNumber = res.referenceNumber;
+                        this.form.patchValue({ newHC: res.referenceNumber });
+                    }
+                }
+            });
+        }
+    }
+
     validateStep(stepNumber: number): boolean {
         if (this.viewOnly) return true;
         const val = this.form.value;
+
+        if (stepNumber === 1) {
+            const rawProducts = this.products.getRawValue();
+            const hasProductDesc = rawProducts.some(
+                (p: any) => (p.descCommon && p.descCommon.trim()) || (p.descScientific && p.descScientific.trim()) || (p.hsCode && p.hsCode.trim())
+            );
+            if (!hasProductDesc) {
+                this.messageService.add({
+                    severity: 'warn',
+                    summary: 'Required Field',
+                    detail: 'Please describe at least one fish/seafood commodity in Step 1.'
+                });
+                return false;
+            }
+            return true;
+        }
 
         if (stepNumber === 2) {
             if (!val.consignorName || !val.consignorName.trim()) {
@@ -480,18 +702,6 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
         }
 
         if (stepNumber === 3) {
-            const rawProducts = this.products.getRawValue();
-            const hasProductDesc = rawProducts.some(
-                (p: any) => (p.descCommon && p.descCommon.trim()) || (p.descScientific && p.descScientific.trim()) || (p.hsCode && p.hsCode.trim())
-            );
-            if (!hasProductDesc) {
-                this.messageService.add({
-                    severity: 'warn',
-                    summary: 'Required Field',
-                    detail: 'Please describe at least one fish/seafood commodity in Step 3.'
-                });
-                return false;
-            }
             return true;
         }
 
@@ -535,6 +745,10 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
     }
 
     private validateFormFields(): boolean {
+        if (!this.validateStep(1)) {
+            this.step = 1;
+            return false;
+        }
         if (!this.validateStep(2)) {
             this.step = 2;
             return false;
@@ -1079,12 +1293,28 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
         productGroup.patchValue(patch, { emitEvent: false });
     }
 
+    private toDateOrEmpty(val: unknown): Date | string | null {
+        if (!val) return null;
+        if (val instanceof Date) return val;
+        if (typeof val === 'string') {
+            const parsed = new Date(val);
+            if (!Number.isNaN(parsed.getTime())) {
+                return parsed;
+            }
+        }
+        return null;
+    }
+
     private createProductGroup(initialValue?: Partial<Record<string, unknown>>) {
         return this.fb.group({
             descCommon: [String(initialValue?.['descCommon'] ?? '')],
             descScientific: [String(initialValue?.['descScientific'] ?? '')],
             processingType: [String(initialValue?.['processingType'] ?? '')],
             hsCode: [String(initialValue?.['hsCode'] ?? '')],
+            cnCodeTitles: [String(initialValue?.['cnCodeTitles'] ?? '')],
+            productProcessingDate: [this.toDateOrEmpty(initialValue?.['productProcessingDate'])],
+            containerizationDate: [this.toDateOrEmpty(initialValue?.['containerizationDate'])],
+            processingMode: [String(initialValue?.['processingMode'] ?? '')],
             temperatureAmbient: [Boolean(initialValue?.['temperatureAmbient'])],
             temperatureChilled: [Boolean(initialValue?.['temperatureChilled'])],
             temperatureFrozen: [Boolean(initialValue?.['temperatureFrozen'])],
@@ -1092,15 +1322,21 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
             numPackages: [String(initialValue?.['numPackages'] ?? '')],
             packagingType: [String(initialValue?.['packagingType'] ?? '')],
             containerId: [String(initialValue?.['containerId'] ?? '')],
-            forHumanConsumption: [Boolean(initialValue?.['forHumanConsumption'])],
+            forHumanConsumption: [Boolean(initialValue?.['forHumanConsumption'] ?? true)],
             forImportEU: [String(initialValue?.['forImportEU'] ?? this.form?.get('forImportEU')?.value ?? 'EU')],
             natureAquaculture: [Boolean(initialValue?.['natureAquaculture'])],
             natureWildOrigin: [Boolean(initialValue?.['natureWildOrigin'])],
             treatmentChilled: [Boolean(initialValue?.['treatmentChilled'])],
             treatmentFrozen: [Boolean(initialValue?.['treatmentFrozen'])],
             treatmentLive: [Boolean(initialValue?.['treatmentLive'])],
+            treatmentFresh: [Boolean(initialValue?.['treatmentFresh'])],
+            treatmentDry: [Boolean(initialValue?.['treatmentDry'])],
             netWeight: [String(initialValue?.['netWeight'] ?? '')],
-            netWeightUnit: [String(initialValue?.['netWeightUnit'] ?? 'kg')]
+            netWeightUnit: [String(initialValue?.['netWeightUnit'] ?? 'kg')],
+            grossWeight: [String(initialValue?.['grossWeight'] ?? '')],
+            grossWeightUnit: [String(initialValue?.['grossWeightUnit'] ?? 'kg')],
+            lotNumber: [String(initialValue?.['lotNumber'] ?? '')],
+            bestBeforeDate: [this.toDateOrEmpty(initialValue?.['bestBeforeDate'])]
         });
     }
 
@@ -1164,29 +1400,47 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
 
     private syncLegacyProductFields() {
         const firstProduct = this.products.at(0)?.value ?? {};
+        const derivedProcessingType =
+            firstProduct.processingType ||
+            (firstProduct.treatmentLive ? 'Live' : '') ||
+            (firstProduct.treatmentFresh ? 'Fresh' : '') ||
+            (firstProduct.treatmentChilled ? 'Chilled' : '') ||
+            (firstProduct.treatmentFrozen ? 'Frozen' : '') ||
+            (firstProduct.treatmentDry ? 'Dry' : '');
+
+        const formVal = this.form.getRawValue();
+        const docParts = [
+            formVal.awbNo ? `AWB: ${formVal.awbNo}` : '',
+            formVal.billOfLadingNo ? `B/L: ${formVal.billOfLadingNo}` : '',
+            formVal.invoiceNo ? `INV: ${formVal.invoiceNo}` : '',
+            formVal.catchCertificateNo ? `CC: ${formVal.catchCertificateNo}` : '',
+            formVal.iccatNo ? `ICCAT: ${formVal.iccatNo}` : ''
+        ].filter(Boolean);
+        const combinedDocRefs = docParts.length > 0 ? docParts.join(' | ') : (formVal.docReferences ?? '');
 
         this.form.patchValue(
             {
                 descCommon: firstProduct.descCommon ?? '',
                 descScientific: firstProduct.descScientific ?? '',
-                processingType: firstProduct.processingType ?? '',
+                processingType: derivedProcessingType,
                 hsCode: firstProduct.hsCode ?? '',
                 temperatureAmbient: Boolean(firstProduct.temperatureAmbient),
                 temperatureChilled: Boolean(firstProduct.temperatureChilled),
                 temperatureFrozen: Boolean(firstProduct.temperatureFrozen),
-                quantity: firstProduct.quantity ?? '',
+                quantity: firstProduct.quantity || firstProduct.grossWeight || firstProduct.netWeight || '',
                 numPackages: firstProduct.numPackages ?? '',
                 packagingType: firstProduct.packagingType ?? '',
-                containerId: firstProduct.containerId ?? '',
-                forHumanConsumption: Boolean(firstProduct.forHumanConsumption),
-                forImportEU: firstProduct.forImportEU ?? 'EU',
+                containerId: formVal.containerId || firstProduct.containerId || '',
+                forHumanConsumption: Boolean(formVal.forHumanConsumption ?? firstProduct.forHumanConsumption ?? true),
+                forImportEU: formVal.forImportEU || firstProduct.forImportEU || 'EU',
                 natureAquaculture: Boolean(firstProduct.natureAquaculture),
                 natureWildOrigin: Boolean(firstProduct.natureWildOrigin),
                 treatmentChilled: Boolean(firstProduct.treatmentChilled),
                 treatmentFrozen: Boolean(firstProduct.treatmentFrozen),
                 treatmentLive: Boolean(firstProduct.treatmentLive),
                 netWeight: firstProduct.netWeight ?? '',
-                netWeightUnit: firstProduct.netWeightUnit ?? 'kg'
+                netWeightUnit: firstProduct.netWeightUnit ?? 'kg',
+                docReferences: combinedDocRefs
             },
             { emitEvent: false }
         );

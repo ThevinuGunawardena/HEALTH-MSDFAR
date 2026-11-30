@@ -2,7 +2,7 @@
   width: 90%;
   max-width: 900px;
   margin: auto;
-  font-family: 'InterDisplay', Helvetica, Arial, sans-serif;
+  font-family: 'Times New Roman', Times, serif;
   border: 1px solid #000;
   padding: 20px;
   margin-top: 20px;
@@ -347,4 +347,9 @@ textarea {
   .radio-group > .flex label {
     margin-left: 6px;
   }
+}
+
+.italic,
+input[formcontrolname="descScientific" i] {
+  font-style: italic !important;
 }

@@ -14,6 +14,14 @@ namespace MEA.Server.Data
 
         public const string OfficialSignatureSvg = "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"220\" height=\"80\" viewBox=\"0 0 220 80\"><path d=\"M 15 55 Q 35 15, 55 45 T 90 35 T 120 50 Q 145 10, 160 45 T 195 40 M 45 45 Q 90 70, 180 50\" fill=\"none\" stroke=\"%231e3a8a\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
 
+        public static readonly byte[] SamplePaymentSlipPngBytes = new byte[] {
+            0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+            0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+            0xDE, 0x00, 0x00, 0x00, 0x0C, 0x49, 0x44, 0x41, 0x54, 0x08, 0xD7, 0x63, 0xF8, 0xCF, 0xC0, 0x00,
+            0x00, 0x03, 0x01, 0x01, 0x00, 0x18, 0xDD, 0x8D, 0xB0, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E,
+            0x44, 0xAE, 0x42, 0x60, 0x82
+        };
+
         public static async Task SeedAllAsync(AppDbContext context, UserManager<AppUser> userManager)
         {
             var companyUser = await userManager.FindByEmailAsync("company@gmail.com");
@@ -197,6 +205,9 @@ namespace MEA.Server.Data
                 // Seed Specific Country Certificate
                 await SeedCountryCertificateAsync(context, cfg.Code, req.Id, refNumber, companyUser.Id, adminUser.Id, cfg.Name, cfg.Iso);
             }
+
+            // Seed submitted Chinese requests with payment slip file, products and complete data
+            await SeedChinaSubmittedRequestsAsync(context, companyUser.Id, adminUser.Id);
         }
 
         private static async Task SeedCountryCertificateAsync(
@@ -1300,6 +1311,290 @@ namespace MEA.Server.Data
                         await context.SaveChangesAsync();
                     }
                     break;
+            }
+        }
+
+        private static async Task SeedChinaSubmittedRequestsAsync(AppDbContext context, string companyUserId, string adminUserId)
+        {
+            var chinaCountry = await context.Countries.FirstOrDefaultAsync(c => c.Name == "China");
+            if (chinaCountry == null)
+            {
+                chinaCountry = new Country { Name = "China" };
+                context.Countries.Add(chinaCountry);
+                await context.SaveChangesAsync();
+            }
+
+            var slipBytes = SamplePaymentSlipPngBytes;
+
+            // 1. Ensure HC-2026-CH-001 (Confirmed) has payment slip, products, and complete attachment rows
+            var req1 = await context.CertificateRequests.FirstOrDefaultAsync(r => r.ReferenceNumber == "HC-2026-CH-001");
+            if (req1 != null)
+            {
+                req1.CreatedAt = DateTime.UtcNow.AddMinutes(-5);
+                var vet1 = await context.VetCertificateForms.Include(v => v.Products).FirstOrDefaultAsync(v => v.CertificateRequestId == req1.Id);
+                if (vet1 != null)
+                {
+                    if (vet1.PaymentSlipFile == null || vet1.PaymentSlipFile.Length == 0)
+                    {
+                        vet1.PaymentSlipFile = slipBytes;
+                    }
+                    if (vet1.Products == null || vet1.Products.Count == 0)
+                    {
+                        context.VetCertificateProducts.AddRange(
+                            new VetCertificateProduct
+                            {
+                                VetCertificateFormId = vet1.Id,
+                                ProductOrder = 1,
+                                DescCommon = "CHILLED GROUPER FISH",
+                                DescScientific = "Epinephelus malabaricus",
+                                ProcessingType = "Chilled Whole Round",
+                                HsCode = "0302.89.00",
+                                Quantity = "1,250 KG",
+                                NetWeight = "1250",
+                                NumPackages = "65",
+                                PackagingType = "Boxes",
+                                TemperatureChilled = true,
+                                TreatmentChilled = true,
+                                NatureWildOrigin = true,
+                                ForHumanConsumption = true
+                            },
+                            new VetCertificateProduct
+                            {
+                                VetCertificateFormId = vet1.Id,
+                                ProductOrder = 2,
+                                DescCommon = "CHILLED CHINESE POMFRET FISH",
+                                DescScientific = "Pampus chinensis",
+                                ProcessingType = "Chilled Whole Round",
+                                HsCode = "0302.89.00",
+                                Quantity = "1,250 KG",
+                                NetWeight = "1250",
+                                NumPackages = "60",
+                                PackagingType = "Boxes",
+                                TemperatureChilled = true,
+                                TreatmentChilled = true,
+                                NatureWildOrigin = true,
+                                ForHumanConsumption = true
+                            }
+                        );
+                    }
+                    await context.SaveChangesAsync();
+                }
+
+                var ch1 = await context.ChCertificates.Include(c => c.Attachments).FirstOrDefaultAsync(c => c.CertificateRequestId == req1.Id);
+                if (ch1 != null)
+                {
+                    ch1.NumberOfPackages = "125 Boxes";
+                    ch1.NetWeight = "2500.00 kg";
+                    ch1.WildCaughtBool = true;
+                    ch1.Aquacultured = false;
+                    ch1.ScientificName = "Epinephelus malabaricus";
+                    ch1.LatinName = "Epinephelus malabaricus";
+                    if (ch1.Attachments == null || ch1.Attachments.Count == 0)
+                    {
+                        ch1.Attachments.Add(new ChAttachment { Product = "CHILLED GROUPER FISH (Epinephelus malabaricus)", NetWeight = 1250, NumberOfBoxes = 65 });
+                        ch1.Attachments.Add(new ChAttachment { Product = "CHILLED CHINESE POMFRET FISH (Pampus chinensis)", NetWeight = 1250, NumberOfBoxes = 60 });
+                    }
+                    await context.SaveChangesAsync();
+                }
+            }
+
+            // 2. Ensure HC-2026-CH-002 (Fresh Pending Request with Payment Slip & Submitted Data) exists
+            var req2 = await context.CertificateRequests.FirstOrDefaultAsync(r => r.ReferenceNumber == "HC-2026-CH-002");
+            if (req2 == null)
+            {
+                req2 = new CertificateRequest
+                {
+                    ReferenceNumber = "HC-2026-CH-002",
+                    CertificateType = CertificateType.NonEU,
+                    CountryId = chinaCountry.Id,
+                    CompanyUserId = companyUserId,
+                    Status = CertificateStatus.Pending,
+                    CreatedAt = DateTime.UtcNow
+                };
+                context.CertificateRequests.Add(req2);
+                await context.SaveChangesAsync();
+            }
+            else
+            {
+                req2.CreatedAt = DateTime.UtcNow;
+            }
+
+            var vet2 = await context.VetCertificateForms.Include(v => v.Products).FirstOrDefaultAsync(v => v.CertificateRequestId == req2.Id);
+            if (vet2 == null)
+            {
+                vet2 = new VetCertificateForm
+                {
+                    CertificateRequestId = req2.Id,
+                    CompanyUserId = companyUserId,
+                    CreatedAt = req2.CreatedAt,
+                    PaymentSlipFile = slipBytes,
+                    ConsignorName = "OCEANIC EXPORTS (PVT) LTD",
+                    ConsignorAddress = "NO. 124, HARBOUR ROAD, MUTWAL, COLOMBO 15, SRI LANKA",
+                    ConsignorPostal = "01500",
+                    ConsignorTel = "+94 11 243 5678",
+                    ConsigneeName = "SHENZHEN MARINE FOODS IMPORT & EXPORT CO., LTD",
+                    ConsigneeAddress = "NO. 88, YANTIAN PORT LOGISTICS PARK, SHENZHEN, GUANGDONG, CHINA",
+                    ConsigneePostal = "518081",
+                    ConsigneeTel = "+86 755 8822 3344",
+                    CountryOrigin = "SRI LANKA",
+                    CountryOriginISO = "LK",
+                    CountryDestinationISO = "CN",
+                    ProcessingEstName = "OCEANIC EXPORTS FISH PROCESSING FACILITY",
+                    ProcessingEstAddress = "MUTWAL FISHERY HARBOUR COMPLEX, COLOMBO 15",
+                    ApprovalNo = "DFAR/FQC/PP/042",
+                    PlaceOfLoading = "BANDARANAIKE INTERNATIONAL AIRPORT (CMB)",
+                    DateOfDeparture = DateTime.UtcNow.AddDays(1),
+                    TransportAeroPlane = true,
+                    TransportId = "AIR FLIGHT CX-610",
+                    DescCommon = "CHILLED YELLOWFIN TUNA & SWORDFISH",
+                    DescScientific = "Thunnus albacares / Xiphias gladius",
+                    ProcessingType = "Chilled Whole Round / Fresh Loins",
+                    HsCode = "0302.32.00",
+                    TemperatureChilled = true,
+                    Quantity = "3,600 KG",
+                    NetWeight = "3600",
+                    NumPackages = "180 Boxes",
+                    PackagingType = "Boxes",
+                    ContainerId = "DFAR-LK-9921",
+                    ForHumanConsumption = true,
+                    ForImportEU = "No",
+                    NatureWildOrigin = true,
+                    ProductTypeWildCaught = true,
+                    ProductTypeAquaculture = false,
+                    TreatmentChilled = true,
+                    SignatoryName = "Dr. N. Fernando",
+                    Designation = "Authorized Fish Inspection Veterinarian",
+                    SignatureDate = DateTime.UtcNow,
+                    SignatureTime = DateTime.UtcNow,
+                    Signature = OfficialSignatureSvg,
+                    Attestation61_1 = true,
+                    Attestation61_2 = true,
+                    Attestation61_3 = true,
+                    Attestation61_4 = true,
+                    Attestation61_5 = true,
+                    Attestation62_1 = true,
+                    Attestation62_2 = true
+                };
+                context.VetCertificateForms.Add(vet2);
+                await context.SaveChangesAsync();
+            }
+            else
+            {
+                vet2.PaymentSlipFile = slipBytes;
+                await context.SaveChangesAsync();
+            }
+
+            if (!await context.VetCertificateProducts.AnyAsync(p => p.VetCertificateFormId == vet2.Id))
+            {
+                context.VetCertificateProducts.AddRange(
+                    new VetCertificateProduct
+                    {
+                        VetCertificateFormId = vet2.Id,
+                        ProductOrder = 1,
+                        DescCommon = "CHILLED YELLOWFIN TUNA LOINS",
+                        DescScientific = "Thunnus albacares",
+                        ProcessingType = "Chilled Fresh Loins",
+                        HsCode = "0302.32.00",
+                        Quantity = "2,000 KG",
+                        NetWeight = "2000",
+                        NumPackages = "100",
+                        PackagingType = "Boxes",
+                        TemperatureChilled = true,
+                        TreatmentChilled = true,
+                        NatureWildOrigin = true,
+                        ForHumanConsumption = true
+                    },
+                    new VetCertificateProduct
+                    {
+                        VetCertificateFormId = vet2.Id,
+                        ProductOrder = 2,
+                        DescCommon = "CHILLED SWORDFISH STEAKS",
+                        DescScientific = "Xiphias gladius",
+                        ProcessingType = "Chilled Fresh Steaks",
+                        HsCode = "0302.40.00",
+                        Quantity = "1,600 KG",
+                        NetWeight = "1600",
+                        NumPackages = "80",
+                        PackagingType = "Boxes",
+                        TemperatureChilled = true,
+                        TreatmentChilled = true,
+                        NatureWildOrigin = true,
+                        ForHumanConsumption = true
+                    }
+                );
+                await context.SaveChangesAsync();
+            }
+
+            var ch2 = await context.ChCertificates.Include(c => c.Attachments).FirstOrDefaultAsync(c => c.CertificateRequestId == req2.Id);
+            if (ch2 == null)
+            {
+                ch2 = new ChCertificate
+                {
+                    CertificateRequestId = req2.Id,
+                    CompanyUserId = companyUserId,
+                    CreatedAt = DateTime.UtcNow,
+                    RefNumber = "HC-2026-CH-002",
+                    CertificateType = "attachment",
+                    CountryOfExport = "SRI LANKA",
+                    CountryOfProduction = "SRI LANKA",
+                    CompetentAuthority = "DEPARTMENT OF FISHERIES & AQUATIC RESOURCES",
+                    DepartmentOfIssuance = "FISH INSPECTION AND QUALITY CONTROL DIVISION",
+                    CommodityName = "CHILLED YELLOWFIN TUNA & SWORDFISH",
+                    ScientificName = "Thunnus albacares / Xiphias gladius",
+                    LatinName = "Thunnus albacares / Xiphias gladius",
+                    Number = "180",
+                    NumberOfPackages = "180 Boxes",
+                    NetWeight = "3600.00 kg",
+                    ProductionDate = DateTime.UtcNow.AddDays(-1),
+                    LotNumber = "LOT-2026-CH-02",
+                    OriginRawMaterialsCountry = "SRI LANKA",
+                    ProcessingType = "Chilled Whole Round / Loins",
+                    ProductionMode = "Wild Caught",
+                    WildCaughtBool = true,
+                    Aquacultured = false,
+                    CatchArea = "FAO 57 - Eastern Indian Ocean",
+                    ProcessingPlantNameAddress = "OCEANIC EXPORTS FISH PROCESSING FACILITY, MUTWAL, COLOMBO 15",
+                    ProcessingPlantRegNo = "DFAR/FQC/PP/042",
+                    PackagingEnterpriseName = "OCEANIC PACKAGING DIVISION",
+                    PackagingEnterpriseAddress = "MUTWAL FISHERY HARBOUR, COLOMBO",
+                    PackagingEnterpriseRegNumber = "DFAR/FQC/PK/042",
+                    ConsignorName = "OCEANIC EXPORTS (PVT) LTD",
+                    ConsignorAddress = "NO. 124, HARBOUR ROAD, COLOMBO 15, SRI LANKA",
+                    ConsigneeName = "SHENZHEN MARINE FOODS IMPORT & EXPORT CO., LTD",
+                    ConsigneeAddress = "NO. 88, YANTIAN PORT LOGISTICS PARK, SHENZHEN, GUANGDONG, CHINA",
+                    PlaceOfDispatch = "COLOMBO",
+                    PlaceOfDestination = "SHENZHEN PORT",
+                    TransportAeroPlane = true,
+                    FlightNumber = "CX 610",
+                    ContainerNumber = "CONT-SZ-8877",
+                    SealNumber = "SEAL-SZ-1122",
+                    DateOfDeparture = DateTime.UtcNow.AddDays(1),
+                    PortOfDeparture = "BANDARANAIKE INT'L AIRPORT (CMB)",
+                    PlaceOfIssue = "COLOMBO",
+                    DateOfIssue = DateTime.UtcNow,
+                    OfficialStamp = OfficialStampSvg,
+                    SignatoryUserId = adminUserId,
+                    SignatoryName = "Dr. N. Fernando",
+                    Qualification = "Authorized Fish Inspection Veterinarian"
+                };
+
+                ch2.Attachments.Add(new ChAttachment { Product = "CHILLED YELLOWFIN TUNA LOINS (Thunnus albacares)", NetWeight = 2000, NumberOfBoxes = 100 });
+                ch2.Attachments.Add(new ChAttachment { Product = "CHILLED SWORDFISH STEAKS (Xiphias gladius)", NetWeight = 1600, NumberOfBoxes = 80 });
+                context.ChCertificates.Add(ch2);
+                await context.SaveChangesAsync();
+            }
+            else
+            {
+                ch2.NumberOfPackages = "180 Boxes";
+                ch2.NetWeight = "3600.00 kg";
+                ch2.WildCaughtBool = true;
+                ch2.Aquacultured = false;
+                if (ch2.Attachments == null || ch2.Attachments.Count == 0)
+                {
+                    ch2.Attachments.Add(new ChAttachment { Product = "CHILLED YELLOWFIN TUNA LOINS (Thunnus albacares)", NetWeight = 2000, NumberOfBoxes = 100 });
+                    ch2.Attachments.Add(new ChAttachment { Product = "CHILLED SWORDFISH STEAKS (Xiphias gladius)", NetWeight = 1600, NumberOfBoxes = 80 });
+                }
+                await context.SaveChangesAsync();
             }
         }
     }

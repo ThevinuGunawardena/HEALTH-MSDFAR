@@ -32,6 +32,12 @@ obj*
 .vs/
 **/.vs/
 Generated_Code/
+.local/
+**/.local/
+.nuget/
+**/.nuget/
+Library/
+**/Library/
 
 # Yii2 / PHP Runtime, Logs, & Asset Cache
 **/runtime/*

@@ -147,12 +147,12 @@ export class ChCertificateComponent implements OnInit {
             processingType: [''],
             productionMode: [''],
             aquacultured: [false],
-            wildCaughtBool: [false],
+            wildCaughtBool: [true],
             productiveWaterArea: [''],
             aquacultureArea: [''],
             catchArea: [''],
-            artificialCulture: [''],
-            wildCaught: [''],
+            artificialCulture: ['no'],
+            wildCaught: ['yes'],
 
             // Section IV (Establishments)
             aquacultureFarmApprovedReg: [''],
@@ -216,6 +216,133 @@ export class ChCertificateComponent implements OnInit {
         this.form.get('viewMode')?.valueChanges.subscribe((mode: 'attachment' | 'single' | 'live') => {
             this.viewMode = mode;
             this.adjustFieldsForMode(mode);
+        });
+
+        this.setupRadioListeners();
+        this.setupAttachmentListeners();
+    }
+
+    private setupAttachmentListeners(): void {
+        this.attachments.valueChanges.subscribe(() => {
+            this.syncTotalsFromAttachments();
+        });
+    }
+
+    private syncTotalsFromAttachments(): void {
+        const totalBoxes = this.calculateTotalBoxes();
+        const totalWeight = this.calculateTotalWeight();
+        const curPkg = (this.form.get('numberOfPackages')?.value || '').trim();
+        const curWt = (this.form.get('netWeight')?.value || '').trim();
+
+        if (totalBoxes > 0 && (!curPkg || curPkg.toUpperCase().includes('ATTACHMENT') || /\d+\s*(Boxes|Cartons|Pallets|Packages|CTNS)/i.test(curPkg))) {
+            const match = curPkg.match(/[a-zA-Z]+/g);
+            const unit = match ? match.join(' ') : 'Boxes';
+            this.form.patchValue({ numberOfPackages: `${totalBoxes} ${unit}` }, { emitEvent: false });
+        }
+        if (totalWeight > 0 && (!curWt || curWt.toUpperCase().includes('ATTACHMENT') || /\d+(\.\d+)?\s*kg/i.test(curWt))) {
+            this.form.patchValue({ netWeight: `${totalWeight.toFixed(2)} kg` }, { emitEvent: false });
+        }
+    }
+
+    onAquaculturedChange(val: boolean): void {
+        this.form.patchValue({
+            aquacultured: val,
+            wildCaughtBool: !val,
+            artificialCulture: val ? 'yes' : 'no',
+            wildCaught: val ? 'no' : 'yes'
+        });
+    }
+
+    onWildCaughtBoolChange(val: boolean): void {
+        this.form.patchValue({
+            wildCaughtBool: val,
+            aquacultured: !val,
+            wildCaught: val ? 'yes' : 'no',
+            artificialCulture: val ? 'no' : 'yes'
+        });
+    }
+
+    onArtificialCultureChange(val: 'yes' | 'no'): void {
+        const isYes = val === 'yes';
+        this.form.patchValue({
+            artificialCulture: val,
+            wildCaught: isYes ? 'no' : 'yes',
+            aquacultured: isYes,
+            wildCaughtBool: !isYes
+        });
+    }
+
+    onWildCaughtChange(val: 'yes' | 'no'): void {
+        const isYes = val === 'yes';
+        this.form.patchValue({
+            wildCaught: val,
+            artificialCulture: isYes ? 'no' : 'yes',
+            wildCaughtBool: isYes,
+            aquacultured: !isYes
+        });
+    }
+
+    private setupRadioListeners(): void {
+        this.form.get('aquacultured')?.valueChanges.subscribe((val) => {
+            if (val === null || val === undefined) return;
+            const opp = !val;
+            if (this.form.get('wildCaughtBool')?.value !== opp) {
+                this.form.get('wildCaughtBool')?.setValue(opp, { emitEvent: false });
+            }
+            const ac = val ? 'yes' : 'no';
+            if (this.form.get('artificialCulture')?.value !== ac) {
+                this.form.get('artificialCulture')?.setValue(ac, { emitEvent: false });
+            }
+            const wc = val ? 'no' : 'yes';
+            if (this.form.get('wildCaught')?.value !== wc) {
+                this.form.get('wildCaught')?.setValue(wc, { emitEvent: false });
+            }
+        });
+
+        this.form.get('wildCaughtBool')?.valueChanges.subscribe((val) => {
+            if (val === null || val === undefined) return;
+            const opp = !val;
+            if (this.form.get('aquacultured')?.value !== opp) {
+                this.form.get('aquacultured')?.setValue(opp, { emitEvent: false });
+            }
+            const wc = val ? 'yes' : 'no';
+            if (this.form.get('wildCaught')?.value !== wc) {
+                this.form.get('wildCaught')?.setValue(wc, { emitEvent: false });
+            }
+            const ac = val ? 'no' : 'yes';
+            if (this.form.get('artificialCulture')?.value !== ac) {
+                this.form.get('artificialCulture')?.setValue(ac, { emitEvent: false });
+            }
+        });
+
+        this.form.get('artificialCulture')?.valueChanges.subscribe((val) => {
+            if (!val) return;
+            const isYes = val === 'yes';
+            const wc = isYes ? 'no' : 'yes';
+            if (this.form.get('wildCaught')?.value !== wc) {
+                this.form.get('wildCaught')?.setValue(wc, { emitEvent: false });
+            }
+            if (this.form.get('aquacultured')?.value !== isYes) {
+                this.form.get('aquacultured')?.setValue(isYes, { emitEvent: false });
+            }
+            if (this.form.get('wildCaughtBool')?.value !== !isYes) {
+                this.form.get('wildCaughtBool')?.setValue(!isYes, { emitEvent: false });
+            }
+        });
+
+        this.form.get('wildCaught')?.valueChanges.subscribe((val) => {
+            if (!val) return;
+            const isYes = val === 'yes';
+            const ac = isYes ? 'no' : 'yes';
+            if (this.form.get('artificialCulture')?.value !== ac) {
+                this.form.get('artificialCulture')?.setValue(ac, { emitEvent: false });
+            }
+            if (this.form.get('wildCaughtBool')?.value !== isYes) {
+                this.form.get('wildCaughtBool')?.setValue(isYes, { emitEvent: false });
+            }
+            if (this.form.get('aquacultured')?.value !== !isYes) {
+                this.form.get('aquacultured')?.setValue(!isYes, { emitEvent: false });
+            }
         });
     }
 
@@ -348,6 +475,11 @@ export class ChCertificateComponent implements OnInit {
                                (data.refNumber && !['ffff', 'FFFF', 'Draft'].includes(data.refNumber.trim()) ? data.refNumber : '') ||
                                this.refNumber || '';
 
+                const isAqua = data.aquacultured === true || data.artificialCulture === 'yes' || (data as any).productTypeAquaculture === true;
+                const isWild = data.wildCaughtBool === true || data.wildCaught === 'yes' || (data as any).productTypeWildCaught === true;
+                const finalAqua = isAqua && !isWild;
+                const finalWild = !finalAqua;
+
                 this.form.patchValue({
                     viewMode: mode,
                     refNumber: certNo,
@@ -368,13 +500,13 @@ export class ChCertificateComponent implements OnInit {
                     originRawMaterialsCountry: data.originRawMaterialsCountry || 'SRI LANKA',
                     processingType: data.processingType || 'CHILLED',
                     productionMode: data.productionMode || 'WHOLE FISH',
-                    aquacultured: data.aquacultured ?? false,
-                    wildCaughtBool: data.wildCaughtBool ?? true,
+                    aquacultured: finalAqua,
+                    wildCaughtBool: finalWild,
                     productiveWaterArea: data.productiveWaterArea || 'sea_water',
                     aquacultureArea: data.aquacultureArea || '***',
                     catchArea: data.catchArea || 'FAO 57',
-                    artificialCulture: data.artificialCulture || 'no',
-                    wildCaught: data.wildCaught || 'yes',
+                    artificialCulture: finalAqua ? 'yes' : 'no',
+                    wildCaught: finalWild ? 'yes' : 'no',
 
                     aquacultureFarmApprovedReg: data.aquacultureFarmApprovedReg || '***',
                     fishingVessel: data.fishingVessel || '***',
@@ -438,6 +570,19 @@ export class ChCertificateComponent implements OnInit {
                     this.loadDefaultProducts();
                 }
 
+                // If saved numberOfPackages or netWeight was empty or placeholder "SEE THE ATTACHMENT":
+                const curPkg = (this.form.get('numberOfPackages')?.value || '').trim();
+                const curWt = (this.form.get('netWeight')?.value || '').trim();
+                const totalBoxes = this.calculateTotalBoxes();
+                const totalWeight = this.calculateTotalWeight();
+
+                if (totalBoxes > 0 && (!curPkg || curPkg.toUpperCase().includes('ATTACHMENT'))) {
+                    this.form.patchValue({ numberOfPackages: `${totalBoxes} Boxes` });
+                }
+                if (totalWeight > 0 && (!curWt || curWt.toUpperCase().includes('ATTACHMENT'))) {
+                    this.form.patchValue({ netWeight: `${totalWeight.toFixed(2)} kg` });
+                }
+
                 if (this.viewOnly) {
                     this.form.disable();
                 }
@@ -468,6 +613,9 @@ export class ChCertificateComponent implements OnInit {
                                (data.healthCertNo && !['ffff', 'FFFF'].includes(data.healthCertNo.trim()) ? data.healthCertNo : '') ||
                                this.refNumber || '';
 
+                const isAquaReq = data.productTypeAquaculture === true;
+                const isWildReq = !isAquaReq;
+
                 this.form.patchValue({
                     refNumber: certNo,
                     countryOfExport: data.countryOrigin || 'SRI LANKA',
@@ -478,13 +626,13 @@ export class ChCertificateComponent implements OnInit {
 
                     processingType: data.temperatureFrozen ? 'FROZEN' : 'CHILLED',
                     productionMode: 'WHOLE FISH',
-                    aquacultured: data.productTypeAquaculture ?? false,
-                    wildCaughtBool: data.productTypeWildCaught ?? true,
+                    aquacultured: isAquaReq,
+                    wildCaughtBool: isWildReq,
                     productiveWaterArea: 'sea_water',
                     aquacultureArea: '***',
                     catchArea: data.regionOriginISO || 'FAO 57',
-                    artificialCulture: data.productTypeAquaculture ? 'yes' : 'no',
-                    wildCaught: data.productTypeWildCaught ? 'yes' : 'no',
+                    artificialCulture: isAquaReq ? 'yes' : 'no',
+                    wildCaught: isWildReq ? 'yes' : 'no',
 
                     aquacultureFarmApprovedReg: '***',
                     fishingVessel: '***',
@@ -543,6 +691,10 @@ export class ChCertificateComponent implements OnInit {
 
                 // Attachments population
                 this.attachments.clear();
+                let sumPackages = 0;
+                let sumNetWeight = 0;
+                let pkgUnit = '';
+
                 if (data.products && data.products.length > 0) {
                     data.products.forEach((p: VetProductFieldResponse) => {
                         const typePrefix = data.temperatureFrozen ? 'FROZEN ' : 'CHILLED ';
@@ -551,10 +703,29 @@ export class ChCertificateComponent implements OnInit {
                         const productFormatted = `${name}${sci}`.trim();
                         const nw = p.netWeight ? parseFloat(p.netWeight) || null : null;
                         const bx = p.numPackages ? parseInt(p.numPackages, 10) || null : null;
+                        if (bx) sumPackages += bx;
+                        if (nw) sumNetWeight += nw;
+                        if (!pkgUnit && p.packagingType) pkgUnit = p.packagingType.trim();
                         this.addAttachment(productFormatted, nw, bx);
                     });
                 } else {
                     this.loadDefaultProducts();
+                }
+
+                if (!pkgUnit && data.packagingType) pkgUnit = data.packagingType.trim();
+                if (!pkgUnit) pkgUnit = 'Boxes';
+
+                const totalPkgs = sumPackages > 0 ? sumPackages : (parseInt(data.numPackages || '0', 10) || 0);
+                const totalWt = sumNetWeight > 0 ? sumNetWeight : (parseFloat(data.netWeight || '0') || 0);
+
+                if (totalPkgs > 0) {
+                    this.form.patchValue({ numberOfPackages: `${totalPkgs} ${pkgUnit}` });
+                }
+                if (totalWt > 0) {
+                    this.form.patchValue({ netWeight: `${totalWt.toFixed(2)} kg` });
+                }
+                if (totalPkgs > 0 && totalWt > 0) {
+                    this.form.patchValue({ number: `${totalPkgs} ${pkgUnit} / ${totalWt.toFixed(2)} kg` });
                 }
             },
             error: () => {

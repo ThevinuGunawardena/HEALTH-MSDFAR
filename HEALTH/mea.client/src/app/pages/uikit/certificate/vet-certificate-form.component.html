@@ -14,13 +14,21 @@
             ></p-button>
             <div class="flex flex-col">
                 <span class="text-xs text-slate-500 font-medium">Application Step {{ step }} of 4</span>
-                <span class="text-sm font-semibold text-slate-800">{{ step === 1 ? 'Raw Material & Exporter Details' : step === 2 ? 'Consignor & Transport' : step === 3 ? 'Product Specifications' : 'Processing Plant & Declaration' }}</span>
+                <span class="text-sm font-semibold text-slate-800">{{
+                    step === 1
+                        ? 'Product Details & Raw Material'
+                        : step === 2
+                          ? 'Destination & Place of Origin'
+                          : step === 3
+                            ? 'Means of Transport & References'
+                            : 'Health Attestation & Declaration'
+                }}</span>
             </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
             <span *ngIf="referenceNumber" class="text-xs font-mono bg-slate-200 text-slate-700 px-2 py-1 rounded">Ref: {{ referenceNumber }}</span>
             <span class="text-xs font-semibold px-2 py-1 rounded" [ngClass]="certificateType === 'EU' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-800'">
-                {{ certificateType === 'EU' ? 'EU Certificate' : ('Non-EU (' + (form.get('countryOrigin')?.value || 'Destination Country') + ')') }}
+                {{ certificateType === 'EU' ? 'EU Certificate' : ('Non-EU (' + (form.get('countryDestinationName')?.value || form.get('countryDestinationISO')?.value || 'Destination Country') + ')') }}
             </span>
             <span *ngIf="viewOnly" class="text-xs font-semibold px-2 py-1 rounded bg-amber-100 text-amber-800"><i class="pi pi-lock text-xs mr-1"></i>Read-Only</span>
             <p-button
@@ -56,10 +64,10 @@
         </div>
     </div>
 
-    
-    <!-- Step 1 -->
+    <!-- Step 1: Details Identifying the Fishery Products & Raw Material -->
     <form *ngIf="step === 1" [formGroup]="form">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
+
         <!-- Attached Payment Slip Banner in Step 1 for instant visibility -->
         <div *ngIf="viewModePaymentSlip" class="mb-4 print-hide p-3 bg-green-50 border border-green-200 rounded-lg flex items-center justify-between gap-3 shadow-xs">
             <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -85,9 +93,9 @@
                 <app-certificate-qr
                     [refNumber]="referenceNumber || form.get('newHC')?.value || form.get('oldHC')?.value"
                     [certificateRequestId]="form.get('certificateRequestId')?.value"
-                    [consignor]="form.get('supplierNameAddress')?.value || form.get('consignorName')?.value"
+                    [consignor]="form.get('consignorName')?.value || form.get('supplierNameAddress')?.value"
                     [consignee]="form.get('consigneeName')?.value"
-                    [destination]="certificateType === 'EU' ? 'European Union' : (form.get('countryOrigin')?.value || 'Destination Country')"
+                    [destination]="certificateType === 'EU' ? 'European Union' : (form.get('countryDestinationName')?.value || form.get('countryDestinationISO')?.value || 'Destination Country')"
                     [viewOnly]="viewOnly"
                     [size]="68">
                 </app-certificate-qr>
@@ -96,356 +104,67 @@
 
         <p class="title mb-2">
             Director General <br />
-            Department of Fisheries & Aquatic Resources <br />
+            Department of Fisheries &amp; Aquatic Resources <br />
             Colombo.
         </p>
 
         <h1 class="text-center mb-2 underline text-lg font-bold">{{ certificateTitle }}</h1>
-        <br />
-        <div class="flex flex-col md:flex-row justify-between items-start gap-6 mt-6 mb-2">
-            <div class="w-full md:w-1/2">
-                <p class="leading-relaxed">I / We request you to issue a Veterinary certificate for the following consignment of fish products at our factory:</p>
+
+        <p class="leading-relaxed mt-3 mb-4">
+            I/ we request you to issue a Veterinary certificate for the following consignment of fish products at our factory
+        </p>
+
+        <!-- License Validity & Health Certificate Reference Number Box -->
+        <div class="border border-slate-400 rounded-md p-4 mb-6 bg-white">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Validity Period of the Operation License:</label>
+                    <p-datepicker [iconDisplay]="'input'" formControlName="operationLicenseValidity" placeholder="Ex: 01/01/2026" [showIcon]="true" styleClass="w-full" />
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Validity Period of the Exporter’s License:</label>
+                    <p-datepicker [iconDisplay]="'input'" formControlName="exporterLicenseValidity" placeholder="Ex: 01/01/2026" [showIcon]="true" styleClass="w-full" />
+                </div>
             </div>
-            <div class="border border-black p-3 w-full md:w-5/12 bg-white">
-                <p class="mb-2"><strong>Validity Period of the Exporter’s License</strong></p>
-                <table class="w-full">
-                    <tr>
-                        <td class="py-1 pr-2 whitespace-nowrap font-medium">H/C OLD NO:</td>
-                        <td class="py-1"><input class="w-full" pInputText formControlName="oldHC" type="text" placeholder="Previous H/C No (if applicable)" /></td>
-                    </tr>
-                    <tr>
-                        <td class="py-1 pr-2 whitespace-nowrap font-bold text-slate-800">H/C NEW NO:</td>
-                        <td class="py-1"><input class="w-full bg-slate-100 font-bold text-slate-800 cursor-not-allowed" pInputText formControlName="newHC" type="text" [readonly]="true" placeholder="Auto-generated Ref No" /></td>
-                    </tr>
-                </table>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-200">
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-1">Health certificate reference number:</label>
+                    <input class="w-full bg-slate-100 font-bold text-slate-800 cursor-not-allowed" pInputText formControlName="newHC" type="text" [readonly]="true" placeholder="00 0000 (Auto-generated)" />
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Date:</label>
+                    <p-datepicker [iconDisplay]="'input'" formControlName="hcReferenceDate" placeholder="00.00.0000" [showIcon]="true" styleClass="w-full" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Previous / H/C Old No (if applicable):</label>
+                    <input class="w-full" pInputText formControlName="oldHC" type="text" placeholder="Previous H/C No" />
+                </div>
+            </div>
+            <!-- EU Member Country Code Selector for EU Reference Number -->
+            <div *ngIf="certificateType === 'EU' && !viewOnly" class="mt-3 pt-3 border-t border-slate-200">
+                <label class="block text-sm font-semibold text-blue-900 mb-1">
+                    EU Destination Member Country &amp; Code (updates Reference Number to HC-YYYY-EU-&lt;CODE&gt;-NNN):
+                </label>
+                <p-select
+                    [options]="euCountries"
+                    [(ngModel)]="selectedEuCountryIso"
+                    [ngModelOptions]="{ standalone: true }"
+                    (onChange)="onEuCountrySelectionChange($event.value)"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterBy="label,value"
+                    placeholder="Select EU Member Country (e.g. France - FR, Germany - DE, Italy - IT)"
+                    [appendTo]="'body'"
+                    [style]="{ width: '100%' }"
+                ></p-select>
             </div>
         </div>
 
-        <h3 class="text-lg font-semibold mb-2 clear-both pt-4">1. Raw material (fish/shrimp) used for the production:</h3>
+        <!-- Details identifying the fishery products -->
+        <h3 class="text-lg font-semibold mb-3 pt-2 underline">Details identifying the fishery products:</h3>
 
-        <p-accordion [multiple]="true" [value]="['0']" class="w-full block mb-4">
-            <p-accordion-panel value="0">
-                <p-accordion-header><span class="sub-title m-0 font-bold">1.1 For fish/shrimp caught wild:</span></p-accordion-header>
-                <p-accordion-content>
-                    <table class="form-table w-full">
-                        <tr>
-                            <td>a) Landing site:</td>
-                            <td>
-                                <input pInputText formControlName="landingSite" type="text" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>b) Boat identification:</td>
-                            <table class="smalltable">
-                                <tr class="specialtr">
-                                    <td class="specialtd">Name / Registration:</td>
-                                    <td class="specialtd"><input pInputText formControlName="boatRegistration" type="text" /></td>
-                                </tr>
-                                <tr class="specialtr">
-                                    <td class="specialtd">No. of the boat:</td>
-                                    <td class="specialtd"><input pInputText formControlName="boatNumber" type="text" /></td>
-                                </tr>
-                            </table>
-                        </tr>
-                        <tr>
-                            <td>c) Name & address of the supplier:</td>
-                            <td><textarea pTextarea formControlName="supplierNameAddress" type="text" [autoResize]="true" rows="3" cols="30"></textarea></td>
-                        </tr>
-                        <tr>
-                            <td>d) Date & time of arrival of fish at the factory:</td>
-                            <td>
-                                <p-datepicker [iconDisplay]="'input'" formControlName="arrivalAtFactory" placeholder="Ex: 01/01/2025 12.00 AM" inputId="calendar-12h" [showTime]="true" hourFormat="12" [showIcon]="true" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>e) Date of processing:</td>
-                            <td>
-                                <p-datepicker [iconDisplay]="'input'" placeholder="Ex: 01/01/2025" [showIcon]="true" formControlName="processingDate" />
-                            </td>
-                        </tr>
-                    </table>
-                </p-accordion-content>
-            </p-accordion-panel>
-
-            <p-accordion-panel value="1">
-                <p-accordion-header><span class="sub-title m-0 font-bold">1.2 For aquaculture products:</span></p-accordion-header>
-                <p-accordion-content>
-                    <p class="mb-2">Attach a list of farms with the following particulars:</p>
-                    <table class="form-table w-full">
-                        <tr>
-                            <td>a) Location of the farm(s):</td>
-                            <td><input pInputText formControlName="farmLocation" type="text" /></td>
-                        </tr>
-                        <tr>
-                            <td>b) Name & address of the farm owner:</td>
-                            <table class="smalltable">
-                                <tr class="specialtr">
-                                    <td class="specialtd">Name:</td>
-                                    <td class="specialtd"><input pInputText formControlName="farmOwnerName" type="text" /></td>
-                                </tr>
-                                <tr class="specialtr">
-                                    <td class="specialtd">Address:</td>
-                                    <td class="specialtd">
-                                        <textarea pTextarea formControlName="farmOwnerAddress" [autoResize]="true" rows="3" cols="30"></textarea>
-                                    </td>
-                                </tr>
-                            </table>
-                        </tr>
-                        <tr>
-                            <td>c) Date of harvesting:</td>
-                            <td>
-                                <p-datepicker [iconDisplay]="'input'" placeholder="Ex: 01/01/2025" [showIcon]="true" formControlName="harvestDate" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>d) Date & time of arrival of product at the factory:</td>
-                            <td>
-                                <p-datepicker [iconDisplay]="'input'" formControlName="arrivalTimeProduct" placeholder="Ex: 01/01/2025 12.00 AM" inputId="calendar-12h" [showTime]="true" hourFormat="12" [showIcon]="true" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>e) Date(s) of processing:</td>
-                            <td>
-                                <p-datepicker [iconDisplay]="'input'" formControlName="processingDates" type="text" placeholder="Ex: 2025-01-12 - 2025-01-14" selectionMode="range" showIcon="true" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>f) Name of the supplier:</td>
-                            <td><input pInputText formControlName="aquaSupplier" type="text" /></td>
-                        </tr>
-                    </table>
-                </p-accordion-content>
-            </p-accordion-panel>
-
-            <p-accordion-panel value="2">
-                <p-accordion-header><span class="sub-title m-0 font-bold">1.3 Imported raw materials:</span></p-accordion-header>
-                <p-accordion-content>
-                    <table class="form-table w-full">
-                        <tr>
-                            <td>a) Country of origin:</td>
-                            <td><input pInputText formControlName="countryOrigin" type="text" /></td>
-                        </tr>
-                        <tr>
-                            <td>b) Date & arrival of the consignment at the factory:</td>
-                            <td>
-                                <p-datepicker [iconDisplay]="'input'" formControlName="arrivalConsignment" placeholder="Ex: 01/01/2025 12.00 AM" inputId="calendar-12h" [showTime]="true" hourFormat="12" [showIcon]="true" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>c) Health certificate No:</td>
-                            <td><input pInputText formControlName="healthCertNo" type="text" /></td>
-                        </tr>
-                        <tr>
-                            <td>d) Product type:</td>
-                            <td>
-                                <div class="radio-group flex flex-col md:flex-row gap-2 mb-4">
-                                    <div class="flex items-center">
-                                        <p-radiobutton
-                                            name="productType"
-                                            type="radio"
-                                            [binary]="true"
-                                            formControlName="productTypeAquaculture"
-                                            (onClick)="setExclusiveRadio('productTypeAquaculture', ['productTypeAquaculture', 'productTypeWildCaught'])"
-                                        />
-                                        <label class="leading-none ml-2"> Aquaculture</label>
-                                    </div>
-                                    <div class="flex items-center">
-                                        <p-radiobutton
-                                            name="productType"
-                                            type="radio"
-                                            [binary]="true"
-                                            formControlName="productTypeWildCaught"
-                                            (onClick)="setExclusiveRadio('productTypeWildCaught', ['productTypeAquaculture', 'productTypeWildCaught'])"
-                                        />
-                                        <label class="leading-none ml-2"> Wild Caught</label>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                </p-accordion-content>
-            </p-accordion-panel>
-        </p-accordion>
-    </form>
-
-    <!-- Step 2 -->
-    <form *ngIf="step === 2" [formGroup]="form">
-        <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
-        <h3 class="text-lg font-semibold mb-2">2. Destination of the fishery products & origin:</h3>
-
-        <div>
-            <h4 class="text-md mb-2">2.1 Consignor:</h4>
-            <table class="form-table">
-                <tr>
-                    <td>Name:</td>
-                    <td><input pInputText formControlName="consignorName" type="text" /></td>
-                </tr>
-                <tr>
-                    <td>Address:</td>
-                    <td><textarea pInputTextarea [autoResize]="true" formControlName="consignorAddress"></textarea></td>
-                </tr>
-                <tr>
-                    <td>Postal code:</td>
-                    <td><input pInputText formControlName="consignorPostal" type="text" /></td>
-                </tr>
-                <tr>
-                    <td>Tel: No.</td>
-                    <td><input pInputText formControlName="consignorTel" type="number" /></td>
-                </tr>
-            </table>
-
-            <h4 class="sub-title">2.2 Consignee:</h4>
-            <table class="form-table">
-                <tr>
-                    <td>Name:</td>
-                    <td><input pInputText formControlName="consigneeName" type="text" /></td>
-                </tr>
-                <tr>
-                    <td>Address:</td>
-                    <td><textarea pInputTextarea [autoResize]="true" formControlName="consigneeAddress"></textarea></td>
-                </tr>
-                <tr>
-                    <td>Postal code:</td>
-                    <td><input pInputText formControlName="consigneePostal" type="text" /></td>
-                </tr>
-                <tr>
-                    <td>Tel: No.</td>
-                    <td><input pInputText formControlName="consigneeTel" type="number" /></td>
-                </tr>
-            </table>
-
-            <h4 class="sub-title">2.3 Country of origin:</h4>
-            <table class="form-table">
-                <tr>
-                    <td>ISO code:</td>
-                    <td><input pInputText formControlName="countryOriginISO" type="text" /></td>
-                </tr>
-            </table>
-
-            <h4 class="sub-title">2.4 Region of origin:</h4>
-            <table class="form-table">
-                <tr>
-                    <td>ISO code:</td>
-                    <td><input pInputText formControlName="regionOriginISO" type="text" /></td>
-                </tr>
-            </table>
-
-            <h4 class="sub-title">2.5 Country of destination :</h4>
-            <table class="form-table">
-                <tr>
-                    <td>ISO code:</td>
-                    <td><input pInputText formControlName="countryDestinationISO" type="text" /></td>
-                </tr>
-            </table>
-        </div>
-
-        <h3 class="text-lg font-semibold mb-2">3. Place of origin :</h3>
-
-        <table class="form-table">
-            <tr>
-                <td>3.1 Name of the fish processing establishment:</td>
-                <td><input pInputText formControlName="processingEstName" type="text" /></td>
-            </tr>
-            <tr>
-                <td>3.2 Address:</td>
-                <td><textarea pInputTextarea [autoResize]="true" formControlName="processingEstAddress"></textarea></td>
-            </tr>
-            <tr>
-                <td>3.3 Approval No.:</td>
-                <td><input pInputText formControlName="approvalNo" type="text" /></td>
-            </tr>
-            <tr>
-                <td>3.4 Place of loading :</td>
-                <td><input pInputText formControlName="placeOfLoading" type="text" /></td>
-            </tr>
-            <tr>
-                <td>3.5 Date of departure :</td>
-                <td>
-                    <p-datepicker [iconDisplay]="'input'" placeholder="Ex: 01/01/2025" [showIcon]="true" formControlName="dateOfDeparture" />
-                </td>
-            </tr>
-        </table>
-    </form>
-
-    <!-- Step 3 -->
-    <form *ngIf="step === 3" [formGroup]="form">
-        <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
-        <h3 class="text-lg font-semibold mb-2">4. Means of transport :</h3>
-        <div>
-            <p class="mb-4">4.1 (Aero plane/Ship/Railway wagon/Road vehicle/other):</p>
-
-            <div class="radio-group flex flex-col md:flex-row gap-4 ml-8 mb-4">
-                <div class="flex items-center">
-                    <p-radiobutton
-                        name="transport"
-                        type="radio"
-                        [binary]="true"
-                        formControlName="transportAeroPlane"
-                        (onClick)="setExclusiveRadio('transportAeroPlane', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
-                    />
-                    <label class="leading-none ml-2"> Aero plane</label>
-                </div>
-                <div class="flex items-center">
-                    <p-radiobutton
-                        name="transport"
-                        type="radio"
-                        [binary]="true"
-                        formControlName="transportShip"
-                        (onClick)="setExclusiveRadio('transportShip', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
-                    />
-                    <label class="leading-none ml-2"> Ship</label>
-                </div>
-                <div class="flex items-center">
-                    <p-radiobutton
-                        name="transport"
-                        type="radio"
-                        [binary]="true"
-                        formControlName="transportRailwayWagon"
-                        (onClick)="setExclusiveRadio('transportRailwayWagon', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
-                    />
-                    <label class="leading-none ml-2"> Railway wagon</label>
-                </div>
-                <div class="flex items-center">
-                    <p-radiobutton
-                        name="transport"
-                        type="radio"
-                        [binary]="true"
-                        formControlName="transportRoadVehicle"
-                        (onClick)="setExclusiveRadio('transportRoadVehicle', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
-                    />
-                    <label class="leading-none ml-2"> Road vehicle</label>
-                </div>
-                <div class="flex items-center">
-                    <p-radiobutton
-                        name="transport"
-                        type="radio"
-                        [binary]="true"
-                        formControlName="transportOther"
-                        (onClick)="setExclusiveRadio('transportOther', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
-                    />
-                    <label class="leading-none ml-2"> Other</label>
-                </div>
-            </div>
-
-            <table class="form-table">
-                <tr>
-                    <td>4.2 Identification (Flight No./Vessel name):</td>
-                    <td><input pInputText formControlName="transportId" type="text" /></td>
-                </tr>
-                <tr>
-                    <td>4.3 Documentary References (AWB No./Bill of Landing No.):</td>
-                    <td><input pInputText formControlName="docReferences" type="text" /></td>
-                </tr>
-                <tr>
-                    <td>4.4 Entry BIP in EU (Name of the airport at the destination):</td>
-                    <td><input pInputText formControlName="entryBIP" type="text" /></td>
-                </tr>
-            </table>
-        </div>
-
-        <h3 class="text-lg font-semibold mb-2">5. Details identifying the fishery products:</h3>
-
-        <table class="form-table">
+        <table class="form-table w-full mb-6">
             <ng-container formArrayName="products">
                 <ng-container *ngFor="let productGroup of products.controls; let i = index">
                     <tr class="product-header-row" [formGroupName]="i">
@@ -457,25 +176,126 @@
                         </td>
                     </tr>
                     <tr [formGroupName]="i">
-                        <td>5.1 Description of commodity (common names):</td>
+                        <td>Description of commodity (common names):</td>
                         <td><input pInputText formControlName="descCommon" type="text" /></td>
                     </tr>
                     <tr [formGroupName]="i">
-                        <td>5.2 Description of commodity (Scientific names):</td>
-                        <td><input pInputText formControlName="descScientific" type="text" /></td>
+                        <td>Description of commodity (Scientific names):</td>
+                        <td><input pInputText formControlName="descScientific" type="text" class="italic" /></td>
                     </tr>
                     <tr [formGroupName]="i">
-                        <td>5.3 Type of processing:</td>
-                        <td><input pInputText formControlName="processingType" type="text" /></td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td>5.4 Commodity code (HS code):</td>
+                        <td>Commodity code (HS code):</td>
                         <td><input pInputText formControlName="hsCode" type="text" /></td>
                     </tr>
                     <tr [formGroupName]="i">
-                        <td class="gap-2 mb-4 align-middle !pt-0">5.5 Temperature of the product:</td>
+                        <td>Code and CN titles:</td>
+                        <td><input pInputText formControlName="cnCodeTitles" type="text" /></td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td class="align-middle">Nature of commodity: (Wild Caught/Aquaculture)</td>
                         <td>
-                            <div class="radio-group flex flex-col md:flex-row gap-4 mb-4">
+                            <div class="radio-group flex flex-col md:flex-row gap-4 my-2">
+                                <div class="flex items-center">
+                                    <p-radiobutton [name]="'nature-' + i" type="radio" [binary]="true" formControlName="natureWildOrigin" (onClick)="setExclusiveProductRadio(i, 'natureWildOrigin', ['natureAquaculture', 'natureWildOrigin'])" />
+                                    <label class="leading-none ml-2">Wild Caught</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <p-radiobutton [name]="'nature-' + i" type="radio" [binary]="true" formControlName="natureAquaculture" (onClick)="setExclusiveProductRadio(i, 'natureAquaculture', ['natureAquaculture', 'natureWildOrigin'])" />
+                                    <label class="leading-none ml-2">Aquaculture</label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td>Date of processing:</td>
+                        <td>
+                            <p-datepicker [iconDisplay]="'input'" formControlName="productProcessingDate" placeholder="Ex: 01/01/2026" [showIcon]="true" [appendTo]="'body'" styleClass="w-full" />
+                        </td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td>Date of containerization / stuffing:</td>
+                        <td>
+                            <p-datepicker [iconDisplay]="'input'" formControlName="containerizationDate" placeholder="Ex: 01/01/2026" [showIcon]="true" [appendTo]="'body'" styleClass="w-full" />
+                        </td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td class="align-middle">Type of processing: (Live/Fresh/Chilled/Frozen/Dry)</td>
+                        <td>
+                            <div class="radio-group flex flex-wrap gap-4 my-2">
+                                <div class="flex items-center">
+                                    <p-radiobutton
+                                        [name]="'treatment-' + i"
+                                        type="radio"
+                                        [binary]="true"
+                                        formControlName="treatmentLive"
+                                        (onClick)="setExclusiveProductRadio(i, 'treatmentLive', ['treatmentLive', 'treatmentFresh', 'treatmentChilled', 'treatmentFrozen', 'treatmentDry']); productGroup.patchValue({ processingType: 'Live' })"
+                                    />
+                                    <label class="leading-none ml-2">Live</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <p-radiobutton
+                                        [name]="'treatment-' + i"
+                                        type="radio"
+                                        [binary]="true"
+                                        formControlName="treatmentFresh"
+                                        (onClick)="setExclusiveProductRadio(i, 'treatmentFresh', ['treatmentLive', 'treatmentFresh', 'treatmentChilled', 'treatmentFrozen', 'treatmentDry']); productGroup.patchValue({ processingType: 'Fresh' })"
+                                    />
+                                    <label class="leading-none ml-2">Fresh</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <p-radiobutton
+                                        [name]="'treatment-' + i"
+                                        type="radio"
+                                        [binary]="true"
+                                        formControlName="treatmentChilled"
+                                        (onClick)="setExclusiveProductRadio(i, 'treatmentChilled', ['treatmentLive', 'treatmentFresh', 'treatmentChilled', 'treatmentFrozen', 'treatmentDry']); productGroup.patchValue({ processingType: 'Chilled' })"
+                                    />
+                                    <label class="leading-none ml-2">Chilled</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <p-radiobutton
+                                        [name]="'treatment-' + i"
+                                        type="radio"
+                                        [binary]="true"
+                                        formControlName="treatmentFrozen"
+                                        (onClick)="setExclusiveProductRadio(i, 'treatmentFrozen', ['treatmentLive', 'treatmentFresh', 'treatmentChilled', 'treatmentFrozen', 'treatmentDry']); productGroup.patchValue({ processingType: 'Frozen' })"
+                                    />
+                                    <label class="leading-none ml-2">Frozen</label>
+                                </div>
+                                <div class="flex items-center">
+                                    <p-radiobutton
+                                        [name]="'treatment-' + i"
+                                        type="radio"
+                                        [binary]="true"
+                                        formControlName="treatmentDry"
+                                        (onClick)="setExclusiveProductRadio(i, 'treatmentDry', ['treatmentLive', 'treatmentFresh', 'treatmentChilled', 'treatmentFrozen', 'treatmentDry']); productGroup.patchValue({ processingType: 'Dry' })"
+                                    />
+                                    <label class="leading-none ml-2">Dry</label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td>Processing mode: (WHOLE/SKIN ON/SKIN OFF/HO/HOSO)</td>
+                        <td>
+                            <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+                                <p-select
+                                    [options]="processingModes"
+                                    formControlName="processingMode"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [editable]="true"
+                                    placeholder="Select or type (WHOLE / SKIN ON / SKIN OFF / HO / HOSO)"
+                                    [style]="{ width: '100%' }"
+                                    [appendTo]="'body'"
+                                ></p-select>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td class="align-middle">Storage and transport condition: (Ambient/Chilled/Frozen -18°C)</td>
+                        <td>
+                            <div class="radio-group flex flex-col md:flex-row gap-4 my-2">
                                 <div class="flex items-center">
                                     <p-radiobutton
                                         [name]="'temperature-' + i"
@@ -484,7 +304,7 @@
                                         formControlName="temperatureAmbient"
                                         (onClick)="setExclusiveProductRadio(i, 'temperatureAmbient', ['temperatureAmbient', 'temperatureChilled', 'temperatureFrozen'])"
                                     />
-                                    <label class="leading-none ml-2"> Ambient</label>
+                                    <label class="leading-none ml-2">Ambient</label>
                                 </div>
                                 <div class="flex items-center">
                                     <p-radiobutton
@@ -494,7 +314,7 @@
                                         formControlName="temperatureChilled"
                                         (onClick)="setExclusiveProductRadio(i, 'temperatureChilled', ['temperatureAmbient', 'temperatureChilled', 'temperatureFrozen'])"
                                     />
-                                    <label class="leading-none ml-2"> Chilled</label>
+                                    <label class="leading-none ml-2">Chilled</label>
                                 </div>
                                 <div class="flex items-center">
                                     <p-radiobutton
@@ -504,94 +324,13 @@
                                         formControlName="temperatureFrozen"
                                         (onClick)="setExclusiveProductRadio(i, 'temperatureFrozen', ['temperatureAmbient', 'temperatureChilled', 'temperatureFrozen'])"
                                     />
-                                    <label class="leading-none ml-2"> Frozen</label>
+                                    <label class="leading-none ml-2">Frozen (-18°C)</label>
                                 </div>
                             </div>
                         </td>
                     </tr>
                     <tr [formGroupName]="i">
-                        <td>5.6 Quantity :</td>
-                        <td><input pInputText formControlName="quantity" type="number" /></td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td>5.7 Number of packages :</td>
-                        <td><input pInputText formControlName="numPackages" type="number" /></td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td>5.8 Type of packaging:</td>
-                        <td><input pInputText formControlName="packagingType" type="text" /></td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td>5.9 Identification of container No./seal No.:</td>
-                        <td><input pInputText formControlName="containerId" type="text" /></td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td>5.10 Commodities certify for (Human consumption):</td>
-                        <td>
-                            <div class="flex items-center mt-2">
-                                <p-checkbox formControlName="forHumanConsumption" [inputId]="'checkOption' + i" [name]="'option-' + i" [binary]="true" />
-                                <label [for]="'checkOption' + i" class="ml-2">Yes</label>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td>5.11 For import or admission in to EU:</td>
-                        <td><input pInputText formControlName="forImportEU" type="text" /></td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td class="gap-2 mb-4 align-middle !pt-0">5.12 Nature of commodity:</td>
-                        <td>
-                            <div class="radio-group flex flex-col md:flex-row gap-2 mb-4 mt-4">
-                                <div class="flex items-center">
-                                    <p-radiobutton [name]="'nature-' + i" type="radio" [binary]="true" formControlName="natureAquaculture" (onClick)="setExclusiveProductRadio(i, 'natureAquaculture', ['natureAquaculture', 'natureWildOrigin'])" />
-                                    <label class="leading-none ml-2"> Aquaculture</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <p-radiobutton [name]="'nature-' + i" type="radio" [binary]="true" formControlName="natureWildOrigin" (onClick)="setExclusiveProductRadio(i, 'natureWildOrigin', ['natureAquaculture', 'natureWildOrigin'])" />
-                                    <label class="leading-none ml-2"> Wild origin</label>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td class="gap-2 mb-4 align-middle !pt-0">5.13 Treatment type:</td>
-                        <td>
-                            <div class="radio-group flex flex-col md:flex-row gap-2 mb-4 mt-4">
-                                <div class="flex items-center">
-                                    <p-radiobutton
-                                        [name]="'treatment-' + i"
-                                        type="radio"
-                                        [binary]="true"
-                                        formControlName="treatmentChilled"
-                                        (onClick)="setExclusiveProductRadio(i, 'treatmentChilled', ['treatmentChilled', 'treatmentFrozen', 'treatmentLive'])"
-                                    />
-                                    <label class="leading-none ml-2"> Chilled</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <p-radiobutton
-                                        [name]="'treatment-' + i"
-                                        type="radio"
-                                        [binary]="true"
-                                        formControlName="treatmentFrozen"
-                                        (onClick)="setExclusiveProductRadio(i, 'treatmentFrozen', ['treatmentChilled', 'treatmentFrozen', 'treatmentLive'])"
-                                    />
-                                    <label class="leading-none ml-2"> Frozen</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <p-radiobutton
-                                        [name]="'treatment-' + i"
-                                        type="radio"
-                                        [binary]="true"
-                                        formControlName="treatmentLive"
-                                        (onClick)="setExclusiveProductRadio(i, 'treatmentLive', ['treatmentChilled', 'treatmentFrozen', 'treatmentLive'])"
-                                    />
-                                    <label class="leading-none ml-2"> Live</label>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr [formGroupName]="i">
-                        <td class="gap-2 mb-4 align-middle !pt-0">5.14 Net weight (where applicable):</td>
+                        <td>Net weight:</td>
                         <td>
                             <div class="flex gap-2 items-center flex-wrap sm:flex-nowrap">
                                 <input pInputText formControlName="netWeight" type="text" placeholder="Enter net weight (e.g. 500)" class="flex-1" />
@@ -603,9 +342,43 @@
                                     placeholder="Unit"
                                     [style]="{ width: '220px' }"
                                     [appendTo]="'body'"
-                                >
-                                </p-select>
+                                ></p-select>
                             </div>
+                        </td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td>Gross weight:</td>
+                        <td>
+                            <div class="flex gap-2 items-center flex-wrap sm:flex-nowrap">
+                                <input pInputText formControlName="grossWeight" type="text" placeholder="Enter gross weight" class="flex-1" />
+                                <p-select
+                                    [options]="weightUnits"
+                                    formControlName="grossWeightUnit"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    placeholder="Unit"
+                                    [style]="{ width: '220px' }"
+                                    [appendTo]="'body'"
+                                ></p-select>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td>Number of packages:</td>
+                        <td><input pInputText formControlName="numPackages" type="text" /></td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td>Lot number:</td>
+                        <td><input pInputText formControlName="lotNumber" type="text" /></td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td>Type of packaging:</td>
+                        <td><input pInputText formControlName="packagingType" type="text" /></td>
+                    </tr>
+                    <tr [formGroupName]="i">
+                        <td>Best Before Date:</td>
+                        <td>
+                            <p-datepicker [iconDisplay]="'input'" formControlName="bestBeforeDate" placeholder="Ex: 01/01/2028" [showIcon]="true" [appendTo]="'body'" styleClass="w-full" />
                         </td>
                     </tr>
                     <tr *ngIf="i < products.length - 1">
@@ -621,86 +394,628 @@
                 </td>
             </tr>
         </table>
+
+        <!-- 1. Raw material (fish/shrimp) used for the production -->
+        <h3 class="text-lg font-semibold mb-2 clear-both pt-2">1. Raw material (fish/shrimp) used for the production:</h3>
+
+        <p-accordion [multiple]="true" [value]="['0', '1', '2']" class="w-full block mb-4">
+            <!-- 1.1 For Wild caught Products (Columns I and II) -->
+            <p-accordion-panel value="0">
+                <p-accordion-header><span class="sub-title m-0 font-bold">1.1 For Wild caught Products:</span></p-accordion-header>
+                <p-accordion-content>
+                    <div class="overflow-x-auto">
+                        <table class="form-table w-full border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-300">
+                                    <th class="text-left p-2 w-1/3">Particulars</th>
+                                    <th class="text-center p-2 w-1/3 font-bold">I</th>
+                                    <th class="text-center p-2 w-1/3 font-bold">II</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Landing site:</td>
+                                    <td class="p-1.5"><input pInputText formControlName="landingSite" type="text" class="w-full" /></td>
+                                    <td class="p-1.5"><input pInputText formControlName="landingSite2" type="text" class="w-full" /></td>
+                                </tr>
+                                <tr>
+                                    <td>Boat identification — Name / Registration:</td>
+                                    <td class="p-1.5"><input pInputText formControlName="boatRegistration" type="text" class="w-full" /></td>
+                                    <td class="p-1.5"><input pInputText formControlName="boatRegistration2" type="text" class="w-full" /></td>
+                                </tr>
+                                <tr>
+                                    <td>Boat identification — No. of the boat:</td>
+                                    <td class="p-1.5"><input pInputText formControlName="boatNumber" type="text" class="w-full" /></td>
+                                    <td class="p-1.5"><input pInputText formControlName="boatNumber2" type="text" class="w-full" /></td>
+                                </tr>
+                                <tr>
+                                    <td>Name &amp; address of the supplier:</td>
+                                    <td class="p-1.5"><textarea pTextarea formControlName="supplierNameAddress" [autoResize]="true" rows="2" class="w-full"></textarea></td>
+                                    <td class="p-1.5"><textarea pTextarea formControlName="supplierNameAddress2" [autoResize]="true" rows="2" class="w-full"></textarea></td>
+                                </tr>
+                                <tr>
+                                    <td>Date &amp; time of arrival of fish at the factory:</td>
+                                    <td class="p-1.5">
+                                        <p-datepicker [iconDisplay]="'input'" formControlName="arrivalAtFactory" placeholder="Ex: 01/01/2026 12.00 AM" [showTime]="true" hourFormat="12" [showIcon]="true" styleClass="w-full" />
+                                    </td>
+                                    <td class="p-1.5">
+                                        <p-datepicker [iconDisplay]="'input'" formControlName="arrivalAtFactory2" placeholder="Ex: 01/01/2026 12.00 AM" [showTime]="true" hourFormat="12" [showIcon]="true" styleClass="w-full" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Date of processing:</td>
+                                    <td class="p-1.5">
+                                        <p-datepicker [iconDisplay]="'input'" placeholder="Ex: 01/01/2026" [showIcon]="true" formControlName="processingDate" styleClass="w-full" />
+                                    </td>
+                                    <td class="p-1.5">
+                                        <p-datepicker [iconDisplay]="'input'" placeholder="Ex: 01/01/2026" [showIcon]="true" formControlName="processingDate2" styleClass="w-full" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <!-- 1.2 For aquaculture products -->
+            <p-accordion-panel value="1">
+                <p-accordion-header><span class="sub-title m-0 font-bold">1.2 For aquaculture products:</span></p-accordion-header>
+                <p-accordion-content>
+                    <p class="mb-2">Attach a list of farms with the following particulars:</p>
+                    <table class="form-table w-full">
+                        <tr>
+                            <td>Location of the farm(s):</td>
+                            <td><input pInputText formControlName="farmLocation" type="text" /></td>
+                        </tr>
+                        <tr>
+                            <td>Name &amp; address of the farm owner:</td>
+                            <td>
+                                <div class="flex flex-col gap-2">
+                                    <input pInputText formControlName="farmOwnerName" type="text" placeholder="Name of farm owner" />
+                                    <textarea pTextarea formControlName="farmOwnerAddress" [autoResize]="true" rows="2" placeholder="Address of farm owner"></textarea>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Date of harvesting:</td>
+                            <td>
+                                <p-datepicker [iconDisplay]="'input'" placeholder="Ex: 01/01/2026" [showIcon]="true" formControlName="harvestDate" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Date &amp; time of arrival of product at the factory:</td>
+                            <td>
+                                <p-datepicker [iconDisplay]="'input'" formControlName="arrivalTimeProduct" placeholder="Ex: 01/01/2026 12.00 AM" [showTime]="true" hourFormat="12" [showIcon]="true" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Date(s) of processing:</td>
+                            <td>
+                                <p-datepicker [iconDisplay]="'input'" formControlName="processingDates" type="text" placeholder="Ex: 2026-01-12 - 2026-01-14" selectionMode="range" [showIcon]="true" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Name of the supplier:</td>
+                            <td><input pInputText formControlName="aquaSupplier" type="text" /></td>
+                        </tr>
+                    </table>
+                </p-accordion-content>
+            </p-accordion-panel>
+
+            <!-- 1.3 Imported raw materials -->
+            <p-accordion-panel value="2">
+                <p-accordion-header><span class="sub-title m-0 font-bold">1.3 Imported raw materials:</span></p-accordion-header>
+                <p-accordion-content>
+                    <table class="form-table w-full">
+                        <tr>
+                            <td>Country of origin:</td>
+                            <td><input pInputText formControlName="countryOrigin" type="text" /></td>
+                        </tr>
+                        <tr>
+                            <td>Date &amp; arrival of the consignment at the factory:</td>
+                            <td>
+                                <p-datepicker [iconDisplay]="'input'" formControlName="arrivalConsignment" placeholder="Ex: 01/01/2026 12.00 AM" [showTime]="true" hourFormat="12" [showIcon]="true" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Health certificate No issued by the competent authority of the country of origin (Please attach the Health Certificate):</td>
+                            <td>
+                                <div class="flex flex-col gap-2">
+                                    <input pInputText formControlName="healthCertNo" type="text" placeholder="Enter Health Certificate No." />
+                                    <div *ngIf="!viewOnly" class="print-hide">
+                                        <p-fileUpload
+                                            name="uploadedCertificateFile"
+                                            mode="basic"
+                                            chooseLabel="Attach Health Certificate(s)"
+                                            chooseIcon="pi pi-paperclip"
+                                            accept="image/*,application/pdf"
+                                            [multiple]="true"
+                                            maxFileSize="10000000"
+                                            (onSelect)="onCertificateSelect($event)"
+                                            [auto]="false"
+                                        ></p-fileUpload>
+                                        <div *ngIf="uploadedCertificateFiles.length > 0" class="mt-2 space-y-1">
+                                            <div *ngFor="let file of uploadedCertificateFiles; let idx = index" class="flex items-center justify-between text-xs bg-slate-50 p-1.5 rounded border">
+                                                <span class="truncate">{{ file.name }}</span>
+                                                <p-button type="button" icon="pi pi-times" severity="danger" [text]="true" size="small" (onClick)="removeCertificateFile(idx)"></p-button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div *ngIf="viewModeAttachments.length > 0" class="mt-2 space-y-1">
+                                        <div *ngFor="let att of viewModeAttachments; let idx = index" class="flex items-center justify-between text-xs bg-slate-50 p-1.5 rounded border">
+                                            <span class="truncate">{{ getAttachmentDisplayName(att, idx) }}</span>
+                                            <p-button type="button" label="View" icon="pi pi-eye" severity="info" [text]="true" size="small" (onClick)="openAttachmentPreview(att, idx)"></p-button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>State whether the product is aquaculture or wild caught:</td>
+                            <td>
+                                <div class="radio-group flex flex-col md:flex-row gap-4 my-2">
+                                    <div class="flex items-center">
+                                        <p-radiobutton
+                                            name="productType"
+                                            type="radio"
+                                            [binary]="true"
+                                            formControlName="productTypeAquaculture"
+                                            (onClick)="setExclusiveRadio('productTypeAquaculture', ['productTypeAquaculture', 'productTypeWildCaught'])"
+                                        />
+                                        <label class="leading-none ml-2">Aquaculture</label>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <p-radiobutton
+                                            name="productType"
+                                            type="radio"
+                                            [binary]="true"
+                                            formControlName="productTypeWildCaught"
+                                            (onClick)="setExclusiveRadio('productTypeWildCaught', ['productTypeAquaculture', 'productTypeWildCaught'])"
+                                        />
+                                        <label class="leading-none ml-2">Wild Caught</label>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </p-accordion-content>
+            </p-accordion-panel>
+        </p-accordion>
     </form>
 
-    <!-- Step 4 -->
+    <!-- Step 2: 2. Destination of the fishery products & origin -->
+    <form *ngIf="step === 2" [formGroup]="form">
+        <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
+        <h3 class="text-lg font-semibold mb-3">2. Destination of the fishery products &amp; origin:</h3>
+
+        <h4 class="sub-title font-semibold mb-2">
+            2.1 Name, address and the numbers (license No. &amp; certificate of authorization No.) of the approved fish processing establishment where the above fishery product was processed and dispatched (Place of Origin):
+        </h4>
+        <table class="form-table mb-4">
+            <tr>
+                <td>Name of the fish processing establishment:</td>
+                <td><input pInputText formControlName="processingEstName" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Address:</td>
+                <td><textarea pTextarea [autoResize]="true" rows="2" formControlName="processingEstAddress"></textarea></td>
+            </tr>
+            <tr>
+                <td>Approval No.:</td>
+                <td><input pInputText formControlName="approvalNo" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Place of loading:</td>
+                <td><input pInputText formControlName="placeOfLoading" type="text" placeholder="COLOMBO/SRI LANKA" /></td>
+            </tr>
+            <tr>
+                <td>Date of departure:</td>
+                <td>
+                    <p-datepicker [iconDisplay]="'input'" placeholder="Ex: 01/01/2026" [showIcon]="true" formControlName="dateOfDeparture" />
+                </td>
+            </tr>
+        </table>
+
+        <h4 class="sub-title font-semibold mb-2">2.2 Consignor:</h4>
+        <table class="form-table mb-4">
+            <tr>
+                <td>Name:</td>
+                <td><input pInputText formControlName="consignorName" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Address:</td>
+                <td><textarea pTextarea [autoResize]="true" rows="2" formControlName="consignorAddress"></textarea></td>
+            </tr>
+            <tr>
+                <td>Postal code:</td>
+                <td><input pInputText formControlName="consignorPostal" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Tel: No</td>
+                <td><input pInputText formControlName="consignorTel" type="text" /></td>
+            </tr>
+        </table>
+
+        <h4 class="sub-title font-semibold mb-2">2.3 Consignee:</h4>
+        <table class="form-table mb-4">
+            <tr>
+                <td>Name:</td>
+                <td><input pInputText formControlName="consigneeName" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Address:</td>
+                <td><textarea pTextarea [autoResize]="true" rows="2" formControlName="consigneeAddress"></textarea></td>
+            </tr>
+            <tr>
+                <td>Postal code:</td>
+                <td><input pInputText formControlName="consigneePostal" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Tel: No</td>
+                <td><input pInputText formControlName="consigneeTel" type="text" /></td>
+            </tr>
+        </table>
+
+        <h4 class="sub-title font-semibold mb-2">2.3.1 Operator responsible for the consignment:</h4>
+        <table class="form-table mb-4">
+            <tr>
+                <td>Name:</td>
+                <td><input pInputText formControlName="operatorName" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Address:</td>
+                <td><textarea pTextarea [autoResize]="true" rows="2" formControlName="operatorAddress"></textarea></td>
+            </tr>
+            <tr>
+                <td>Postal code:</td>
+                <td><input pInputText formControlName="operatorPostal" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Tel: No</td>
+                <td><input pInputText formControlName="operatorTel" type="text" /></td>
+            </tr>
+        </table>
+
+        <h4 class="sub-title font-semibold mb-2">2.3.2. Place of Destination:</h4>
+        <table class="form-table mb-4">
+            <tr>
+                <td>Name:</td>
+                <td><input pInputText formControlName="placeOfDestinationName" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Address:</td>
+                <td><textarea pTextarea [autoResize]="true" rows="2" formControlName="placeOfDestinationAddress"></textarea></td>
+            </tr>
+            <tr>
+                <td>Postal code:</td>
+                <td><input pInputText formControlName="placeOfDestinationPostal" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Tel: No</td>
+                <td><input pInputText formControlName="placeOfDestinationTel" type="text" /></td>
+            </tr>
+        </table>
+
+        <h4 class="sub-title font-semibold mb-2">2.4 Country of origin:</h4>
+        <table class="form-table mb-4">
+            <tr>
+                <td>Country of origin:</td>
+                <td><input pInputText formControlName="countryOriginName" type="text" placeholder="SRI LANKA" /></td>
+            </tr>
+            <tr>
+                <td>ISO code:</td>
+                <td><input pInputText formControlName="countryOriginISO" type="text" placeholder="LK" /></td>
+            </tr>
+        </table>
+
+        <h4 class="sub-title font-semibold mb-2">2.5 Region of origin:</h4>
+        <table class="form-table mb-4">
+            <tr>
+                <td>Region of origin:</td>
+                <td><input pInputText formControlName="regionOriginName" type="text" placeholder="INDIAN OCEAN" /></td>
+            </tr>
+            <tr>
+                <td>ISO code:</td>
+                <td><input pInputText formControlName="regionOriginISO" type="text" placeholder="57" /></td>
+            </tr>
+        </table>
+
+        <h4 class="sub-title font-semibold mb-2">2.6 Country of destination:</h4>
+        <table class="form-table mb-4">
+            <tr *ngIf="certificateType === 'EU' && !viewOnly">
+                <td>Select EU Member Country:</td>
+                <td>
+                    <p-select
+                        [options]="euCountries"
+                        [(ngModel)]="selectedEuCountryIso"
+                        [ngModelOptions]="{ standalone: true }"
+                        (onChange)="onEuCountrySelectionChange($event.value)"
+                        optionLabel="label"
+                        optionValue="value"
+                        [filter]="true"
+                        filterBy="label,value"
+                        placeholder="Select EU Member Country (auto-fills Country & ISO code)"
+                        [appendTo]="'body'"
+                        [style]="{ width: '100%' }"
+                    ></p-select>
+                </td>
+            </tr>
+            <tr>
+                <td>Country of destination:</td>
+                <td><input pInputText formControlName="countryDestinationName" type="text" /></td>
+            </tr>
+            <tr>
+                <td>ISO code:</td>
+                <td><input pInputText formControlName="countryDestinationISO" type="text" /></td>
+            </tr>
+        </table>
+    </form>
+
+    <!-- Step 3: 3. Means of transport -->
+    <form *ngIf="step === 3" [formGroup]="form">
+        <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
+        <h3 class="text-lg font-semibold mb-3">3. Means of transport:</h3>
+
+        <p class="mb-3 font-medium">3.1 Aeroplane/Ship/Railway wagon/Road vehicle/other:</p>
+        <div class="radio-group flex flex-col md:flex-row gap-4 ml-4 mb-6">
+            <div class="flex items-center">
+                <p-radiobutton
+                    name="transport"
+                    type="radio"
+                    [binary]="true"
+                    formControlName="transportAeroPlane"
+                    (onClick)="setExclusiveRadio('transportAeroPlane', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
+                />
+                <label class="leading-none ml-2">Aeroplane</label>
+            </div>
+            <div class="flex items-center">
+                <p-radiobutton
+                    name="transport"
+                    type="radio"
+                    [binary]="true"
+                    formControlName="transportShip"
+                    (onClick)="setExclusiveRadio('transportShip', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
+                />
+                <label class="leading-none ml-2">Ship</label>
+            </div>
+            <div class="flex items-center">
+                <p-radiobutton
+                    name="transport"
+                    type="radio"
+                    [binary]="true"
+                    formControlName="transportRailwayWagon"
+                    (onClick)="setExclusiveRadio('transportRailwayWagon', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
+                />
+                <label class="leading-none ml-2">Railway wagon</label>
+            </div>
+            <div class="flex items-center">
+                <p-radiobutton
+                    name="transport"
+                    type="radio"
+                    [binary]="true"
+                    formControlName="transportRoadVehicle"
+                    (onClick)="setExclusiveRadio('transportRoadVehicle', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
+                />
+                <label class="leading-none ml-2">Road vehicle</label>
+            </div>
+            <div class="flex items-center">
+                <p-radiobutton
+                    name="transport"
+                    type="radio"
+                    [binary]="true"
+                    formControlName="transportOther"
+                    (onClick)="setExclusiveRadio('transportOther', ['transportAeroPlane', 'transportShip', 'transportRailwayWagon', 'transportRoadVehicle', 'transportOther'])"
+                />
+                <label class="leading-none ml-2">Other</label>
+            </div>
+        </div>
+
+        <h4 class="sub-title font-semibold mb-2">3.2 Identification:</h4>
+        <table class="form-table mb-5">
+            <tr>
+                <td>Flight No./Vessel name:</td>
+                <td><input pInputText formControlName="transportId" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Container No:</td>
+                <td><input pInputText formControlName="containerId" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Seal No.:</td>
+                <td><input pInputText formControlName="sealNumber" type="text" /></td>
+            </tr>
+        </table>
+
+        <h4 class="sub-title font-semibold mb-2">3.3 Documentary References:</h4>
+        <table class="form-table mb-5">
+            <tr>
+                <td>AWB No:</td>
+                <td><input pInputText formControlName="awbNo" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Bill of Landing No:</td>
+                <td><input pInputText formControlName="billOfLadingNo" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Invoice:</td>
+                <td><input pInputText formControlName="invoiceNo" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Catch certificate:</td>
+                <td><input pInputText formControlName="catchCertificateNo" type="text" /></td>
+            </tr>
+            <tr>
+                <td>ICCAT:</td>
+                <td><input pInputText formControlName="iccatNo" type="text" /></td>
+            </tr>
+            <tr>
+                <td>Additional Documentary References (if any):</td>
+                <td><input pInputText formControlName="docReferences" type="text" /></td>
+            </tr>
+        </table>
+
+        <table class="form-table">
+            <tr>
+                <td>3.4 Name of the airport at the destination (Entry BIP):</td>
+                <td><input pInputText formControlName="entryBIP" type="text" /></td>
+            </tr>
+            <tr>
+                <td>3.5 Commodities certify for (Human consumption):</td>
+                <td>
+                    <div class="flex items-center my-2">
+                        <p-checkbox formControlName="forHumanConsumption" inputId="forHumanConsumptionCheck" [binary]="true" />
+                        <label for="forHumanConsumptionCheck" class="ml-2">Human consumption</label>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>3.6 For import or admission in to:</td>
+                <td><input pInputText formControlName="forImportEU" type="text" /></td>
+            </tr>
+            <tr>
+                <td>3.7 Good certified as: (Canning industry / Human consumption)</td>
+                <td>
+                    <div class="flex flex-wrap gap-4 my-2">
+                        <div class="flex items-center">
+                            <p-radiobutton name="goodsCertifiedAs" value="Canning industry" formControlName="goodsCertifiedAs" inputId="goodsCanning" />
+                            <label for="goodsCanning" class="ml-2">Canning industry</label>
+                        </div>
+                        <div class="flex items-center">
+                            <p-radiobutton name="goodsCertifiedAs" value="Human consumption" formControlName="goodsCertifiedAs" inputId="goodsHuman" />
+                            <label for="goodsHuman" class="ml-2">Human consumption</label>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>3.8 Final consumer:</td>
+                <td><input pInputText formControlName="finalConsumer" type="text" /></td>
+            </tr>
+        </table>
+    </form>
+
+    <!-- Step 4: 04. Health attestation (For EU & FOR NON-EU) -->
     <form *ngIf="step === 4" [formGroup]="form">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
-        <h3 class="section-title text-lg font-semibold mb-3">6. Health attestation :</h3>
-        <p class="leading-normal text-md mb-3">
-            6.1 I the undersigned, declare that I am aware of the relevant provisions of Regulations (EC) No. 178/2002, (EC) No. 852/2004 and (EC) No. 853/2004 and (EC) No. 854/2004 and certify that the fishery products described above were produced
-            in accordance with those requirements, in particular that they:
-        </p>
+        <h3 class="section-title text-lg font-semibold mb-3">04. Health attestation:</h3>
 
-        <div class="attestation-help-banner print-hide mb-3">
-            <i class="pi pi-info-circle mr-1"></i>
-            <span>Select the clauses to include in this certificate. Unchecked clauses will be crossed out (struck through) on the official certificate.</span>
+        <!-- FOR EU Section -->
+        <div class="p-4 rounded-lg border border-blue-200 bg-blue-50/30 mb-6">
+            <h4 class="text-md font-bold text-blue-900 underline mb-2">For EU:</h4>
+            <p class="leading-normal text-md mb-3">
+                6.1 I the undersigned, declare that I am aware of the relevant provisions of Regulations (EC) No. 178/2002, (EC) No. 852/2004 and (EC) No. 853/2004 and (EC) No. 854/2004
+                and certify that the fishery products described above were produced in accordance with those requirements, in particular that they:
+            </p>
+
+            <div class="attestation-help-banner print-hide mb-3">
+                <i class="pi pi-info-circle mr-1"></i>
+                <span>Select the clauses to include in this certificate. Unchecked clauses will be crossed out (struck through) on the official certificate.</span>
+            </div>
+
+            <div class="attestation-list flex flex-col gap-2 mb-5">
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_1')?.value, 'active-clause': form.get('attestation61_1')?.value }">
+                    <p-checkbox formControlName="attestation61_1" [binary]="true" id="att_61_1" class="mt-0.5"></p-checkbox>
+                    <label for="att_61_1" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - come from (an) establishment(s) implementing a programme based on the HACCP principles in accordance with Regulation (EC) No. 852/2004,
+                    </label>
+                    <span *ngIf="!form.get('attestation61_1')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_2')?.value, 'active-clause': form.get('attestation61_2')?.value }">
+                    <p-checkbox formControlName="attestation61_2" [binary]="true" id="att_61_2" class="mt-0.5"></p-checkbox>
+                    <label for="att_61_2" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - have been caught and handled on board vessels, landed handled and where appropriate prepared, processed, frozen and thawed hygienically in compliance with the requirements laid down in Section VIII, Chapters I to IV of Annex III to Regulation (EC) No. 853/2004,
+                    </label>
+                    <span *ngIf="!form.get('attestation61_2')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_3')?.value, 'active-clause': form.get('attestation61_3')?.value }">
+                    <p-checkbox formControlName="attestation61_3" [binary]="true" id="att_61_3" class="mt-0.5"></p-checkbox>
+                    <label for="att_61_3" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - satisfy the health standards laid down in Section VIII, Chapter V of Annex III to Regulation (EC) No. 853/2004 and the criteria laid down in Regulation (EC) No. 2073/2005 on microbiological criteria for foodstuffs,
+                    </label>
+                    <span *ngIf="!form.get('attestation61_3')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_4')?.value, 'active-clause': form.get('attestation61_4')?.value }">
+                    <p-checkbox formControlName="attestation61_4" [binary]="true" id="att_61_4" class="mt-0.5"></p-checkbox>
+                    <label for="att_61_4" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - have been packed, stored and transported in compliance with Section VII, Chapters VI to VIII of Annex III to Regulation (EC) No. 853/2004,
+                    </label>
+                    <span *ngIf="!form.get('attestation61_4')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_5')?.value, 'active-clause': form.get('attestation61_5')?.value }">
+                    <p-checkbox formControlName="attestation61_5" [binary]="true" id="att_61_5" class="mt-0.5"></p-checkbox>
+                    <label for="att_61_5" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - have been marked in accordance with section I of Annex II to Regulation (EC) No. 853/2004,
+                    </label>
+                    <span *ngIf="!form.get('attestation61_5')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_6')?.value, 'active-clause': form.get('attestation61_6')?.value }">
+                    <p-checkbox formControlName="attestation61_6" [binary]="true" id="att_61_6" class="mt-0.5"></p-checkbox>
+                    <label for="att_61_6" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - the live animals and products thereof, if from aquaculture origin are in compliance with the Requirements laid down in Directive 96/23/EEC, and in particular Article 29 thereof are fulfilled.
+                    </label>
+                    <span *ngIf="!form.get('attestation61_6')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+            </div>
+
+            <h4 class="text-md font-semibold mb-2 mt-4">6.2 Animal health attestation for products of aquaculture origins:</h4>
+            <p class="leading-normal text-md mb-3">
+                I, the undersigned, declare that the fishery products described above originate from fish or crustaceans that were clinically healthy on the day of harvest, and have been transported under conditions that do not alter the animal health status of the products and certify, in particular that:
+            </p>
+
+            <div class="attestation-list flex flex-col gap-2">
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation62_1')?.value, 'active-clause': form.get('attestation62_1')?.value }">
+                    <p-checkbox formControlName="attestation62_1" [binary]="true" id="att_62_1" class="mt-0.5"></p-checkbox>
+                    <label for="att_62_1" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - if from species susceptible to ISA and / or EHN, they originate from a source considered free from ISA and/ or EHN in accordance with the relevant EU legislation or OIE standard,
+                    </label>
+                    <span *ngIf="!form.get('attestation62_1')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation62_2')?.value, 'active-clause': form.get('attestation62_2')?.value }">
+                    <p-checkbox formControlName="attestation62_2" [binary]="true" id="att_62_2" class="mt-0.5"></p-checkbox>
+                    <label for="att_62_2" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - have been slaughtered and eviscerated.
+                    </label>
+                    <span *ngIf="!form.get('attestation62_2')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation62_3')?.value, 'active-clause': form.get('attestation62_3')?.value }">
+                    <p-checkbox formControlName="attestation62_3" [binary]="true" id="att_62_3" class="mt-0.5"></p-checkbox>
+                    <label for="att_62_3" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - if from species susceptible to VHS and /or IHN, they originate from a source considered free from VHS, IHN in accordance with the relevant EU legislation or OIE standard,
+                    </label>
+                    <span *ngIf="!form.get('attestation62_3')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+
+                <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border bg-white transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation62_4')?.value, 'active-clause': form.get('attestation62_4')?.value }">
+                    <p-checkbox formControlName="attestation62_4" [binary]="true" id="att_62_4" class="mt-0.5"></p-checkbox>
+                    <label for="att_62_4" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
+                        - have been slaughtered and eviscerated.
+                    </label>
+                    <span *ngIf="!form.get('attestation62_4')?.value" class="strike-tag print-hide">Crossed Out</span>
+                </div>
+            </div>
         </div>
 
-        <div class="attestation-list flex flex-col gap-2 mb-5">
-            <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_1')?.value, 'active-clause': form.get('attestation61_1')?.value }">
-                <p-checkbox formControlName="attestation61_1" [binary]="true" id="att_61_1" class="mt-0.5"></p-checkbox>
-                <label for="att_61_1" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
-                    come from an establishment(s) implementing a programmed based on the HACCP principles in accordance with Regulation (EC) No. 852/2004;
-                </label>
-                <span *ngIf="!form.get('attestation61_1')?.value" class="strike-tag print-hide">Crossed Out</span>
-            </div>
-
-            <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_2')?.value, 'active-clause': form.get('attestation61_2')?.value }">
-                <p-checkbox formControlName="attestation61_2" [binary]="true" id="att_61_2" class="mt-0.5"></p-checkbox>
-                <label for="att_61_2" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
-                    have been caught and handled on board vessels, landed handled and where appropriate prepared, processed, frozen and thawed hygienically in compliance with the requirements laid down in Section VIII, Chapters I to IV of Annex III to Regulation (EC) No. 853/2004;
-                </label>
-                <span *ngIf="!form.get('attestation61_2')?.value" class="strike-tag print-hide">Crossed Out</span>
-            </div>
-
-            <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_3')?.value, 'active-clause': form.get('attestation61_3')?.value }">
-                <p-checkbox formControlName="attestation61_3" [binary]="true" id="att_61_3" class="mt-0.5"></p-checkbox>
-                <label for="att_61_3" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
-                    satisfy the health standards laid down in section VIII, Chapter V of Annex III to Regulation (EC) No.853/2004 and the criteria laid down in Regulation (EC) No.2073/2005 on microbiological criteria for foodstuffs;
-                </label>
-                <span *ngIf="!form.get('attestation61_3')?.value" class="strike-tag print-hide">Crossed Out</span>
-            </div>
-
-            <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_4')?.value, 'active-clause': form.get('attestation61_4')?.value }">
-                <p-checkbox formControlName="attestation61_4" [binary]="true" id="att_61_4" class="mt-0.5"></p-checkbox>
-                <label for="att_61_4" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
-                    have been packed, stored and transported in compliance with Section VIII, Chapters VI to VIII Of Annex III to Regulation (EC) No. 853/2004;
-                </label>
-                <span *ngIf="!form.get('attestation61_4')?.value" class="strike-tag print-hide">Crossed Out</span>
-            </div>
-
-            <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation61_5')?.value, 'active-clause': form.get('attestation61_5')?.value }">
-                <p-checkbox formControlName="attestation61_5" [binary]="true" id="att_61_5" class="mt-0.5"></p-checkbox>
-                <label for="att_61_5" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
-                    have been marked in accordance with section I of Annex II to Regulation (EC)No.853/2004, the live animals and products there of, if from aquaculture origin are in compliance with the requirements laid down in Directive 96/23/Eec, and in particular Article 29 there of are fulfilled.
-                </label>
-                <span *ngIf="!form.get('attestation61_5')?.value" class="strike-tag print-hide">Crossed Out</span>
-            </div>
+        <!-- FOR NON-EU Section -->
+        <div class="p-4 rounded-lg border border-emerald-200 bg-emerald-50/30 mb-6">
+            <h4 class="text-md font-bold text-emerald-900 underline mb-2">FOR NON-EU:</h4>
+            <p class="font-semibold mb-2">I/We hereby certify that:</p>
+            <p class="leading-relaxed mb-3">
+                The fishery products described above have been processed under relevant conditions laid down in Fish Products (Export) Regulations 1998 required for the production of fishery products for human consumption and intended for export. Samples of fishery products are regularly tested and found free of Vibrio Cholerae.
+            </p>
+            <p class="leading-relaxed">
+                I/We agree that any misstatement of any of the particulars required to be given here shall render the cancellation of the certificate issued on the basis of such particulars.
+            </p>
         </div>
 
-        <h4 class="text-lg font-semibold mb-2 mt-6">6.2 Animal health attestation for products of aquaculture origins:</h4>
-        <p class="leading-normal text-md mb-3">I, the undersigned, declare that the fishery products described above originate from fish or crustaceans not alter the animal health status of the products and certify, in particular that:</p>
-
-        <div class="attestation-list flex flex-col gap-2 mb-5">
-            <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation62_1')?.value, 'active-clause': form.get('attestation62_1')?.value }">
-                <p-checkbox formControlName="attestation62_1" [binary]="true" id="att_62_1" class="mt-0.5"></p-checkbox>
-                <label for="att_62_1" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
-                    if from species susceptible to ISA and/or EIHN, they originate from a source considered free from ISA and/or EIHN in accordance with the relevant EU legislation or OIE standard;
-                </label>
-                <span *ngIf="!form.get('attestation62_1')?.value" class="strike-tag print-hide">Crossed Out</span>
-            </div>
-
-            <div class="attestation-item flex items-start gap-3 p-2.5 rounded-lg border transition-all" [ngClass]="{ 'crossed-out': !form.get('attestation62_2')?.value, 'active-clause': form.get('attestation62_2')?.value }">
-                <p-checkbox formControlName="attestation62_2" [binary]="true" id="att_62_2" class="mt-0.5"></p-checkbox>
-                <label for="att_62_2" class="clause-text leading-relaxed cursor-pointer flex-1 select-none">
-                    have been slaughtered and eviscerated.
-                </label>
-                <span *ngIf="!form.get('attestation62_2')?.value" class="strike-tag print-hide">Crossed Out</span>
-            </div>
-        </div>
-
-        <div *ngIf="!viewOnly" class="mb-4 mt-8 print-hide">
+        <!-- Payment Slip Upload -->
+        <div *ngIf="!viewOnly" class="mb-4 mt-6 print-hide">
             <h4 class="text-lg font-semibold mb-2">Payment Slip Upload</h4>
             <div class="p-4 border border-gray-300 rounded-lg bg-gray-50">
                 <div class="flex flex-col gap-4">
@@ -735,7 +1050,7 @@
                 </div>
             </div>
         </div>
-        <div *ngIf="viewModePaymentSlip && !paymentSlipFile" class="mb-4 mt-8 print-hide">
+        <div *ngIf="viewModePaymentSlip && !paymentSlipFile" class="mb-4 mt-6 print-hide">
             <h4 class="text-lg font-semibold mb-2">Attached Payment Slip</h4>
             <div class="p-4 border border-gray-300 rounded-lg bg-gray-50">
                 <div class="border border-gray-200 rounded-md p-3 bg-white">
@@ -763,7 +1078,7 @@
                 <tr>
                     <td>Date:</td>
                     <td>
-                        <p-datepicker placeholder="Ex: 01/01/2025" [iconDisplay]="'input'" [showIcon]="true" formControlName="signatureDate" />
+                        <p-datepicker placeholder="Ex: 01/01/2026" [iconDisplay]="'input'" [showIcon]="true" formControlName="signatureDate" />
                     </td>
                 </tr>
                 <tr>

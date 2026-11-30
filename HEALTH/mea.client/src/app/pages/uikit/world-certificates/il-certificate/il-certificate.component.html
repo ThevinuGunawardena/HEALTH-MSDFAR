@@ -110,7 +110,7 @@
                 <div class="il-addr">Fax: +94 -11- 2449170, 2424086</div>
                 <div class="il-addr">E-mail: dgdfar&#64;gmail.com</div>
                 <div class="il-title">
-                    <em><strong>VETERINARY HEALTH CERTIFICATE FOR EXPORT OF FISH AND FISHERY PRODUCTS INTEDED FOR HUMAN CONSUMPTION TO ISRAEL</strong></em>
+                    <em><strong>VETERINARY HEALTH CERTIFICATE FOR EXPORT OF FISH AND FISHERY PRODUCTS INTENDED FOR HUMAN CONSUMPTION TO ISRAEL</strong></em>
                 </div>
             </div>
 
@@ -296,11 +296,11 @@
                                 <th style="width: 13%;">Species<br/>(scientific name)</th>
                                 <th style="width: 8%;">Nature<br/>of commodity</th>
                                 <th style="width: 11%;">Treatment type<br/>/ Storage temp.</th>
-                                <th style="width: 10%;">Approval No. of<br/>Manufactur- -ing plant</th>
+                                <th style="width: 10%;">Approval No. of<br/>Manufacturing<br/>plant</th>
                                 <th style="width: 6%;">No. of<br/>pack</th>
                                 <th style="width: 7%;">Net<br/>weight (Kg.)</th>
-                                <th style="width: 9%;">Harvest-<br/>-ing date<br/>(dd/mm/yy)</th>
-                                <th style="width: 9%;">Product-<br/>-ion date<br/>(dd/mm/yy)</th>
+                                <th style="width: 9%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 9%;">Production<br/>date<br/>(dd/mm/yy)</th>
                                 <th style="width: 6%;">Best before<br/>(dd/mm/yy)</th>
                                 <th style="width: 5%;">Lot No.</th>
                             </tr>
@@ -359,11 +359,11 @@
                                 <th style="width: 13%;">Species<br/>(scientific name)</th>
                                 <th style="width: 8%;">Nature<br/>of commodity</th>
                                 <th style="width: 11%;">Treatment type<br/>/ Storage temp.</th>
-                                <th style="width: 10%;">Approval No. of<br/>Manufactur- -ing plant</th>
+                                <th style="width: 10%;">Approval No. of<br/>Manufacturing<br/>plant</th>
                                 <th style="width: 6%;">No. of<br/>pack</th>
                                 <th style="width: 7%;">Net<br/>weight (Kg.)</th>
-                                <th style="width: 9%;">Harvest-<br/>-ing date<br/>(dd/mm/yy)</th>
-                                <th style="width: 9%;">Product-<br/>-ion date<br/>(dd/mm/yy)</th>
+                                <th style="width: 9%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 9%;">Production<br/>date<br/>(dd/mm/yy)</th>
                                 <th style="width: 6%;">Best before<br/>(dd/mm/yy)</th>
                                 <th style="width: 5%;">Lot No.</th>
                             </tr>
@@ -455,7 +455,7 @@
 
             <div class="il-box-border p-3 text-xs leading-relaxed">
                 <div class="flex items-center justify-between mb-2">
-                    <div class="font-bold underline text-xs">PUBLIC AND ANIMALHEALTH ATTESTATION:</div>
+                    <div class="font-bold underline text-xs">PUBLIC AND ANIMAL HEALTH ATTESTATION:</div>
                     <div class="print-hide flex items-center gap-2 text-[11px]" *ngIf="!viewOnly">
                         <button type="button" class="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded text-slate-700 font-medium cursor-pointer" (click)="unstrikeAllAttestation()">Unstrike All</button>
                         <button type="button" class="px-2 py-0.5 bg-blue-100 hover:bg-blue-200 border border-blue-300 rounded text-blue-800 font-medium cursor-pointer" (click)="onToggleSection3({checked: true})">Strike Section 3 (Aquaculture)</button>
@@ -560,7 +560,7 @@
                             <div class="flex items-start gap-1.5 mt-1.5">
                                 <p-checkbox *ngIf="!viewOnly" formControlName="strike3_3" binary="true" (onChange)="onToggleSubClause()" class="print-hide mt-0.5 flex-shrink-0" title="Strike through clause 3.3"></p-checkbox>
                                 <div class="flex-1">
-                                    <div class="font-bold" [class.line-through]="form.get('strike3_3')?.value || form.get('strikeSection3')?.value">3.3 Requirements for species susceptible to with Spring viremia of carp (SVC), Bacterial Kidney disease (BKD), infection with Infectious pancreatic necrosis virus (IPN), infection with Gyrodactylussalaris (GS), infection with Salmonid alphavirus (SAV) and (3) species susceptible to Koi herpes virus disease (KHV)</div>
+                                    <div class="font-bold" [class.line-through]="form.get('strike3_3')?.value || form.get('strikeSection3')?.value">3.3 Requirements for species susceptible to with Spring viremia of carp (SVC), Bacterial Kidney disease (BKD), infection with Infectious pancreatic necrosis virus (IPN), infection with Gyrodactylus salaris (GS), infection with Salmonid alphavirus (SAV) and (3) species susceptible to Koi herpes virus disease (KHV)</div>
                                     <div class="pl-2" [class.line-through]="form.get('strike3_3')?.value || form.get('strikeSection3')?.value">
                                         (i) Originate from a country/territory, zone or compartment declared free from (SVC), (BKD), (IPN), (GS), (SAV) and (KHV) in accordance with relevant WOAH Standard by the competent authority<br/>
                                         (ii) They originate from an establishment which is not subject to national restriction measures for animal health reasons or because of the occurrence of abnormal mortalities with an undetermined cause, including the relevant listed diseases referred to in Annex I to Commission Delegated Regulation (EU) 2020/692 and emerging diseases;<br/>
@@ -616,7 +616,7 @@
                         <li><strong>Box: Identification of container:</strong> Where there is a serial number of the seal it has to be indicated.</li>
                         <li><strong>Box Date of departure:</strong> Will be no sooner than the date of issuing the Health certificate.</li>
                         <li><strong>Box Identification of commodities:</strong></li>
-                        <li class="pl-4"><u>Description of commodity:</u>Specify the appearance and main Characteristics of commodity (ex: head on / head off / fillet / smoked / dried / salted/coatedetc., as indicated on the invoice )</li>
+                        <li class="pl-4"><u>Description of commodity:</u> Specify the appearance and main Characteristics of commodity (ex: head on / head off / fillet / smoked / dried / salted / coated etc., as indicated on the invoice)</li>
                         <li class="pl-4"><u>Nature of commodity:</u> Specify whether aquaculture or wild origin</li>
                         <li class="pl-4"><u>Treatment type:</u> Specify whether live, chilled, frozen or processed.</li>
                         <li class="pl-4"><u>Manufacturing plant:</u> includes factory vessel, freezer vessel, cold store, processing plant.</li>
@@ -727,8 +727,8 @@
                                 <th style="width: 10%;">Approval<br/>No. of<br/>Manufactur<br/>-ing plant</th>
                                 <th style="width: 6%;">No. of<br/>pack</th>
                                 <th style="width: 7%;">Net<br/>weight<br/>(Kg.)</th>
-                                <th style="width: 9%;">Harvest-<br/>-ing date<br/>(dd/mm/yy)</th>
-                                <th style="width: 9%;">Product-<br/>-ion date<br/>(dd/mm/yy)</th>
+                                <th style="width: 9%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 9%;">Production<br/>date<br/>(dd/mm/yy)</th>
                                 <th style="width: 6%;">Best before<br/>(dd/mm/yy)</th>
                                 <th style="width: 5%;">Lot No</th>
                             </tr>
@@ -793,8 +793,8 @@
                                 <th style="width: 10%;">Approval<br/>No. of<br/>Manufactur<br/>-ing plant</th>
                                 <th style="width: 6%;">No. of<br/>pack</th>
                                 <th style="width: 7%;">Net<br/>weight<br/>(Kg.)</th>
-                                <th style="width: 9%;">Harvest-<br/>-ing date<br/>(dd/mm/yy)</th>
-                                <th style="width: 9%;">Product-<br/>-ion date<br/>(dd/mm/yy)</th>
+                                <th style="width: 9%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 9%;">Production<br/>date<br/>(dd/mm/yy)</th>
                                 <th style="width: 6%;">Best before<br/>(dd/mm/yy)</th>
                                 <th style="width: 5%;">Lot No</th>
                             </tr>

@@ -61,7 +61,16 @@ namespace MEA.Server.Controllers
             public bool? TreatmentChilled { get; set; }
             public bool? TreatmentFrozen { get; set; }
             public bool? TreatmentLive { get; set; }
+            public bool? TreatmentFresh { get; set; }
+            public bool? TreatmentDry { get; set; }
             public string? NetWeight { get; set; }
+            public string? GrossWeight { get; set; }
+            public string? CnCodeTitles { get; set; }
+            public string? ProductProcessingDate { get; set; }
+            public string? ContainerizationDate { get; set; }
+            public string? ProcessingMode { get; set; }
+            public string? LotNumber { get; set; }
+            public string? BestBeforeDate { get; set; }
         }
 
         private sealed class VetAttachmentSecondaryNamePayload
@@ -154,9 +163,10 @@ namespace MEA.Server.Controllers
 
             for (int i = 0; i < quantity; i++)
             {
+                var requestedEuCode = dto.EuCountryCode ?? dto.CountryCode;
                 var referenceNumber = (i == 0 && !string.IsNullOrWhiteSpace(dto.ReferenceNumber) && dto.ReferenceNumber.Trim().StartsWith("HC-", StringComparison.OrdinalIgnoreCase))
                     ? dto.ReferenceNumber.Trim()
-                    : await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(certificateType, dto.CountryId);
+                    : await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(certificateType, dto.CountryId, requestedEuCode);
 
                 var request = new CertificateRequest
                 {
@@ -181,7 +191,7 @@ namespace MEA.Server.Controllers
                 r.ReferenceNumber,
                 r.CertificateType,
                 r.CountryId,
-                CountryName = r.CountryId.HasValue ? countryMap.GetValueOrDefault(r.CountryId.Value) : (r.CertificateType == CertificateType.EU ? "European Union" : null),
+                CountryName = r.CountryId.HasValue ? countryMap.GetValueOrDefault(r.CountryId.Value) : (r.CertificateType == CertificateType.EU ? CertificateRequestRepository.ResolveEuCountryDisplayName(r.ReferenceNumber) : null),
                 r.Status,
                 r.CreatedAt,
                 ExpiresAt = CalculateMidnightExpirationUtc(r.CreatedAt),
@@ -206,6 +216,70 @@ namespace MEA.Server.Controllers
             });
         }
 
+        public class UpdateEuCountryDto
+        {
+            public string EuCountryCode { get; set; } = string.Empty;
+        }
+
+        [HttpPut("certificate-requests/{id}/eu-country")]
+        [Authorize(Roles = "Admin,Company,User")]
+        public async Task<IActionResult> UpdateEuCountryCode(int id, [FromBody] UpdateEuCountryDto dto)
+        {
+            var req = await _certificateRequestRepository.GetByIdAsync(id);
+            if (req == null) return NotFound(new { Message = "Certificate request not found." });
+
+            var euIso = CertificateRequestRepository.ResolveEuCountryIso(dto?.EuCountryCode);
+            if (string.IsNullOrEmpty(euIso))
+                return BadRequest(new { Message = "Valid EU country code is required." });
+
+            var newRef = await BuildUpdatedEuReferenceNumberAsync(req.Id, req.ReferenceNumber, euIso);
+            req.ReferenceNumber = newRef;
+            await _certificateRequestRepository.UpdateAsync(req);
+
+            var vetForm = await _context.VetCertificateForms.FirstOrDefaultAsync(v => v.CertificateRequestId == req.Id);
+            if (vetForm != null)
+            {
+                vetForm.NewHC = newRef;
+                vetForm.HealthCertNo = newRef;
+                vetForm.CountryDestinationISO = euIso;
+                if (CertificateRequestRepository.EuMemberCountries.TryGetValue(euIso, out var countryName))
+                {
+                    vetForm.CountryDestinationName = countryName;
+                }
+                await _context.SaveChangesAsync();
+            }
+
+            return Ok(new
+            {
+                req.Id,
+                ReferenceNumber = newRef,
+                CountryName = CertificateRequestRepository.ResolveEuCountryDisplayName(newRef)
+            });
+        }
+
+        private async Task<string> BuildUpdatedEuReferenceNumberAsync(int requestId, string currentRef, string euIso)
+        {
+            var isStar = currentRef.StartsWith("*");
+            var clean = currentRef.Trim().TrimStart('*');
+            var parts = clean.Split('-', StringSplitOptions.RemoveEmptyEntries);
+            // Expected formats: HC-2026-EU-006 or HC-2026-EU-FR-006
+            string year = parts.Length >= 2 ? parts[1] : DateTime.UtcNow.Year.ToString();
+            string seqPart = parts.Length >= 4 ? parts[^1] : "001";
+            string candidate = $"{(isStar ? "*" : "")}HC-{year}-EU-{euIso.ToUpperInvariant()}-{seqPart}";
+
+            var collision = await _context.CertificateRequests
+                .AsNoTracking()
+                .AnyAsync(r => r.Id != requestId && r.ReferenceNumber == candidate);
+
+            if (!collision)
+            {
+                return candidate;
+            }
+
+            var generated = await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(CertificateType.EU, null, euIso);
+            return isStar && !generated.StartsWith("*") ? $"*{generated}" : generated;
+        }
+
         [HttpGet("certificate-requests/{id}")]
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetCertificateRequestById(int id)
@@ -213,7 +287,7 @@ namespace MEA.Server.Controllers
             var request = await _certificateRequestRepository.GetByIdAsync(id);
             if (request == null) return NotFound(new { Message = "Certificate request not found." });
 
-            var countryName = request.CountryId.HasValue ? (await _countryRepository.GetByIdAsync(request.CountryId.Value))?.Name : (request.CertificateType == CertificateType.EU ? "European Union" : null);
+            var countryName = request.CountryId.HasValue ? (await _countryRepository.GetByIdAsync(request.CountryId.Value))?.Name : (request.CertificateType == CertificateType.EU ? CertificateRequestRepository.ResolveEuCountryDisplayName(request.ReferenceNumber) : null);
 
             var cancelsRef = request.CancelsAndReplacesRef;
             var cancelsDate = request.CancelsAndReplacesDate;
@@ -586,7 +660,7 @@ namespace MEA.Server.Controllers
                     r.ReferenceNumber,
                     r.CertificateType,
                     r.CountryId,
-                    CountryName = r.CountryId.HasValue ? countryLookupMap.GetValueOrDefault(r.CountryId.Value) : (r.CertificateType == CertificateType.EU ? "European Union" : null),
+                    CountryName = r.CountryId.HasValue ? countryLookupMap.GetValueOrDefault(r.CountryId.Value) : (r.CertificateType == CertificateType.EU ? CertificateRequestRepository.ResolveEuCountryDisplayName(r.ReferenceNumber) : null),
                     r.Status,
                     r.CreatedAt,
                     CancelsAndReplacesRef = cancelsRef,
@@ -712,7 +786,7 @@ namespace MEA.Server.Controllers
                     r.ReferenceNumber,
                     r.CertificateType,
                     r.CountryId,
-                    CountryName = r.CountryId.HasValue ? countryMap.GetValueOrDefault(r.CountryId.Value) : (r.CertificateType == CertificateType.EU ? "European Union" : null),
+                    CountryName = r.CountryId.HasValue ? countryMap.GetValueOrDefault(r.CountryId.Value) : (r.CertificateType == CertificateType.EU ? CertificateRequestRepository.ResolveEuCountryDisplayName(r.ReferenceNumber) : null),
                     r.Status,
                     r.CreatedAt,
                     CancelsAndReplacesRef = cancelsRef,
@@ -759,7 +833,16 @@ namespace MEA.Server.Controllers
                     p.TreatmentChilled,
                     p.TreatmentFrozen,
                     p.TreatmentLive,
-                    p.NetWeight
+                    p.TreatmentFresh,
+                    p.TreatmentDry,
+                    p.NetWeight,
+                    p.GrossWeight,
+                    p.CnCodeTitles,
+                    p.ProductProcessingDate,
+                    p.ContainerizationDate,
+                    p.ProcessingMode,
+                    p.LotNumber,
+                    p.BestBeforeDate
                 })
                 .ToList();
 
@@ -788,7 +871,16 @@ namespace MEA.Server.Controllers
                         p.TreatmentChilled,
                         p.TreatmentFrozen,
                         p.TreatmentLive,
-                        p.NetWeight
+                        p.TreatmentFresh,
+                        p.TreatmentDry,
+                        p.NetWeight,
+                        p.GrossWeight,
+                        p.CnCodeTitles,
+                        p.ProductProcessingDate,
+                        p.ContainerizationDate,
+                        p.ProcessingMode,
+                        p.LotNumber,
+                        p.BestBeforeDate
                     });
 
                 products.AddRange(legacyProducts);
@@ -910,8 +1002,39 @@ namespace MEA.Server.Controllers
                 vetForm.Attestation61_3,
                 vetForm.Attestation61_4,
                 vetForm.Attestation61_5,
+                vetForm.Attestation61_6,
                 vetForm.Attestation62_1,
                 vetForm.Attestation62_2,
+                vetForm.Attestation62_3,
+                vetForm.Attestation62_4,
+                vetForm.OperationLicenseValidity,
+                vetForm.ExporterLicenseValidity,
+                vetForm.HcReferenceDate,
+                vetForm.LandingSite2,
+                vetForm.BoatRegistration2,
+                vetForm.BoatNumber2,
+                vetForm.SupplierNameAddress2,
+                vetForm.ArrivalAtFactory2,
+                vetForm.ProcessingDate2,
+                vetForm.OperatorName,
+                vetForm.OperatorAddress,
+                vetForm.OperatorPostal,
+                vetForm.OperatorTel,
+                vetForm.PlaceOfDestinationName,
+                vetForm.PlaceOfDestinationAddress,
+                vetForm.PlaceOfDestinationPostal,
+                vetForm.PlaceOfDestinationTel,
+                vetForm.CountryOriginName,
+                vetForm.RegionOriginName,
+                vetForm.CountryDestinationName,
+                vetForm.SealNumber,
+                vetForm.AwbNo,
+                vetForm.BillOfLadingNo,
+                vetForm.InvoiceNo,
+                vetForm.CatchCertificateNo,
+                vetForm.IccatNo,
+                vetForm.GoodsCertifiedAs,
+                vetForm.FinalConsumer,
                 Products = products
             };
 
@@ -1024,10 +1147,11 @@ namespace MEA.Server.Controllers
             if (originalReq == null)
                 return NotFound(new { Message = "Original certificate request not found." });
 
-            var countryName = originalReq.CountryId.HasValue ? (await _countryRepository.GetByIdAsync(originalReq.CountryId.Value))?.Name : (originalReq.CertificateType == CertificateType.EU ? "European Union" : null);
+            var countryName = originalReq.CountryId.HasValue ? (await _countryRepository.GetByIdAsync(originalReq.CountryId.Value))?.Name : (originalReq.CertificateType == CertificateType.EU ? CertificateRequestRepository.ResolveEuCountryDisplayName(originalReq.ReferenceNumber) : null);
 
             // Generate new unique reference number (EU sequence for EU/UK, NonEU sequence for other countries) with star sign '*'
-            var baseRefNumber = await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(originalReq.CertificateType, originalReq.CountryId);
+            var origEuIso = CertificateRequestRepository.ExtractEuIsoFromReference(originalReq.ReferenceNumber);
+            var baseRefNumber = await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(originalReq.CertificateType, originalReq.CountryId, origEuIso);
             var newRefNumber = baseRefNumber.StartsWith("*") ? baseRefNumber : $"*{baseRefNumber}";
 
             // Create replacement CertificateRequest
@@ -2889,8 +3013,39 @@ namespace MEA.Server.Controllers
                 Attestation61_3 = ParseBool(form, "attestation61_3") ?? true,
                 Attestation61_4 = ParseBool(form, "attestation61_4") ?? true,
                 Attestation61_5 = ParseBool(form, "attestation61_5") ?? true,
+                Attestation61_6 = ParseBool(form, "attestation61_6") ?? true,
                 Attestation62_1 = ParseBool(form, "attestation62_1") ?? true,
-                Attestation62_2 = ParseBool(form, "attestation62_2") ?? true
+                Attestation62_2 = ParseBool(form, "attestation62_2") ?? true,
+                Attestation62_3 = ParseBool(form, "attestation62_3") ?? true,
+                Attestation62_4 = ParseBool(form, "attestation62_4") ?? true,
+                OperationLicenseValidity = GetFormValue(form, "operationLicenseValidity"),
+                ExporterLicenseValidity = GetFormValue(form, "exporterLicenseValidity"),
+                HcReferenceDate = ParseDateTime(form, "hcReferenceDate"),
+                LandingSite2 = GetFormValue(form, "landingSite2"),
+                BoatRegistration2 = GetFormValue(form, "boatRegistration2"),
+                BoatNumber2 = GetFormValue(form, "boatNumber2"),
+                SupplierNameAddress2 = GetFormValue(form, "supplierNameAddress2"),
+                ArrivalAtFactory2 = ParseDateTime(form, "arrivalAtFactory2"),
+                ProcessingDate2 = ParseDateTime(form, "processingDate2"),
+                OperatorName = GetFormValue(form, "operatorName"),
+                OperatorAddress = GetFormValue(form, "operatorAddress"),
+                OperatorPostal = GetFormValue(form, "operatorPostal"),
+                OperatorTel = GetFormValue(form, "operatorTel"),
+                PlaceOfDestinationName = GetFormValue(form, "placeOfDestinationName"),
+                PlaceOfDestinationAddress = GetFormValue(form, "placeOfDestinationAddress"),
+                PlaceOfDestinationPostal = GetFormValue(form, "placeOfDestinationPostal"),
+                PlaceOfDestinationTel = GetFormValue(form, "placeOfDestinationTel"),
+                CountryOriginName = GetFormValue(form, "countryOriginName"),
+                RegionOriginName = GetFormValue(form, "regionOriginName"),
+                CountryDestinationName = GetFormValue(form, "countryDestinationName"),
+                SealNumber = GetFormValue(form, "sealNumber"),
+                AwbNo = GetFormValue(form, "awbNo"),
+                BillOfLadingNo = GetFormValue(form, "billOfLadingNo"),
+                InvoiceNo = GetFormValue(form, "invoiceNo"),
+                CatchCertificateNo = GetFormValue(form, "catchCertificateNo"),
+                IccatNo = GetFormValue(form, "iccatNo"),
+                GoodsCertifiedAs = GetFormValue(form, "goodsCertifiedAs"),
+                FinalConsumer = GetFormValue(form, "finalConsumer")
             };
 
             var parsedProducts = ParseVetProducts(form);
@@ -2904,6 +3059,16 @@ namespace MEA.Server.Controllers
                 if (req != null)
                 {
                     req.Status = CertificateStatus.Pending;
+                    if (req.CertificateType == CertificateType.EU)
+                    {
+                        var euIso = CertificateRequestRepository.ResolveEuCountryIso(entity.CountryDestinationISO)
+                            ?? CertificateRequestRepository.ResolveEuCountryIso(entity.CountryDestinationName);
+                        if (!string.IsNullOrEmpty(euIso) && !string.IsNullOrEmpty(req.ReferenceNumber))
+                        {
+                            var updatedRef = await BuildUpdatedEuReferenceNumberAsync(req.Id, req.ReferenceNumber, euIso);
+                            req.ReferenceNumber = updatedRef;
+                        }
+                    }
                     if (!string.IsNullOrEmpty(req.ReferenceNumber))
                     {
                         entity.NewHC = req.ReferenceNumber;
@@ -3593,7 +3758,16 @@ namespace MEA.Server.Controllers
                         TreatmentChilled = p.TreatmentChilled,
                         TreatmentFrozen = p.TreatmentFrozen,
                         TreatmentLive = p.TreatmentLive,
-                        NetWeight = p.NetWeight
+                        TreatmentFresh = p.TreatmentFresh,
+                        TreatmentDry = p.TreatmentDry,
+                        NetWeight = p.NetWeight,
+                        GrossWeight = p.GrossWeight,
+                        CnCodeTitles = p.CnCodeTitles,
+                        ProductProcessingDate = p.ProductProcessingDate,
+                        ContainerizationDate = p.ContainerizationDate,
+                        ProcessingMode = p.ProcessingMode,
+                        LotNumber = p.LotNumber,
+                        BestBeforeDate = p.BestBeforeDate
                     })
                     .ToList();
             }

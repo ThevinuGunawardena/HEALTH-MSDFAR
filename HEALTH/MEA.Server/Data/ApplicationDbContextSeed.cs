@@ -108,8 +108,103 @@ BEGIN
     IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'Attestation62_2')
         ALTER TABLE [VetCertificateForms] ADD [Attestation62_2] bit NULL DEFAULT 1;
 
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'Attestation61_6')
+        ALTER TABLE [VetCertificateForms] ADD [Attestation61_6] bit NULL DEFAULT 1;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'Attestation62_3')
+        ALTER TABLE [VetCertificateForms] ADD [Attestation62_3] bit NULL DEFAULT 1;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'Attestation62_4')
+        ALTER TABLE [VetCertificateForms] ADD [Attestation62_4] bit NULL DEFAULT 1;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'OperationLicenseValidity')
+        ALTER TABLE [VetCertificateForms] ADD [OperationLicenseValidity] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'ExporterLicenseValidity')
+        ALTER TABLE [VetCertificateForms] ADD [ExporterLicenseValidity] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'HcReferenceDate')
+        ALTER TABLE [VetCertificateForms] ADD [HcReferenceDate] datetime2 NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'LandingSite2')
+        ALTER TABLE [VetCertificateForms] ADD [LandingSite2] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'BoatRegistration2')
+        ALTER TABLE [VetCertificateForms] ADD [BoatRegistration2] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'BoatNumber2')
+        ALTER TABLE [VetCertificateForms] ADD [BoatNumber2] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'SupplierNameAddress2')
+        ALTER TABLE [VetCertificateForms] ADD [SupplierNameAddress2] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'ArrivalAtFactory2')
+        ALTER TABLE [VetCertificateForms] ADD [ArrivalAtFactory2] datetime2 NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'ProcessingDate2')
+        ALTER TABLE [VetCertificateForms] ADD [ProcessingDate2] datetime2 NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'OperatorName')
+        ALTER TABLE [VetCertificateForms] ADD [OperatorName] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'OperatorAddress')
+        ALTER TABLE [VetCertificateForms] ADD [OperatorAddress] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'OperatorPostal')
+        ALTER TABLE [VetCertificateForms] ADD [OperatorPostal] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'OperatorTel')
+        ALTER TABLE [VetCertificateForms] ADD [OperatorTel] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'PlaceOfDestinationName')
+        ALTER TABLE [VetCertificateForms] ADD [PlaceOfDestinationName] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'PlaceOfDestinationAddress')
+        ALTER TABLE [VetCertificateForms] ADD [PlaceOfDestinationAddress] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'PlaceOfDestinationPostal')
+        ALTER TABLE [VetCertificateForms] ADD [PlaceOfDestinationPostal] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'PlaceOfDestinationTel')
+        ALTER TABLE [VetCertificateForms] ADD [PlaceOfDestinationTel] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'CountryOriginName')
+        ALTER TABLE [VetCertificateForms] ADD [CountryOriginName] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'RegionOriginName')
+        ALTER TABLE [VetCertificateForms] ADD [RegionOriginName] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'CountryDestinationName')
+        ALTER TABLE [VetCertificateForms] ADD [CountryDestinationName] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'SealNumber')
+        ALTER TABLE [VetCertificateForms] ADD [SealNumber] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'AwbNo')
+        ALTER TABLE [VetCertificateForms] ADD [AwbNo] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'BillOfLadingNo')
+        ALTER TABLE [VetCertificateForms] ADD [BillOfLadingNo] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'InvoiceNo')
+        ALTER TABLE [VetCertificateForms] ADD [InvoiceNo] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'CatchCertificateNo')
+        ALTER TABLE [VetCertificateForms] ADD [CatchCertificateNo] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'IccatNo')
+        ALTER TABLE [VetCertificateForms] ADD [IccatNo] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'GoodsCertifiedAs')
+        ALTER TABLE [VetCertificateForms] ADD [GoodsCertifiedAs] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'FinalConsumer')
+        ALTER TABLE [VetCertificateForms] ADD [FinalConsumer] nvarchar(max) NULL;
+
     IF EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'Signature')
         ALTER TABLE [VetCertificateForms] ALTER COLUMN [Signature] nvarchar(max) NULL;
+    IF EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'CountryDestinationISO')
+        ALTER TABLE [VetCertificateForms] ALTER COLUMN [CountryDestinationISO] nvarchar(250) NULL;
+    IF EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'CountryOriginISO')
+        ALTER TABLE [VetCertificateForms] ALTER COLUMN [CountryOriginISO] nvarchar(250) NULL;
+    IF EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'RegionOriginISO')
+        ALTER TABLE [VetCertificateForms] ALTER COLUMN [RegionOriginISO] nvarchar(250) NULL;
+    IF EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'DocReferences')
+        ALTER TABLE [VetCertificateForms] ALTER COLUMN [DocReferences] nvarchar(max) NULL;
+    IF EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateForms') AND name = 'TransportId')
+        ALTER TABLE [VetCertificateForms] ALTER COLUMN [TransportId] nvarchar(250) NULL;
+END
+
+IF EXISTS (SELECT * FROM sys.tables WHERE name = 'VetCertificateProducts')
+BEGIN
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'TreatmentFresh')
+        ALTER TABLE [VetCertificateProducts] ADD [TreatmentFresh] bit NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'TreatmentDry')
+        ALTER TABLE [VetCertificateProducts] ADD [TreatmentDry] bit NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'GrossWeight')
+        ALTER TABLE [VetCertificateProducts] ADD [GrossWeight] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'CnCodeTitles')
+        ALTER TABLE [VetCertificateProducts] ADD [CnCodeTitles] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'ProductProcessingDate')
+        ALTER TABLE [VetCertificateProducts] ADD [ProductProcessingDate] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'ContainerizationDate')
+        ALTER TABLE [VetCertificateProducts] ADD [ContainerizationDate] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'ProcessingMode')
+        ALTER TABLE [VetCertificateProducts] ADD [ProcessingMode] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'LotNumber')
+        ALTER TABLE [VetCertificateProducts] ADD [LotNumber] nvarchar(max) NULL;
+    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('VetCertificateProducts') AND name = 'BestBeforeDate')
+        ALTER TABLE [VetCertificateProducts] ADD [BestBeforeDate] nvarchar(max) NULL;
 END
 
 IF EXISTS (SELECT * FROM sys.tables WHERE name = 'UsaCertificates')

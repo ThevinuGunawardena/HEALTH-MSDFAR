@@ -52,6 +52,7 @@
     <!-- ════ PAGE 1 — PDF 1/4 ════ -->
         <div class="am-page">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
+        <div class="am-attachment-watermark">ORIGINAL</div>
         <div class="am-content">
                 <!-- Header -->
                 <div class="am-header">
@@ -91,9 +92,8 @@
                             <strong>1. Описание поставки/ Shipment details</strong>
                         </td>
                         <td class="am-td am-td-right">
-                            <div class="am-flabel flex items-center justify-between">
+                            <div class="am-flabel">
                                 <span>1.5 <em>Сертификат № / Certificate №:</em></span>
-                                <span class="font-bold text-sm text-slate-900 bg-slate-100 px-2 py-0.5 rounded border border-slate-300 print-show">{{ form.get('certificateNo')?.value || refNumber || '' }}</span>
                             </div>
                             <input pInputText formControlName="certificateNo" class="am-input font-bold text-sm uppercase mt-1" placeholder="Certificate No (e.g. SX 2008)" [readonly]="!!refNumber || !!requestId" />
                         </td>
@@ -133,12 +133,12 @@
                         <td class="am-td am-td-right am-td-stack">
                             <!-- 1.6 -->
                             <div class="am-stack-cell">
-                                <div class="am-flabel"><em>1. 6 Страна происхождения товара / Country of origin:</em></div>
+                                <div class="am-flabel"><em>1.6 Страна происхождения товара / Country of origin:</em></div>
                                 <input pInputText formControlName="countryOrigin" class="am-input font-bold" />
                             </div>
                             <!-- 1.7 -->
                             <div class="am-stack-cell am-stack-bt">
-                                <div class="am-flabel"><em>1.7 Страна выдавшая сертификат /Country issuing this certificate:</em></div>
+                                <div class="am-flabel"><em>1.7 Страна, выдавшая сертификат / Country issuing this certificate:</em></div>
                                 <input pInputText formControlName="countryIssuing" class="am-input font-bold" />
                             </div>
 
@@ -176,6 +176,7 @@
         <!-- ════ PAGE 2 — PDF 2/4 ════ -->
         <div class="am-page">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
+        <div class="am-attachment-watermark">ORIGINAL</div>
         <div class="am-content">
                 <!-- Section 2 + 3 table -->
                 <table class="am-main-table">
@@ -202,7 +203,7 @@
                     </tr>
                     <!-- 2.4 -->
                     <tr>
-                        <td class="am-td am-td-left am-label-td"><em>2 4 Количество мест / Number of packages:</em></td>
+                        <td class="am-td am-td-left am-label-td"><em>2.4 Количество мест / Number of packages:</em></td>
                         <td class="am-td am-td-right"><input pInputText formControlName="numPackages" (keypress)="onlyDigits($event)" inputmode="numeric" class="am-input" /></td>
                     </tr>
                     <!-- 2.5 -->
@@ -235,7 +236,7 @@
                     <!-- 3.1 establishment -->
                     <tr>
                         <td class="am-td am-td-left am-label-td" style="width: 42%">
-                            <em>3,1 Название, регистрационный номер и адрес предприятия / Name, registration number and address of establishment:</em>
+                            <em>3.1 Название, регистрационный номер и адрес предприятия / Name, registration number and address of establishment:</em>
                         </td>
                         <td class="am-td am-td-right">
                             <input pInputText formControlName="processingEstName" class="am-input font-bold" placeholder="Name" />
@@ -271,7 +272,7 @@
                                     <th>Номер / Number:</th>
                                     <th>Страна происхождения / Country of origin:</th>
                                     <th>Административная территория / Administrative territory:</th>
-                                    <th>Регистрационный помер предприятия / Approval number of the Establishment:</th>
+                                    <th>Регистрационный номер предприятия / Approval number of the Establishment:</th>
                                     <th>Вид и количество (вес нетто) товара / Name and quantity (net weight) of the product:</th>
                                     <th class="print-hide">Act.</th>
                                 </tr>
@@ -298,7 +299,7 @@
                                     <th>Номер / Number:</th>
                                     <th>Страна происхождения / Country of origin:</th>
                                     <th>Административная территория / Administrative territory:</th>
-                                    <th>Регистрационный помер предприятия / Approval number of the Establishment:</th>
+                                    <th>Регистрационный номер предприятия / Approval number of the Establishment:</th>
                                     <th>Вид и количество (вес нетто) товара / Name and quantity (net weight) of the product:</th>
                                 </tr>
                             </thead>
@@ -344,6 +345,7 @@
         <!-- ════ PAGE 3 — PDF 3/4 ════ -->
         <div class="am-page">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
+        <div class="am-attachment-watermark">ORIGINAL</div>
         <div class="am-content">
                 <div class="am-page3-block">
         <div class="am-clauses">
@@ -354,23 +356,23 @@
                             <span class="font-bold">4.3.</span> Рыбная продукция, экспортируемая на таможенную территорию Евразийского экономического союза:/ Fishery products exported into the customs territory of the Eurasian economic union:
                         </p>
                         <p class="am-dash">
-                            - не содержит ядовитых рыб семейств Tetraodontidae, Molidae, Diodontidae и Canthigasteridae, а также рыбной продукции, содержащей биотоксины, опасные для здоровья человека / are free from poisonous fish of the bread Tetraodontidae, Molidae, Diodontidae and Canthigasteridae and fishery products containing biotoxins dangerous for human’s health;
+                            - не содержит ядовитых рыб семейств Tetraodontidae, Molidae, Diodontidae и Canthigasteridae, а также рыбной продукции, содержащей биотоксины, опасные для здоровья человека / are free from poisonous fish of the families Tetraodontidae, Molidae, Diodontidae and Canthigasteridae and fishery products containing biotoxins dangerous for human’s health;
                         </p>
                         <p class="am-dash">- исследована на наличие паразитов, бактериальных и вирусных инфекций / tested for parasites, bacterial and virus infections;</p>
                         <p class="am-dash">
-                            - не содержит натуральных или синтетических эстрогенных, гормональных веществ, тиреостатических препаратов; антибиотиков, других медикаментозных средств и пестицидов / are free from natural, synthetic estrogenic and hormoenlike materials, thyreostatic products; antibiotics, other drugs and pesticides;
+                            - не содержит натуральных или синтетических эстрогенных, гормональных веществ, тиреостатических препаратов, антибиотиков, других медикаментозных средств и пестицидов / are free from natural, synthetic estrogenic and hormone-like materials, thyreostatic products, antibiotics, other drugs and pesticides;
                         </p>
                         <p class="am-dash">- мороженая рыбная продукция имеет температуру в толще продукта не выше минус 18 градусов Цельсия / the temperature of muscle thickness of frozen fish doesn’t exceed minus 18 degrees Celsius;</p>
                         <p class="am-dash">- не контаминирована сальмонеллами и возбудителями других бактериальных инфекций / they are not contaminated with salmonella and other bacterial infectious agents;</p>
                         <p class="am-dash">- не обработана красящими веществами, ионизирующим облучением или ультрафиолетовыми лучами / have not been treated with coloring substances, ionizing and ultra-violet rays;</p>
-                        <p class="am-dash">- не имеет изменений характерных для заразных болезней / do not have any alterations typical for infectious diseases;</p>
+                        <p class="am-dash">- не имеет изменений, характерных для заразных болезней / do not have any alterations typical for infectious diseases;</p>
                         <p class="am-dash">- не имеет недоброкачественных изменений по органолептическим показателям / do not have poor organoleptic quality;</p>
                         <p class="am-dash">- не подвергалась дефростации в период хранения / have not been defrosted during the storage period;</p>
                         <p class="am-clause">
                             <span class="font-bold">4.4.</span> Двустворчатые моллюски, иглокожие, оболочники и морские гастроподы прошли необходимую выдержку в центрах очистки / Mussels, echinoderms, tunicates and sea gastropods were kept long enough in special tanks designed for water cleaning;
                         </p>
                         <p class="am-clause">
-                            <span class="font-bold">4.5.</span> Микробиологические, химикотоксиологические и радиологические показатели рыбной продукции, содержание фикотоксинов и других загрязнителей (для моллюсков) соответствуют действующим на таможенной территории Евразийского экономического союза ветеринарным и санитарным нормам и правилам / content of noxious substance and other contaminants (for mussels), microbiological, chemical, toxicological and radiological characteristics of fish and seafood correspond to actual veterinary and sanitary rules and requirements that are valid on the customs territory of the Eurasian economic union
+                            <span class="font-bold">4.5.</span> Микробиологические, химико-токсикологические и радиологические показатели рыбной продукции, содержание фикотоксинов и других загрязнителей (для моллюсков) соответствуют действующим на таможенной территории Евразийского экономического союза ветеринарным и санитарным нормам и правилам / content of noxious substance and other contaminants (for mussels), microbiological, chemical, toxicological and radiological characteristics of fish and seafood correspond to actual veterinary and sanitary rules and requirements that are valid on the customs territory of the Eurasian economic union;
                         </p>
                         <p class="am-clause"><span class="font-bold">4.6.</span> Рыбная продукция признана пригодной для употребления в пищу человеком / Fishery products are recognized acceptable for human consumption.</p>
                         <p class="am-clause">

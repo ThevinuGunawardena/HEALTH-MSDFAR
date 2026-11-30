@@ -103,7 +103,7 @@
                             <td colspan="2">I.主管当局信息 &nbsp; Information of competent authority</td>
                         </tr>
                         <tr>
-                            <td class="ch-col-lbl">输出国 Country of export::</td>
+                            <td class="ch-col-lbl">输出国 Country of export:</td>
                             <td class="ch-col-val"><input pInputText formControlName="countryOfExport" class="ch-table-input" /></td>
                         </tr>
                         <tr>
@@ -115,7 +115,7 @@
                             <td class="ch-col-val"><input pInputText formControlName="competentAuthority" class="ch-table-input" /></td>
                         </tr>
                         <tr>
-                            <td class="ch-col-lbl">出证部门 Department of certificate insurance:</td>
+                            <td class="ch-col-lbl">出证部门 Department of certificate issuance:</td>
                             <td class="ch-col-val"><input pInputText formControlName="departmentOfIssuance" class="ch-table-input" /></td>
                         </tr>
 
@@ -129,15 +129,15 @@
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">学 &nbsp; 名 Scientific name:</td>
-                            <td class="ch-col-val"><input pInputText formControlName="scientificName" class="ch-table-input" /></td>
+                            <td class="ch-col-val"><input pInputText formControlName="scientificName" class="ch-table-input italic" /></td>
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">包装数量 Number of packages:</td>
-                            <td class="ch-col-val"><input pInputText formControlName="numberOfPackages" class="ch-table-input" placeholder="SEE THE ATTACHMENT" /></td>
+                            <td class="ch-col-val"><input pInputText formControlName="numberOfPackages" class="ch-table-input" placeholder="e.g. 2545 Boxes / Pallets" /></td>
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">净 &nbsp; 重 Net Weight:</td>
-                            <td class="ch-col-val"><input pInputText formControlName="netWeight" class="ch-table-input" placeholder="SEE THE ATTACHMENT" /></td>
+                            <td class="ch-col-val"><input pInputText formControlName="netWeight" class="ch-table-input" placeholder="e.g. 25450.00 kg" /></td>
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">生产日期 Production Date:</td>
@@ -169,12 +169,12 @@
                             <td class="ch-col-val">
                                 <div class="ch-radio-row">
                                     <label for="aq_att_yes" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="aquacultured" [value]="true" formControlName="aquacultured" inputId="aq_att_yes"></p-radiobutton>
+                                        <p-radiobutton name="aquacultured_att" [value]="true" formControlName="aquacultured" inputId="aq_att_yes" (onClick)="onAquaculturedChange(true)"></p-radiobutton>
                                         <span>是 Yes</span>
                                         <span class="ch-print-sq">{{ form.get('aquacultured')?.value === true ? '☑' : '□' }}</span>
                                     </label>
                                     <label for="aq_att_no" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="aquacultured" [value]="false" formControlName="aquacultured" inputId="aq_att_no"></p-radiobutton>
+                                        <p-radiobutton name="aquacultured_att" [value]="false" formControlName="aquacultured" inputId="aq_att_no" (onClick)="onAquaculturedChange(false)"></p-radiobutton>
                                         <span>否 No</span>
                                         <span class="ch-print-sq">{{ form.get('aquacultured')?.value === false ? '☑' : '□' }}</span>
                                     </label>
@@ -186,12 +186,12 @@
                             <td class="ch-col-val">
                                 <div class="ch-radio-row">
                                     <label for="wc_att_yes" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="wildCaughtBool" [value]="true" formControlName="wildCaughtBool" inputId="wc_att_yes"></p-radiobutton>
+                                        <p-radiobutton name="wildCaughtBool_att" [value]="true" formControlName="wildCaughtBool" inputId="wc_att_yes" (onClick)="onWildCaughtBoolChange(true)"></p-radiobutton>
                                         <span>是 Yes</span>
                                         <span class="ch-print-sq">{{ form.get('wildCaughtBool')?.value === true ? '☑' : '□' }}</span>
                                     </label>
                                     <label for="wc_att_no" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="wildCaughtBool" [value]="false" formControlName="wildCaughtBool" inputId="wc_att_no"></p-radiobutton>
+                                        <p-radiobutton name="wildCaughtBool_att" [value]="false" formControlName="wildCaughtBool" inputId="wc_att_no" (onClick)="onWildCaughtBoolChange(false)"></p-radiobutton>
                                         <span>否 No</span>
                                         <span class="ch-print-sq">{{ form.get('wildCaughtBool')?.value === false ? '☑' : '□' }}</span>
                                     </label>
@@ -483,6 +483,13 @@
                                 </td>
                             </tr>
                         </tbody>
+                        <tfoot>
+                            <tr class="ch-att-tr-total font-bold">
+                                <td class="ch-att-td-prod text-right font-bold pr-3">Total :</td>
+                                <td class="ch-att-td-net text-center font-bold">{{ calculateTotalWeight() | number:'1.2-2' }} kg</td>
+                                <td class="ch-att-td-boxes text-center font-bold">{{ calculateTotalBoxes() }}</td>
+                            </tr>
+                        </tfoot>
                     </table>
 
                     <!-- Attachment Toolbar (print-hide) -->
@@ -536,7 +543,7 @@
                             <td colspan="2">I.主管当局信息 &nbsp; Information of competent authority</td>
                         </tr>
                         <tr>
-                            <td class="ch-col-lbl">输出国 Country of export::</td>
+                            <td class="ch-col-lbl">输出国 Country of export:</td>
                             <td class="ch-col-val"><input pInputText formControlName="countryOfExport" class="ch-table-input" /></td>
                         </tr>
                         <tr>
@@ -548,7 +555,7 @@
                             <td class="ch-col-val"><input pInputText formControlName="competentAuthority" class="ch-table-input" /></td>
                         </tr>
                         <tr>
-                            <td class="ch-col-lbl">出证部门 Department of certificate insurance:</td>
+                            <td class="ch-col-lbl">出证部门 Department of certificate issuance:</td>
                             <td class="ch-col-val"><input pInputText formControlName="departmentOfIssuance" class="ch-table-input" /></td>
                         </tr>
 
@@ -562,7 +569,7 @@
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">学 &nbsp; 名 Scientific name:</td>
-                            <td class="ch-col-val"><input pInputText formControlName="scientificName" class="ch-table-input" placeholder="Lepturacanthus savala" /></td>
+                            <td class="ch-col-val"><input pInputText formControlName="scientificName" class="ch-table-input italic" placeholder="Lepturacanthus savala" /></td>
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">包装数量 Number of packages:</td>
@@ -602,12 +609,12 @@
                             <td class="ch-col-val">
                                 <div class="ch-radio-row">
                                     <label for="aq_sng_yes" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="aquacultured" [value]="true" formControlName="aquacultured" inputId="aq_sng_yes"></p-radiobutton>
+                                        <p-radiobutton name="aquacultured_sng" [value]="true" formControlName="aquacultured" inputId="aq_sng_yes" (onClick)="onAquaculturedChange(true)"></p-radiobutton>
                                         <span>是 Yes</span>
                                         <span class="ch-print-sq">{{ form.get('aquacultured')?.value === true ? '☑' : '□' }}</span>
                                     </label>
                                     <label for="aq_sng_no" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="aquacultured" [value]="false" formControlName="aquacultured" inputId="aq_sng_no"></p-radiobutton>
+                                        <p-radiobutton name="aquacultured_sng" [value]="false" formControlName="aquacultured" inputId="aq_sng_no" (onClick)="onAquaculturedChange(false)"></p-radiobutton>
                                         <span>否 No</span>
                                         <span class="ch-print-sq">{{ form.get('aquacultured')?.value === false ? '☑' : '□' }}</span>
                                     </label>
@@ -619,12 +626,12 @@
                             <td class="ch-col-val">
                                 <div class="ch-radio-row">
                                     <label for="wc_sng_yes" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="wildCaughtBool" [value]="true" formControlName="wildCaughtBool" inputId="wc_sng_yes"></p-radiobutton>
+                                        <p-radiobutton name="wildCaughtBool_sng" [value]="true" formControlName="wildCaughtBool" inputId="wc_sng_yes" (onClick)="onWildCaughtBoolChange(true)"></p-radiobutton>
                                         <span>是 Yes</span>
                                         <span class="ch-print-sq">{{ form.get('wildCaughtBool')?.value === true ? '☑' : '□' }}</span>
                                     </label>
                                     <label for="wc_sng_no" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="wildCaughtBool" [value]="false" formControlName="wildCaughtBool" inputId="wc_sng_no"></p-radiobutton>
+                                        <p-radiobutton name="wildCaughtBool_sng" [value]="false" formControlName="wildCaughtBool" inputId="wc_sng_no" (onClick)="onWildCaughtBoolChange(false)"></p-radiobutton>
                                         <span>否 No</span>
                                         <span class="ch-print-sq">{{ form.get('wildCaughtBool')?.value === false ? '☑' : '□' }}</span>
                                     </label>
@@ -928,11 +935,11 @@
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">学名 Scientific name：</td>
-                            <td class="ch-col-val"><input pInputText formControlName="scientificName" class="ch-table-input" placeholder="Scylla serrata" /></td>
+                            <td class="ch-col-val"><input pInputText formControlName="scientificName" class="ch-table-input italic" placeholder="Scylla serrata" /></td>
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">拉丁名 Latin Name：</td>
-                            <td class="ch-col-val"><input pInputText formControlName="latinName" class="ch-table-input" placeholder="Scylla serrata" /></td>
+                            <td class="ch-col-val"><input pInputText formControlName="latinName" class="ch-table-input italic" placeholder="Scylla serrata" /></td>
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">数量 Number：</td>
@@ -948,12 +955,12 @@
                             <td class="ch-col-val">
                                 <div class="ch-radio-row">
                                     <label for="ac_live_yes" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="artificialCulture" value="yes" formControlName="artificialCulture" inputId="ac_live_yes"></p-radiobutton>
+                                        <p-radiobutton name="artificialCulture_live" value="yes" formControlName="artificialCulture" inputId="ac_live_yes" (onClick)="onArtificialCultureChange('yes')"></p-radiobutton>
                                         <span>是 Yes</span>
                                         <span class="ch-print-sq">{{ form.get('artificialCulture')?.value === 'yes' ? '☑' : '□' }}</span>
                                     </label>
                                     <label for="ac_live_no" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="artificialCulture" value="no" formControlName="artificialCulture" inputId="ac_live_no"></p-radiobutton>
+                                        <p-radiobutton name="artificialCulture_live" value="no" formControlName="artificialCulture" inputId="ac_live_no" (onClick)="onArtificialCultureChange('no')"></p-radiobutton>
                                         <span>否 No</span>
                                         <span class="ch-print-sq">{{ form.get('artificialCulture')?.value === 'no' ? '☑' : '□' }}</span>
                                     </label>
@@ -965,12 +972,12 @@
                             <td class="ch-col-val">
                                 <div class="ch-radio-row">
                                     <label for="wc_live_yes" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="wildCaught" value="yes" formControlName="wildCaught" inputId="wc_live_yes"></p-radiobutton>
+                                        <p-radiobutton name="wildCaught_live" value="yes" formControlName="wildCaught" inputId="wc_live_yes" (onClick)="onWildCaughtChange('yes')"></p-radiobutton>
                                         <span>是 Yes</span>
                                         <span class="ch-print-sq">{{ form.get('wildCaught')?.value === 'yes' ? '☑' : '□' }}</span>
                                     </label>
                                     <label for="wc_live_no" class="ch-radio-lbl" [class.ch-disabled]="viewOnly">
-                                        <p-radiobutton name="wildCaught" value="no" formControlName="wildCaught" inputId="wc_live_no"></p-radiobutton>
+                                        <p-radiobutton name="wildCaught_live" value="no" formControlName="wildCaught" inputId="wc_live_no" (onClick)="onWildCaughtChange('no')"></p-radiobutton>
                                         <span>否 No</span>
                                         <span class="ch-print-sq">{{ form.get('wildCaught')?.value === 'no' ? '☑' : '□' }}</span>
                                     </label>
@@ -1019,7 +1026,7 @@
                     <table class="ch-grid-table" style="margin-top: 10px;">
                         <!-- Section 4 -->
                         <tr class="ch-sec-header">
-                            <td colspan="2">4. 进口信息 &nbsp; Information of Exportand Import</td>
+                            <td colspan="2">4. 进出口信息 &nbsp; Information of Export and Import</td>
                         </tr>
                         <tr>
                             <td class="ch-col-lbl">出口商名称及地址 Name and address of Exporter：</td>

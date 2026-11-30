@@ -97,8 +97,9 @@ export class ChHealthCertificateComponent implements OnInit {
             countryOfOriginRawMaterials: [''],
             processingType: [''],
             productionMode: [''],
-            aquacultured: [''],
-            wildCaught: [''],
+            aquacultured: ['no'],
+            artificialCulture: ['no'],
+            wildCaught: ['yes'],
             characterOfProductiveWaterArea: [''],
             aquacultureArea: [''],
             catchArea: [''],
@@ -135,6 +136,50 @@ export class ChHealthCertificateComponent implements OnInit {
             dateOfAttachment: [new Date()],
             dfarFpe: [''],
             attachments: this.fb.array([this.createAttachmentRow()])
+        });
+
+        this.setupRadioListeners();
+    }
+
+    onArtificialCultureChange(val: 'yes' | 'no'): void {
+        const isYes = val === 'yes';
+        this.form.patchValue({
+            artificialCulture: val,
+            aquacultured: val,
+            wildCaught: isYes ? 'no' : 'yes'
+        });
+    }
+
+    onWildCaughtChange(val: 'yes' | 'no'): void {
+        const isYes = val === 'yes';
+        this.form.patchValue({
+            wildCaught: val,
+            artificialCulture: isYes ? 'no' : 'yes',
+            aquacultured: isYes ? 'no' : 'yes'
+        });
+    }
+
+    private setupRadioListeners(): void {
+        this.form.get('artificialCulture')?.valueChanges.subscribe((val) => {
+            if (!val) return;
+            const wc = val === 'yes' ? 'no' : 'yes';
+            if (this.form.get('wildCaught')?.value !== wc) {
+                this.form.get('wildCaught')?.setValue(wc, { emitEvent: false });
+            }
+            if (this.form.get('aquacultured')?.value !== val) {
+                this.form.get('aquacultured')?.setValue(val, { emitEvent: false });
+            }
+        });
+
+        this.form.get('wildCaught')?.valueChanges.subscribe((val) => {
+            if (!val) return;
+            const ac = val === 'yes' ? 'no' : 'yes';
+            if (this.form.get('artificialCulture')?.value !== ac) {
+                this.form.get('artificialCulture')?.setValue(ac, { emitEvent: false });
+            }
+            if (this.form.get('aquacultured')?.value !== ac) {
+                this.form.get('aquacultured')?.setValue(ac, { emitEvent: false });
+            }
         });
     }
 
@@ -186,8 +231,28 @@ export class ChHealthCertificateComponent implements OnInit {
                 const firstProduct = Array.isArray(data.products) && data.products.length > 0 ? data.products[0] : null;
                 const common = firstProduct?.descCommon || data.descCommon || '';
                 const scientific = firstProduct?.descScientific || data.descScientific || '';
-                const totalPackages = firstProduct?.numPackages || data.numPackages || '';
-                const totalNetWeight = firstProduct?.netWeight || data.netWeight || data.quantity || '';
+
+                let sumPackages = 0;
+                let sumNetWeight = 0;
+                let pkgUnit = '';
+
+                if (Array.isArray(data.products) && data.products.length > 0) {
+                    data.products.forEach((p: any) => {
+                        const pk = parseInt(p.numPackages || '0', 10) || 0;
+                        const nw = parseFloat(p.netWeight || '0') || 0;
+                        if (pk) sumPackages += pk;
+                        if (nw) sumNetWeight += nw;
+                        if (!pkgUnit && p.packagingType) pkgUnit = p.packagingType.trim();
+                    });
+                }
+                if (!pkgUnit && data.packagingType) pkgUnit = data.packagingType.trim();
+                if (!pkgUnit) pkgUnit = 'Boxes';
+
+                const totalPackages = sumPackages > 0 ? `${sumPackages} ${pkgUnit}` : (firstProduct?.numPackages ? `${firstProduct.numPackages} ${pkgUnit}` : (data.numPackages || ''));
+                const totalNetWeight = sumNetWeight > 0 ? `${sumNetWeight.toFixed(2)} kg` : (firstProduct?.netWeight ? `${firstProduct.netWeight} kg` : (data.netWeight || data.quantity || ''));
+
+                const isAqua = !!data.productTypeAquaculture;
+                const isWild = !isAqua;
 
                 this.form.patchValue({
                     countryOfExport: data.countryOrigin || 'SRI LANKA',
@@ -203,8 +268,9 @@ export class ChHealthCertificateComponent implements OnInit {
                     lotNoOfProducts: data.containerId || '',
                     processingType: data.temperatureFrozen ? 'FROZEN' : (data.temperatureChilled ? 'CHILLED' : 'FRESH'),
                     productionMode: data.processingType || 'WHOLE ROUND / FILLETS',
-                    aquacultured: data.productTypeAquaculture ? 'true' : 'false',
-                    wildCaught: data.productTypeWildCaught ? 'true' : 'false',
+                    artificialCulture: isAqua ? 'yes' : 'no',
+                    wildCaught: isWild ? 'yes' : 'no',
+                    aquacultured: isAqua ? 'yes' : 'no',
                     characterOfProductiveWaterArea: 'Sea water',
                     catchArea: data.regionOriginISO || 'FAO 57 (Indian Ocean)',
                     processingPlantDetails: plantDetails,

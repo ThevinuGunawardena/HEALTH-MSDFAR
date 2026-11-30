@@ -138,7 +138,7 @@
                             <div class="font-bold text-xs ua-mt2">I.3. Центральний компетентний орган країни-експортера/<br/>Central Competent Authority of exporting country</div>
                             <div class="font-bold text-xs ua-mt1 uppercase">{{ form.get('centralCompetentAuthority')?.value }}</div>
 
-                            <div class="font-bold text-xs ua-mt2">I.4. Місцевий компетентний орган країни-експортер/Local<br/>Competent Authority of exporting country</div>
+                            <div class="font-bold text-xs ua-mt2">I.4. Місцевий компетентний орган країни-експортера/Local<br/>Competent Authority of exporting country</div>
                             <div class="font-bold text-xs ua-mt1 uppercase">{{ form.get('localCompetentAuthority')?.value }}</div>
                         </td>
                     </tr>
@@ -264,7 +264,7 @@
                 <!-- Transport I.15 | I.16 -->
                 <tr>
                     <td class="ua-td ua-w50">
-                        <div class="font-bold text-xs underline mb-1">I.15. Транcпорт/Means of transport</div>
+                        <div class="font-bold text-xs underline mb-1">I.15. Транспорт/Means of transport</div>
                         <div class="flex flex-wrap gap-3 items-center text-xs mt-1">
                             <label class="ua-cbl font-bold"><p-checkbox formControlName="transportAeroplane" [binary]="true"></p-checkbox><span class="ml-1">Літак/ Aeroplane</span></label>
                             <label class="ua-cbl"><p-checkbox formControlName="transportShip" [binary]="true"></p-checkbox><span class="ml-1">Судно/ Ship</span></label>
@@ -362,7 +362,7 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td class="font-bold uppercase text-center p-1">SEE THE ATTACHMENT</td>
+                            <td class="font-bold uppercase text-center p-1 italic">SEE THE ATTACHMENT</td>
                             <td class="font-bold uppercase text-center p-1">WILD ORIGIN</td>
                             <td class="font-bold uppercase text-center p-1">FRESH CHILLED LOINS/ WHOLE</td>
                             <td class="font-bold uppercase p-1">
@@ -418,7 +418,7 @@
                         <p class="mb-1">Я, що нижче підписався державний ветеринарний інспектор, цим засвідчую, що рибні продукти, зазначені в частині І цього міжнародного сертифіката / I, the undersigned official veterinarian, hereby certify that fishery products, described in Part I of this International Certificate:</p>
                         <p class="mb-1"><strong>II.1.1</strong> походять з потужності(ей), де запроваджено постійно діючі процедури, засновані на принципах системи аналізу небезпечних факторів та контролю у критичних точках (HACCP) / come from (an) establishment(s) implementing a programme, based on the HACCP principles;</p>
                         <p class="mb-1"><strong>II.1.2</strong> отримані та вироблені відповідно до гігієнічних вимог, встановлених законодавством України про безпечність та окремі показники якості харчових продуктів / were obtained and produced in accordance with the Ukrainian legislation on safety and specific quality parameters of food;</p>
-                        <p class="mb-1"><strong>II.1.3</strong> відповідають вимогам Мікробіологічних критеріїв, встановленим законодавством України/ comply the Microbiological criteria, established by Ukrainian legislation;</p>
+                        <p class="mb-1"><strong>II.1.3</strong> відповідають вимогам Мікробіологічних критеріїв, встановленим законодавством України/ comply with the Microbiological criteria, established by Ukrainian legislation;</p>
                         <p class="mb-1"><strong>II.1.4</strong> матеріали, які використовуються для пакування, включаючи первинне пакування, відповідають гігієнічним вимогам законодавства України про безпечність та окремі показники якості харчових продуктів/ materials used for packaging, including wrapping, comply with the hygienic requirements of Ukrainian law on safety and specific quality parameters of food;</p>
                         <p class="mb-1"><strong>II.1.5</strong> зберігаються із дотриманням таких температурних режимів / are stored in accordance with the temperature requirements below: свіжі рибні продукти, розморожені неперероблені рибні продукти, приготовані й охолоджені рибні продукти з ракоподібних та молюсків зберігаються за температури, наближеної до температури танення льоду / fresh fishery products, thawed unprocessed fishery products, cooked and chilled fishery products from crustaceans and molluscs are stored at a temperature approaching that of melting ice; заморожені рибні продукти мають зберігатися за температури не вище -18° C у всіх частинах продукту / frozen fishery products are stored at a temperature of not more than -18° C in all parts of the product; ціла риба, заморожена у сольовому розчині та призначена для виробництва консервованих харчових продуктів, зберігається за температури не вище -9° C / whole fish frozen in brine intended for the manufacture of canned food is kept at a temperature of not more than -9° C; рибні продукти, що зберігаються живими, утримуються за температури й у спосіб, які не чинять негативного впливу на їх життєдіяльність та показники якості / fishery products stored alive are kept at a temperature and in a manner that does not cause an adverse effect on their safety and viability;</p>
                         <p class="mb-1"><strong>II.1.6</strong> містять ідентифікаційну позначку на упаковці із зазначенням країни, в якій розташована потужність походження (повна назва країни або код з двох літер згідно із відповідним стандартом Міжнародної організації зі стандартизації ISO), а також номер дозволу потужності походження / contain identification mark on the packaging, indicating the name of country where the establishment of origin is located (full country name or a two-letter code in accordance with the respective ISO standard) and the approval number of the establishment of origin;</p>
@@ -430,7 +430,7 @@
 
                         <div class="font-bold mt-2 mb-1"><sup>(2)</sup> II.2 Підтвердження безпечності здоров’я тварин / Animal health attestation</div>
                         <p class="mb-1">Я, що нижче підписався державний ветеринарний інспектор, цим засвідчую, що рибні продукти, зазначені в частині I цього міжнародного сертифіката: / I, the undersigned official veterinarian, hereby certify that fishery products, described in Part I of this International Certificate:</p>
-                        <p><strong>II.2.1</strong> Отримані з риби, ракоподібних чи молюсків, які походять з території країни/зони/компартмента(3)(4), що відповідно до вимог Кодексу здоров’я водних тварин МЕБ є вільними від епізоотичного некрозу гематопоетичної тканини (EHN)(2-1), жовтоголового захворювання(2-1), синдрому Таура(2-1), вірусної геморагічної септицемії (VHS)(2-1), інфекційного некрозу гематопоетичної тканини (IHN)(2-1), вірусної анемії лососевих (ISAV)(2-1), вірусу герпесу Коі (KHVD)(2-1), захворювання білих плям (WSD)(2-1), вірусів Perkinsus marinus(2-1), Marteilia refringens(2-1), Bonamia exitiosa(2-1), Bonamia ostreae(2-1)] / are obtained from fish, crustaceans or molluscs originating from the territory of a country/zone/compartment(3)(4) free from epizootic haematopoietic necrosis (EHN)(2-1), yellow head virus(2-1), Taura syndrome(2-1), viral haemorrhagic septicaemia (VHS)(2-1), infectious haematopoietic necrosis (IHN)(2-1), infection with infectious salmon anaemia virus (ISAV)(2-1), koi herpesvirus disease (KHVD)(2-1), white spots disease (WSD)(2-1), infections with Perkinsus marinus(2-1), Marteilia refringens(2-1), Bonamia exitiosa(2-1), Bonamia ostreae(2-1) in accordance with the OIE Aquatic Animal Health Code requirements.]</p>
+                        <p><strong>II.2.1</strong> Отримані з риби, ракоподібних чи молюсків, які походять з території країни/зони/компартмента(3)(4), що відповідно до вимог Кодексу здоров’я водних тварин МЕБ є вільними від епізоотичного некрозу гематопоетичної тканини (EHN)(2-1), жовтоголового захворювання(2-1), синдрому Таура(2-1), вірусної геморагічної септицемії (VHS)(2-1), інфекційного некрозу гематопоетичної тканини (IHN)(2-1), вірусної анемії лососевих (ISAV)(2-1), вірусу герпесу Кої (KHVD)(2-1), захворювання білих плям (WSD)(2-1), вірусів Perkinsus marinus(2-1), Marteilia refringens(2-1), Bonamia exitiosa(2-1), Bonamia ostreae(2-1)] / are obtained from fish, crustaceans or molluscs originating from the territory of a country/zone/compartment(3)(4) free from epizootic haematopoietic necrosis (EHN)(2-1), yellow head virus(2-1), Taura syndrome(2-1), viral haemorrhagic septicaemia (VHS)(2-1), infectious haematopoietic necrosis (IHN)(2-1), infection with infectious salmon anaemia virus (ISAV)(2-1), koi herpesvirus disease (KHVD)(2-1), white spots disease (WSD)(2-1), infections with Perkinsus marinus(2-1), Marteilia refringens(2-1), Bonamia exitiosa(2-1), Bonamia ostreae(2-1) in accordance with the OIE Aquatic Animal Health Code requirements.]</p>
                     </div>
                 </div>
             </div>
@@ -484,7 +484,7 @@
                     <div><strong>(2–1)</strong> Застосовується виключно до сприйнятливих видів відповідно до вимог Кодексу здоров’я водних тварин МЕБ / Applies exclusively to the susceptible species according to OIE Aquatic Animal Health Code.</div>
                     <div><strong>(3)</strong> Вибрати потрібне / Keep as appropriate.</div>
                     <div><strong>(4)</strong> Застосовується у разі визнання компетентним органом України зонування / компартменталізації / Applies in case of recognition by Competent Authority of Ukraine of zoning / compartmentalization.</div>
-                    <div><strong>(5)</strong> Колір підпису та печатки має відрізнятися від кольору іншого тексту / The signature and the seal must be in a different colour that of the text.</div>
+                    <div><strong>(5)</strong> Колір підпису та печатки має відрізнятися від кольору іншого тексту / The signature and the seal must be in a different colour from that of the text.</div>
                 </div>
 
                 <!-- Signatory Section -->
@@ -493,7 +493,7 @@
                         <div style="width: 48%;">
                             <div class="font-bold text-xs">Державний ветеринарний інспектор/<br/>Official veterinarian</div>
                             <div class="ua-sub-row font-bold mt-2 text-xs"><span class="ua-rlbl">Дата/<br/>Date:</span><span class="font-bold">{{ form.get('certifiedDate')?.value | date: 'dd/MM/yyyy' }}</span></div>
-                            <div class="ua-sub-row font-bold mt-1 text-xs"><span class="ua-rlbl">Прізвище (великими літерами)/<br/>Name (in capitals letters):</span><span class="font-bold uppercase">{{ form.get('signatoryName')?.value }}</span></div>
+                            <div class="ua-sub-row font-bold mt-1 text-xs"><span class="ua-rlbl">Прізвище (великими літерами)/<br/>Name (in capital letters):</span><span class="font-bold uppercase">{{ form.get('signatoryName')?.value }}</span></div>
                             <div class="font-bold mt-2 text-xs mb-1">Печатка<sup>(5)</sup>/<br/>Stamp<sup>(5)</sup></div>
                             <div class="ua-stamp-box" style="min-height: 110px; border: 1px dashed #94a3b8; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
                                 <span class="text-3xs text-slate-400 italic print-hide">Official Stamp Space</span>
@@ -559,7 +559,7 @@
                                 formControlName="species"
                                 rows="1"
                                 [autoResize]="true"
-                                class="ua-cinp font-bold uppercase"
+                                class="ua-cinp font-bold uppercase italic"
                                 placeholder="Product description"
                             ></textarea>
                         </td>

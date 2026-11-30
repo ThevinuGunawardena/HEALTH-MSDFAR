@@ -20,12 +20,19 @@ interface Country {
     value: number;
 }
 
+interface EuCountryOption {
+    label: string;
+    value: string;
+    name: string;
+}
+
 export interface ActiveFormRequest {
     id: number;
     referenceNumber: string;
     certificateType: string;
     countryId: number | null;
     countryName: string;
+    euCountryCode?: string | null;
     status: string | number;
     createdAt: Date;
     expiresAt: Date;
@@ -68,6 +75,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
     showDropdown = false;
     selectedCertificateType: string | null = null;
     selectedCountry: number | null = null;
+    selectedEuCountry: string | null = null;
     showPayment = false;
     errorMessage = '';
     isSubmitting = false;
@@ -75,6 +83,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
 
     quantity: number = 1;
     readonly pricePerForm: number = 500;
+    readonly currentYear: number = new Date().getFullYear();
 
     activeTab: 'active' | 'all' = 'active';
     allForms: ActiveFormRequest[] = [];
@@ -85,6 +94,36 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
     certificateTypes: CertificateType[] = [
         { label: 'EU', value: 'EU' },
         { label: 'NonEU', value: 'NonEU' }
+    ];
+
+    euCountries: EuCountryOption[] = [
+        { name: 'Austria', value: 'AT', label: 'Austria (AT)' },
+        { name: 'Belgium', value: 'BE', label: 'Belgium (BE)' },
+        { name: 'Bulgaria', value: 'BG', label: 'Bulgaria (BG)' },
+        { name: 'Croatia', value: 'HR', label: 'Croatia (HR)' },
+        { name: 'Cyprus', value: 'CY', label: 'Cyprus (CY)' },
+        { name: 'Czech Republic', value: 'CZ', label: 'Czech Republic (CZ)' },
+        { name: 'Denmark', value: 'DK', label: 'Denmark (DK)' },
+        { name: 'Estonia', value: 'EE', label: 'Estonia (EE)' },
+        { name: 'Finland', value: 'FI', label: 'Finland (FI)' },
+        { name: 'France', value: 'FR', label: 'France (FR)' },
+        { name: 'Germany', value: 'DE', label: 'Germany (DE)' },
+        { name: 'Greece', value: 'GR', label: 'Greece (GR)' },
+        { name: 'Hungary', value: 'HU', label: 'Hungary (HU)' },
+        { name: 'Ireland', value: 'IE', label: 'Ireland (IE)' },
+        { name: 'Italy', value: 'IT', label: 'Italy (IT)' },
+        { name: 'Latvia', value: 'LV', label: 'Latvia (LV)' },
+        { name: 'Lithuania', value: 'LT', label: 'Lithuania (LT)' },
+        { name: 'Luxembourg', value: 'LU', label: 'Luxembourg (LU)' },
+        { name: 'Malta', value: 'MT', label: 'Malta (MT)' },
+        { name: 'Netherlands', value: 'NL', label: 'Netherlands (NL)' },
+        { name: 'Poland', value: 'PL', label: 'Poland (PL)' },
+        { name: 'Portugal', value: 'PT', label: 'Portugal (PT)' },
+        { name: 'Romania', value: 'RO', label: 'Romania (RO)' },
+        { name: 'Slovakia', value: 'SK', label: 'Slovakia (SK)' },
+        { name: 'Slovenia', value: 'SI', label: 'Slovenia (SI)' },
+        { name: 'Spain', value: 'ES', label: 'Spain (ES)' },
+        { name: 'Sweden', value: 'SE', label: 'Sweden (SE)' }
     ];
 
     countries: Country[] = [];
@@ -143,7 +182,9 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
 
                 this.allForms = (requests || []).map((req) => {
                     const typeStr = req.certificateType === 0 || String(req.certificateType).toUpperCase() === 'EU' ? 'EU' : 'NonEU';
-                    const countryName = req.countryName || (req.countryId != null ? countryMap.get(req.countryId) ?? 'N/A' : 'N/A');
+                    const euIso = typeStr === 'EU' ? this.extractEuIsoFromRef(req.referenceNumber) : null;
+                    const resolvedEuName = typeStr === 'EU' ? this.resolveEuCountryFromRef(req.referenceNumber, req.countryName) : null;
+                    const countryName = resolvedEuName || req.countryName || (req.countryId != null ? countryMap.get(req.countryId) ?? 'N/A' : 'N/A');
                     const createdAt = this.parseUtcDate(req.createdAt);
                     const expiresAt = this.getMidnightExpiry(createdAt);
                     const hasSubmitted = req.hasFormSubmitted === true || req.status === 1 || req.status === 'Confirmed' || locallySubmittedIds.has(req.id);
@@ -154,6 +195,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
                         certificateType: typeStr,
                         countryId: req.countryId,
                         countryName,
+                        euCountryCode: euIso,
                         status: req.status,
                         createdAt,
                         expiresAt,
@@ -304,11 +346,87 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
         return this.activeBatches;
     }
 
+    private resolveEuCountryFromRef(refNumber?: string | null, fallbackName?: string | null): string {
+        if (refNumber) {
+            const clean = refNumber.trim().replace(/^\*/, '');
+            const parts = clean.split('-');
+            if (parts.length >= 5 && parts[0].toUpperCase() === 'HC' && parts[2].toUpperCase() === 'EU') {
+                const iso = parts[3].toUpperCase();
+                const found = this.euCountries.find((c) => c.value === iso);
+                if (found) {
+                    return `${found.name} (EU-${found.value})`;
+                }
+                return `European Union (${iso})`;
+            }
+        }
+        return fallbackName || 'European Union';
+    }
+
+    private extractEuIsoFromRef(refNumber?: string | null): string | null {
+        if (!refNumber) return null;
+        const clean = refNumber.trim().replace(/^\*/, '');
+        const parts = clean.split('-');
+        if (parts.length >= 5 && parts[0].toUpperCase() === 'HC' && parts[2].toUpperCase() === 'EU') {
+            return parts[3].toUpperCase();
+        }
+        return null;
+    }
+
+    private formatLocalEuRef(refNumber: string, euCountryCode: string): string {
+        const iso = euCountryCode.trim().toUpperCase();
+        const isReplacement = refNumber.trim().startsWith('*');
+        const clean = refNumber.trim().replace(/^\*/, '');
+        const parts = clean.split('-');
+        if (parts.length === 4 && parts[0].toUpperCase() === 'HC' && parts[2].toUpperCase() === 'EU') {
+            return `${isReplacement ? '*' : ''}HC-${parts[1]}-EU-${iso}-${parts[3]}`;
+        }
+        if (parts.length === 5 && parts[0].toUpperCase() === 'HC' && parts[2].toUpperCase() === 'EU') {
+            return `${isReplacement ? '*' : ''}HC-${parts[1]}-EU-${iso}-${parts[4]}`;
+        }
+        return refNumber;
+    }
+
+    onSlotEuCountryChange(formItem: ActiveFormRequest, newIso: string | null) {
+        if (!newIso) return;
+        const iso = newIso.trim().toUpperCase();
+        const euObj = this.euCountries.find((c) => c.value === iso);
+        const optimisticRef = this.formatLocalEuRef(formItem.referenceNumber, iso);
+        const optimisticCountryName = euObj ? `${euObj.name} (EU-${iso})` : `European Union (${iso})`;
+
+        formItem.euCountryCode = iso;
+        formItem.referenceNumber = optimisticRef;
+        formItem.countryName = optimisticCountryName;
+
+        this.certificateRequestService.updateEuCountryCode(formItem.id, iso).subscribe({
+            next: (res) => {
+                if (res?.referenceNumber) {
+                    formItem.referenceNumber = res.referenceNumber;
+                }
+                if (res?.countryName) {
+                    formItem.countryName = res.countryName;
+                }
+                this.messageService.add({
+                    severity: 'success',
+                    summary: 'EU Country Code Updated',
+                    detail: `Reference updated to # ${formItem.referenceNumber}`
+                });
+            },
+            error: () => {
+                this.messageService.add({
+                    severity: 'info',
+                    summary: 'EU Country Selected',
+                    detail: `Reference set to # ${formItem.referenceNumber}`
+                });
+            }
+        });
+    }
+
     toggleRequestDropdown() {
         this.showDropdown = !this.showDropdown;
         if (this.showDropdown) {
             this.selectedCertificateType = null;
             this.selectedCountry = null;
+            this.selectedEuCountry = null;
             this.showPayment = false;
             this.errorMessage = '';
             this.quantity = 1;
@@ -319,6 +437,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
         this.showDropdown = true;
         this.selectedCertificateType = null;
         this.selectedCountry = null;
+        this.selectedEuCountry = null;
         this.showPayment = false;
         this.errorMessage = '';
         this.quantity = 1;
@@ -326,12 +445,15 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
 
     onCertificateTypeChange() {
         this.errorMessage = '';
-        if (this.selectedCertificateType === 'EU') {
+        this.selectedCountry = null;
+        this.selectedEuCountry = null;
+        this.showPayment = false;
+    }
+
+    onEuCountryChange() {
+        this.errorMessage = '';
+        if (this.selectedEuCountry) {
             this.showPayment = true;
-            this.selectedCountry = null;
-        } else if (this.selectedCertificateType === 'NonEU') {
-            this.selectedCountry = null;
-            this.showPayment = false;
         }
     }
 
@@ -360,6 +482,11 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
             return;
         }
 
+        if (this.selectedCertificateType === 'EU' && !this.selectedEuCountry) {
+            this.errorMessage = 'Please select an EU destination country.';
+            return;
+        }
+
         if (this.selectedCertificateType === 'NonEU' && !this.selectedCountry) {
             this.errorMessage = 'Please select a country for NonEU requests.';
             return;
@@ -378,7 +505,8 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
         this.certificateRequestService
             .createRequest({
                 certificateType: this.selectedCertificateType as 'EU' | 'NonEU',
-                countryId: this.selectedCountry,
+                countryId: this.selectedCertificateType === 'NonEU' ? this.selectedCountry : null,
+                euCountryCode: this.selectedCertificateType === 'EU' ? this.selectedEuCountry : null,
                 quantity: requestCount
             })
             .subscribe({
@@ -396,6 +524,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
                     this.showDropdown = false;
                     this.selectedCertificateType = null;
                     this.selectedCountry = null;
+                    this.selectedEuCountry = null;
                     this.showPayment = false;
                     this.quantity = 1;
 
@@ -435,6 +564,18 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
             return;
         }
 
+        const euIso = formItem.euCountryCode || this.extractEuIsoFromRef(formItem.referenceNumber);
+        if (formItem.certificateType === 'EU' && !euIso) {
+            this.messageService.add({
+                severity: 'warn',
+                summary: 'Select EU Country Code',
+                detail: 'Please select an EU destination country code on this card so the reference number includes the EU country code (e.g. HC-2026-EU-FR-006).'
+            });
+            return;
+        }
+        const euCountryObj = euIso ? this.euCountries.find((c) => c.value === euIso) : null;
+        const countryParam = euCountryObj ? euCountryObj.name : (formItem.countryName !== 'N/A' ? formItem.countryName : null);
+
         // All company certificate requests (EU and NonEU) use the standard application form
         this.router.navigate(['/uikit/certificate'], {
             queryParams: {
@@ -442,7 +583,8 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
                 ref: formItem.referenceNumber,
                 type: formItem.certificateType,
                 countryId: formItem.countryId,
-                country: formItem.countryName !== 'N/A' ? formItem.countryName : null
+                country: countryParam,
+                euCountryCode: euIso
             }
         });
     }

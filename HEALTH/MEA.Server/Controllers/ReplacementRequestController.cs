@@ -209,7 +209,8 @@ namespace MEA.Server.Controllers
                 var origReq = await _certificateRequestRepository.GetByIdAsync(item.OriginalCertificateRequestId.Value);
                 if (origReq != null)
                 {
-                    var newSeq = await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(origReq.CertificateType, origReq.CountryId);
+                    var origEuIso = CertificateRequestRepository.ExtractEuIsoFromReference(origReq.ReferenceNumber);
+                    var newSeq = await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(origReq.CertificateType, origReq.CountryId, origEuIso);
                     replacementRef = newSeq.StartsWith("*") ? newSeq : $"*{newSeq}";
                 }
                 else

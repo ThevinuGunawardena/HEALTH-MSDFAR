@@ -45,6 +45,96 @@ namespace MEA.Server.Repositories
 
         private static readonly SemaphoreSlim _sequenceLock = new SemaphoreSlim(1, 1);
 
+        public static readonly IReadOnlyDictionary<string, string> EuMemberCountries = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["AT"] = "Austria",
+            ["BE"] = "Belgium",
+            ["BG"] = "Bulgaria",
+            ["HR"] = "Croatia",
+            ["CY"] = "Cyprus",
+            ["CZ"] = "Czech Republic",
+            ["DK"] = "Denmark",
+            ["EE"] = "Estonia",
+            ["FI"] = "Finland",
+            ["FR"] = "France",
+            ["DE"] = "Germany",
+            ["GR"] = "Greece",
+            ["HU"] = "Hungary",
+            ["IE"] = "Ireland",
+            ["IT"] = "Italy",
+            ["LV"] = "Latvia",
+            ["LT"] = "Lithuania",
+            ["LU"] = "Luxembourg",
+            ["MT"] = "Malta",
+            ["NL"] = "Netherlands",
+            ["PL"] = "Poland",
+            ["PT"] = "Portugal",
+            ["RO"] = "Romania",
+            ["SK"] = "Slovakia",
+            ["SI"] = "Slovenia",
+            ["ES"] = "Spain",
+            ["SE"] = "Sweden"
+        };
+
+        public static string? ResolveEuCountryIso(string? input)
+        {
+            if (string.IsNullOrWhiteSpace(input)) return null;
+            var cleaned = input.Trim().ToUpperInvariant();
+            if (cleaned.StartsWith("EU-"))
+            {
+                cleaned = cleaned.Substring(3).Trim();
+            }
+
+            if (EuMemberCountries.ContainsKey(cleaned))
+            {
+                return cleaned;
+            }
+
+            foreach (var kvp in EuMemberCountries)
+            {
+                if (string.Equals(kvp.Value, input.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    return kvp.Key;
+                }
+            }
+
+            if (cleaned.Length >= 2 && cleaned.Length <= 3 && cleaned != "EU")
+            {
+                return cleaned;
+            }
+
+            return null;
+        }
+
+        public static string? ExtractEuIsoFromReference(string? referenceNumber)
+        {
+            if (string.IsNullOrWhiteSpace(referenceNumber)) return null;
+            var clean = referenceNumber.Trim().TrimStart('*');
+            // Matches HC-2026-EU-FR-001
+            var parts = clean.Split('-', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 5 &&
+                string.Equals(parts[0], "HC", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(parts[2], "EU", StringComparison.OrdinalIgnoreCase))
+            {
+                return parts[3].ToUpperInvariant();
+            }
+            return null;
+        }
+
+        public static string ResolveEuCountryDisplayName(string? referenceNumber)
+        {
+            var iso = ExtractEuIsoFromReference(referenceNumber);
+            if (!string.IsNullOrEmpty(iso))
+            {
+                if (EuMemberCountries.TryGetValue(iso, out var countryName))
+                {
+                    return $"{countryName} (EU-{iso})";
+                }
+                return $"European Union ({iso})";
+            }
+            return "European Union";
+        }
+
         public static string GetCountryCode(string? countryName)
         {
             if (string.IsNullOrWhiteSpace(countryName)) return "GEN";
@@ -90,17 +180,18 @@ namespace MEA.Server.Repositories
             {
                 string code = "GEN";
 
-                if (!string.IsNullOrWhiteSpace(countryCode))
+                if (type == CertificateType.EU)
+                {
+                    var euIso = ResolveEuCountryIso(countryCode);
+                    code = !string.IsNullOrEmpty(euIso) ? $"EU-{euIso}" : "EU";
+                }
+                else if (!string.IsNullOrWhiteSpace(countryCode))
                 {
                     code = countryCode.Trim().ToUpperInvariant();
                     if (code == "UK" || code == "GB" || code == "GREAT BRITAIN" || code == "UNITED KINGDOM")
                     {
                         code = "EU";
                     }
-                }
-                else if (type == CertificateType.EU)
-                {
-                    code = "EU";
                 }
                 else if (countryId.HasValue)
                 {

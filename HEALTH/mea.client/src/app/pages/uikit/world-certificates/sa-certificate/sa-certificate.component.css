@@ -6,7 +6,7 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    font-family: 'Times New Roman', Times, Georgia, serif;
+    font-family: 'Times New Roman', Times, serif;
     background-color: #f8fafc;
     display: flex;
     flex-direction: column;
@@ -139,7 +139,7 @@
 /* ── Inputs in Letterhead ── */
 .letter-input-inline {
     border: none;
-    border-bottom: 1px dotted #555;
+    border-bottom: none;
     background: transparent;
     padding: 0 2px;
     font-family: inherit;
@@ -148,14 +148,15 @@
 }
 
 .letter-input-inline:focus {
-    border-bottom: 1.5px solid #000;
+    outline: none;
     background-color: #f0fdf4;
+    border-bottom: none;
 }
 
 .letter-input-full {
     width: 100%;
     border: none;
-    border-bottom: 1px dotted #555;
+    border-bottom: none;
     background: transparent;
     padding: 0 2px;
     font-family: inherit;
@@ -164,8 +165,9 @@
 }
 
 .letter-input-full:focus {
-    border-bottom: 1.5px solid #000;
+    outline: none;
     background-color: #f0fdf4;
+    border-bottom: none;
 }
 
 .uppercase-text {

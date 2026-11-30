@@ -71,7 +71,7 @@
                     <td><input pInputText formControlName="competentAuthority" type="text" /></td>
                 </tr>
                 <tr>
-                    <td>出证部门 Department of certificate insurance :</td>
+                    <td>出证部门 Department of certificate issuance :</td>
                     <td><input pInputText formControlName="departmentOfIssuance" type="text" /></td>
                 </tr>
             </table>
@@ -85,7 +85,7 @@
                 </tr>
                 <tr>
                     <td>学名 Scientific name :</td>
-                    <td><input pInputText formControlName="scientificName" type="text" /></td>
+                    <td><input pInputText formControlName="scientificName" type="text" class="italic" /></td>
                 </tr>
                 <tr>
                     <td>包装数量 Number of packages :</td>
@@ -125,11 +125,11 @@
                     <td>
                         <div class="flex gap-6">
                             <label for="ac_yes" class="flex items-center cursor-pointer select-none">
-                                <p-radiobutton name="artificialCulture" formControlName="artificialCulture" value="yes" inputId="ac_yes"></p-radiobutton>
+                                <p-radiobutton name="artificialCulture" formControlName="artificialCulture" value="yes" inputId="ac_yes" (onClick)="onArtificialCultureChange('yes')"></p-radiobutton>
                                 <span class="leading-none ml-2 text-sm">是 Yes</span>
                             </label>
                             <label for="ac_no" class="flex items-center cursor-pointer select-none">
-                                <p-radiobutton name="artificialCulture" formControlName="artificialCulture" value="no" inputId="ac_no"></p-radiobutton>
+                                <p-radiobutton name="artificialCulture" formControlName="artificialCulture" value="no" inputId="ac_no" (onClick)="onArtificialCultureChange('no')"></p-radiobutton>
                                 <span class="leading-none ml-2 text-sm">否 No</span>
                             </label>
                         </div>
@@ -140,11 +140,11 @@
                     <td>
                         <div class="flex gap-6">
                             <label for="wc_yes" class="flex items-center cursor-pointer select-none">
-                                <p-radiobutton name="wildCaught" formControlName="wildCaught" value="yes" inputId="wc_yes"></p-radiobutton>
+                                <p-radiobutton name="wildCaught" formControlName="wildCaught" value="yes" inputId="wc_yes" (onClick)="onWildCaughtChange('yes')"></p-radiobutton>
                                 <span class="leading-none ml-2 text-sm">是 Yes</span>
                             </label>
                             <label for="wc_no" class="flex items-center cursor-pointer select-none">
-                                <p-radiobutton name="wildCaught" formControlName="wildCaught" value="no" inputId="wc_no"></p-radiobutton>
+                                <p-radiobutton name="wildCaught" formControlName="wildCaught" value="no" inputId="wc_no" (onClick)="onWildCaughtChange('no')"></p-radiobutton>
                                 <span class="leading-none ml-2 text-sm">否 No</span>
                             </label>
                         </div>
@@ -253,7 +253,7 @@
                     <td>
                         <div class="checkbox-grid">
                             <p-checkbox formControlName="transportAeroPlane" binary="true"></p-checkbox>
-                            <label>Aero plane</label>
+                            <label>Aeroplane</label>
                             <p-checkbox formControlName="transportShip" binary="true"></p-checkbox>
                             <label>Ship</label>
                             <p-checkbox formControlName="transportRailwayWagon" binary="true"></p-checkbox>

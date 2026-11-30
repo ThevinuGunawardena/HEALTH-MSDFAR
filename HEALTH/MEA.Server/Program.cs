@@ -46,7 +46,7 @@ try
 }
 catch (Exception ex)
 {
-    app.Logger.LogWarning("Database seeding skipped or SQL Server not running: {Message}", ex.Message);
+    app.Logger.LogWarning("Database seeding skipped or SQL Server not running: {Exception}", ex.ToString());
 }
 
 app.ConfigureCORS(builder.Configuration);

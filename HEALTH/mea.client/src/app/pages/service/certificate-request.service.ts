@@ -13,6 +13,7 @@ export interface CountryDto {
 export interface CreateCertificateRequestPayload {
     certificateType: CertificateType;
     countryId: number | null;
+    euCountryCode?: string | null;
     referenceNumber?: string;
     quantity?: number;
 }
@@ -279,7 +280,18 @@ export interface VetProductFieldResponse {
     treatmentChilled?: boolean;
     treatmentFrozen?: boolean;
     treatmentLive?: boolean;
+    treatmentFresh?: boolean;
+    treatmentDry?: boolean;
     netWeight?: string;
+    netWeightUnit?: string;
+    grossWeight?: string;
+    grossWeightUnit?: string;
+    cnCodeTitles?: string;
+    productProcessingDate?: string;
+    containerizationDate?: string;
+    processingMode?: string;
+    lotNumber?: string;
+    bestBeforeDate?: string;
 }
 
 export interface VetAttachmentFieldResponse {
@@ -375,8 +387,39 @@ export interface VetFormFieldResponse {
     attestation61_3?: boolean;
     attestation61_4?: boolean;
     attestation61_5?: boolean;
+    attestation61_6?: boolean;
     attestation62_1?: boolean;
     attestation62_2?: boolean;
+    attestation62_3?: boolean;
+    attestation62_4?: boolean;
+    operationLicenseValidity?: string;
+    exporterLicenseValidity?: string;
+    hcReferenceDate?: string;
+    landingSite2?: string;
+    boatRegistration2?: string;
+    boatNumber2?: string;
+    supplierNameAddress2?: string;
+    arrivalAtFactory2?: string;
+    processingDate2?: string;
+    operatorName?: string;
+    operatorAddress?: string;
+    operatorPostal?: string;
+    operatorTel?: string;
+    placeOfDestinationName?: string;
+    placeOfDestinationAddress?: string;
+    placeOfDestinationPostal?: string;
+    placeOfDestinationTel?: string;
+    countryOriginName?: string;
+    regionOriginName?: string;
+    countryDestinationName?: string;
+    awbNo?: string;
+    billOfLadingNo?: string;
+    invoiceNo?: string;
+    catchCertificateNo?: string;
+    iccatNo?: string;
+    goodsCertifiedAs?: string;
+    finalConsumer?: string;
+    paymentSlip?: PaymentSlipPreview | null;
     products?: VetProductFieldResponse[];
     uploadedCertificateFiles?: VetAttachmentFieldResponse[];
     uploadedCertificateFile?: boolean;
@@ -2737,6 +2780,13 @@ export class CertificateRequestService {
 
     rejectRequest(requestId: number) {
         return this.http.put(`${environment.apiBaseUrl}/api/certificaterequest/updatecertificate/${requestId}/status`, { status: 'Rejected' });
+    }
+
+    updateEuCountryCode(requestId: number, euCountryCode: string) {
+        return this.http.put<{ id: number; referenceNumber: string; countryName: string }>(
+            `${environment.apiBaseUrl}/api/certificaterequest/certificate-requests/${requestId}/eu-country`,
+            { euCountryCode }
+        );
     }
 
     getVetFormByRequestId(requestId: number) {

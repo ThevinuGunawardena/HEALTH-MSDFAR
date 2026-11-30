@@ -2,7 +2,7 @@
     width: 90%;
     max-width: 900px;
     margin: auto;
-    font-family: 'InterDisplay', Helvetica, Arial, sans-serif;
+    font-family: 'Times New Roman', Times, 'SimSun', serif;
     border: 1px solid #000;
     padding: 20px;
     background-color: white;
@@ -56,6 +56,11 @@ input,
 select,
 textarea {
     width: 100%;
+}
+
+input[formcontrolname="scientificName" i],
+.italic {
+    font-style: italic !important;
 }
 
 .cert-header {

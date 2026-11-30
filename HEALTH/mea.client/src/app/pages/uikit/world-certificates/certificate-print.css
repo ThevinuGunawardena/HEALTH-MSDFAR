@@ -1,4 +1,55 @@
 /* Global print styles for all certificate PrimeNG tables */
+/* Universal Times New Roman Font Styling for All Certificates */
+:host,
+:host .form-container,
+:host .cert-container,
+:host .a4-page,
+:host .am-page,
+:host .br-page,
+:host .ca-page,
+:host .ch-page,
+:host .hk-page,
+:host .id-page,
+:host .il-page,
+:host .ind-page,
+:host .jp-page,
+:host .kw-page,
+:host .kz-page,
+:host .mv-page,
+:host .my-page,
+:host .nz-page,
+:host .ru-page,
+:host .sa-page,
+:host .tw-page,
+:host .ua-page,
+:host .uk-page,
+:host .usa-page,
+:host .za-page {
+    font-family: 'Times New Roman', Times, serif;
+}
+
+:host input,
+:host textarea,
+:host select,
+:host table,
+:host th,
+:host td,
+:host div,
+:host p,
+:host span,
+:host strong,
+:host em,
+:host label {
+    font-family: 'Times New Roman', Times, serif;
+}
+
+@media print {
+    :host,
+    :host * {
+        font-family: 'Times New Roman', Times, serif !important;
+    }
+}
+
 .cert-actions-top {
     display: flex;
     justify-content: start;
@@ -35,6 +86,28 @@
 
     span.print-show {
         display: inline-block !important;
+    }
+
+    /* Remove input underline/ruled lines so printed certificates look clean like official letters, not lined notebooks */
+    input,
+    textarea,
+    select,
+    .p-inputtext,
+    .usa-line-input,
+    .usa-ref-input,
+    .usa-textarea,
+    .ca-line-input,
+    .ca-ref-input,
+    .za-line-input,
+    .za-ref-input,
+    .letter-line-input,
+    .letter-input-inline,
+    .letter-input-full {
+        border: none !important;
+        border-bottom: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
     }
 
     /* PrimeNG View Products Table Print Styling */
@@ -183,4 +256,70 @@
     display: flex;
     justify-content: flex-end;
 }
+
+/* ── Ensure scientific name / species fields are ALWAYS italic across all certificates ── */
+:host input[formcontrolname="scientificName" i],
+:host textarea[formcontrolname="scientificName" i],
+:host input[formcontrolname="speciesScientificName" i],
+:host textarea[formcontrolname="speciesScientificName" i],
+:host input[formcontrolname="descScientific" i],
+:host textarea[formcontrolname="descScientific" i],
+:host input[formcontrolname="latinName" i],
+:host textarea[formcontrolname="latinName" i],
+:host input[formcontrolname="species" i],
+:host textarea[formcontrolname="species" i],
+:host input[formcontrolname="speciesName" i],
+:host textarea[formcontrolname="speciesName" i],
+:host .scientific-name,
+:host .italic,
+input[formcontrolname="scientificName" i],
+textarea[formcontrolname="scientificName" i],
+input[formcontrolname="speciesScientificName" i],
+textarea[formcontrolname="speciesScientificName" i],
+input[formcontrolname="descScientific" i],
+textarea[formcontrolname="descScientific" i],
+input[formcontrolname="latinName" i],
+textarea[formcontrolname="latinName" i],
+input[formcontrolname="species" i],
+textarea[formcontrolname="species" i],
+input[formcontrolname="speciesName" i],
+textarea[formcontrolname="speciesName" i],
+.scientific-name,
+.italic {
+    font-style: italic !important;
+}
+
+@media print {
+    :host input[formcontrolname="scientificName" i],
+    :host textarea[formcontrolname="scientificName" i],
+    :host input[formcontrolname="speciesScientificName" i],
+    :host textarea[formcontrolname="speciesScientificName" i],
+    :host input[formcontrolname="descScientific" i],
+    :host textarea[formcontrolname="descScientific" i],
+    :host input[formcontrolname="latinName" i],
+    :host textarea[formcontrolname="latinName" i],
+    :host input[formcontrolname="species" i],
+    :host textarea[formcontrolname="species" i],
+    :host input[formcontrolname="speciesName" i],
+    :host textarea[formcontrolname="speciesName" i],
+    :host .scientific-name,
+    :host .italic,
+    input[formcontrolname="scientificName" i],
+    textarea[formcontrolname="scientificName" i],
+    input[formcontrolname="speciesScientificName" i],
+    textarea[formcontrolname="speciesScientificName" i],
+    input[formcontrolname="descScientific" i],
+    textarea[formcontrolname="descScientific" i],
+    input[formcontrolname="latinName" i],
+    textarea[formcontrolname="latinName" i],
+    input[formcontrolname="species" i],
+    textarea[formcontrolname="species" i],
+    input[formcontrolname="speciesName" i],
+    textarea[formcontrolname="speciesName" i],
+    .scientific-name,
+    .italic {
+        font-style: italic !important;
+    }
+}
+
 

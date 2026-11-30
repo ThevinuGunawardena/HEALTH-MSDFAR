@@ -1,6 +1,7 @@
 <?php
 
-$dbPassword = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '';
+$defaultPassword = (PHP_OS_FAMILY === 'Darwin') ? '12345' : '';
+$dbPassword = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : $defaultPassword;
 
 return [
     'components' => [

@@ -58,6 +58,27 @@
                     </p-select>
                 </div>
 
+                <!-- EU Country Selection (for EU) -->
+                <div *ngIf="selectedCertificateType === 'EU'" class="form-group">
+                    <label for="euCountry" class="form-label">Select EU Member Country &amp; Code <span class="required">*</span></label>
+                    <p-select
+                        [options]="euCountries"
+                        [(ngModel)]="selectedEuCountry"
+                        (onChange)="onEuCountryChange()"
+                        optionLabel="label"
+                        optionValue="value"
+                        [filter]="true"
+                        filterBy="label,value"
+                        placeholder="Choose an EU country (e.g. France - FR, Germany - DE)"
+                        [style]="{ width: '100%' }"
+                        inputId="euCountry"
+                    >
+                    </p-select>
+                    <small *ngIf="selectedEuCountry" class="block mt-1 text-xs font-mono text-blue-700">
+                        Reference Format: <strong>HC-{{ currentYear }}-EU-{{ selectedEuCountry }}-001</strong>
+                    </small>
+                </div>
+
                 <!-- Country Selection (only for NonEU) -->
                 <div *ngIf="selectedCertificateType === 'NonEU'" class="form-group">
                     <label for="country" class="form-label">Select Country <span class="required">*</span></label>
@@ -67,6 +88,8 @@
                         (onChange)="onCountryChange()"
                         optionLabel="label"
                         optionValue="value"
+                        [filter]="true"
+                        filterBy="label"
                         placeholder="Choose a destination country"
                         [style]="{ width: '100%' }"
                         inputId="country"
@@ -226,7 +249,7 @@
                         <div class="batch-info">
                             <h3>{{ batch.totalForms }} {{ batch.certificateType }} Form(s) Requested</h3>
                             <small>
-                                Destination: <strong>{{ batch.certificateType === 'EU' ? 'European Union' : batch.countryName }}</strong>
+                                Destination: <strong>{{ batch.countryName || (batch.certificateType === 'EU' ? 'European Union' : 'N/A') }}</strong>
                                 &bull; Generated: {{ batch.createdAt | date: 'MMM d, y, h:mm a' }}
                             </small>
                         </div>
@@ -275,7 +298,28 @@
                         <div class="slot-body">
                             <div class="slot-detail-row">
                                 <span class="slot-label">Type:</span>
-                                <span class="slot-val">{{ form.certificateType === 'EU' ? 'EU Vet Certificate' : ('Non-EU (' + form.countryName + ')') }}</span>
+                                <span class="slot-val">{{ form.certificateType === 'EU' ? ('EU (' + (form.countryName || 'European Union') + ')') : ('Non-EU (' + form.countryName + ')') }}</span>
+                            </div>
+
+                            <!-- EU Member Country Code Selector on EU Card -->
+                            <div *ngIf="form.certificateType === 'EU' && !form.hasFormSubmitted && !form.isExpired" class="mt-2 mb-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">
+                                    EU Country Code for Reference #:
+                                </label>
+                                <p-select
+                                    [options]="euCountries"
+                                    [(ngModel)]="form.euCountryCode"
+                                    (onChange)="onSlotEuCountryChange(form, $event.value)"
+                                    optionLabel="label"
+                                    optionValue="value"
+                                    [filter]="true"
+                                    filterBy="label,value"
+                                    placeholder="Select EU Country (e.g. FR, DE, IT)"
+                                    [appendTo]="'body'"
+                                    [style]="{ width: '100%' }"
+                                    size="small"
+                                >
+                                </p-select>
                             </div>
 
                             <!-- Expiry Countdown for Form -->

@@ -9,7 +9,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: 'Times New Roman', Times, serif;
 }
 
 .usa-page {
@@ -144,7 +144,7 @@
 
 .usa-ref-input {
     border: none !important;
-    border-bottom: 1px dotted #94a3b8 !important;
+    border-bottom: none !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -157,7 +157,9 @@
 }
 
 .usa-ref-input:focus {
-    border-bottom: 1.5px solid #2563eb !important;
+    outline: none !important;
+    background: rgba(37, 99, 235, 0.05) !important;
+    border-bottom: none !important;
 }
 
 /* ── Inline Datepicker Styling (Matches Ref Inputs) ── */
@@ -181,7 +183,7 @@
 :host ::ng-deep .usa-datepicker input,
 :host ::ng-deep .usa-date-input {
     border: none !important;
-    border-bottom: 1px dotted #94a3b8 !important;
+    border-bottom: none !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -196,7 +198,9 @@
 
 :host ::ng-deep .usa-datepicker .p-datepicker-input:focus,
 :host ::ng-deep .usa-datepicker input:focus {
-    border-bottom: 1.5px solid #2563eb !important;
+    outline: none !important;
+    background: rgba(37, 99, 235, 0.05) !important;
+    border-bottom: none !important;
 }
 
 :host ::ng-deep .usa-datepicker .p-datepicker-button,
@@ -345,7 +349,7 @@
 
 .usa-line-input {
     border: none !important;
-    border-bottom: 1px dotted #94a3b8 !important;
+    border-bottom: none !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -357,13 +361,15 @@
 }
 
 .usa-line-input:focus {
-    border-bottom: 1.5px solid #2563eb !important;
+    outline: none !important;
+    background: rgba(37, 99, 235, 0.05) !important;
+    border-bottom: none !important;
 }
 
 .usa-textarea {
     width: 100%;
     border: none !important;
-    border-bottom: 1px dotted #94a3b8 !important;
+    border-bottom: none !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -376,7 +382,9 @@
 }
 
 .usa-textarea:focus {
-    border-bottom: 1.5px solid #2563eb !important;
+    outline: none !important;
+    background: rgba(37, 99, 235, 0.05) !important;
+    border-bottom: none !important;
 }
 
 .usa-despatch-intro {

@@ -363,7 +363,7 @@
                                     </thead>
                                     <tbody formArrayName="products">
                                         <tr *ngFor="let p of products.controls | slice: 0 : maxStandardProducts; let i = index" [formGroupName]="i">
-                                            <td><textarea pInputTextarea formControlName="species" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap"></textarea></td>
+                                            <td><textarea pInputTextarea formControlName="species" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap uk-ti-italic"></textarea></td>
                                             <td><textarea pInputTextarea formControlName="natureOfCommodity" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap"></textarea></td>
                                             <td><textarea pInputTextarea formControlName="treatmentType" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap"></textarea></td>
                                             <td><textarea pInputTextarea formControlName="vesselPlant" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap"></textarea></td>
@@ -515,7 +515,7 @@
                             <p-checkbox *ngIf="!viewOnly" formControlName="strikeAhT154" [binary]="true" (onChange)="onToggleSubClause()" class="print-hide mt-0.5 flex-shrink-0" title="Cross out AH/T154"></p-checkbox>
                             <div class="flex-1" [ngClass]="{'uk-struck-item': form.get('strikeAhT154')?.value || form.get('strikeAnimalHealthAll')?.value}">
                                 <span class="uk-bold">(*)[AH/T154 Territory requirements</span><br />
-                                originate from a country, territory, zone or compartment declared free from (*)[Viral Haemorrhagic Septicaemia] (*)[Infectious Haematopoietic Necrosis] (*)[Infectious Salmon Anaemia (genotype HPRdeleted)] (*)[Koi Herpes Virus] (*)[White spot disease] and comply with the relevant GB requirements;]
+                                originate from a country, territory, zone or compartment declared free from (*)[Viral Haemorrhagic Septicaemia] (*)[Infectious Haematopoietic Necrosis] (*)[Infectious Salmon Anaemia (genotype HPR-deleted)] (*)[Koi Herpes Virus] (*)[White spot disease] and comply with the relevant GB requirements;]
                             </div>
                         </div>
 

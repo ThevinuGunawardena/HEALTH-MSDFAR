@@ -35,7 +35,16 @@ namespace MEA.Server.Entities
         public bool? TreatmentChilled { get; set; }
         public bool? TreatmentFrozen { get; set; }
         public bool? TreatmentLive { get; set; }
+        public bool? TreatmentFresh { get; set; }
+        public bool? TreatmentDry { get; set; }
 
         public string? NetWeight { get; set; }
+        public string? GrossWeight { get; set; }
+        public string? CnCodeTitles { get; set; }
+        public string? ProductProcessingDate { get; set; }
+        public string? ContainerizationDate { get; set; }
+        public string? ProcessingMode { get; set; }
+        public string? LotNumber { get; set; }
+        public string? BestBeforeDate { get; set; }
     }
 }

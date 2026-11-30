@@ -192,7 +192,7 @@ export class RuCertificateComponent implements OnInit {
             netWeight: ['SEE ATTACHMENT', Validators.required],
             numberOfSeal: ['NONE'],
             identificationMarks: ['DFAR/FPE/98/25', Validators.required],
-            storageConditions: ['0/+4 DEGREES CELCIUS', Validators.required],
+            storageConditions: ['0/+4 DEGREES CELSIUS', Validators.required],
 
             // Section 3: Origin of products
             establishmentNameAddressRegNo: [

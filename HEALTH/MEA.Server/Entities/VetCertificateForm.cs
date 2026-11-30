@@ -95,8 +95,51 @@ namespace MEA.Server.Entities
         public bool? Attestation61_3 { get; set; } = true;
         public bool? Attestation61_4 { get; set; } = true;
         public bool? Attestation61_5 { get; set; } = true;
+        public bool? Attestation61_6 { get; set; } = true;
         public bool? Attestation62_1 { get; set; } = true;
         public bool? Attestation62_2 { get; set; } = true;
+        public bool? Attestation62_3 { get; set; } = true;
+        public bool? Attestation62_4 { get; set; } = true;
+
+        // New fields from updated EU / Non-EU HC Application Form
+        public string? OperationLicenseValidity { get; set; }
+        public string? ExporterLicenseValidity { get; set; }
+        public DateTime? HcReferenceDate { get; set; }
+
+        // Wild caught column II
+        public string? LandingSite2 { get; set; }
+        public string? BoatRegistration2 { get; set; }
+        public string? BoatNumber2 { get; set; }
+        public string? SupplierNameAddress2 { get; set; }
+        public DateTime? ArrivalAtFactory2 { get; set; }
+        public DateTime? ProcessingDate2 { get; set; }
+
+        // 2.3.1 Operator responsible for the consignment
+        public string? OperatorName { get; set; }
+        public string? OperatorAddress { get; set; }
+        public string? OperatorPostal { get; set; }
+        public string? OperatorTel { get; set; }
+
+        // 2.3.2 Place of Destination
+        public string? PlaceOfDestinationName { get; set; }
+        public string? PlaceOfDestinationAddress { get; set; }
+        public string? PlaceOfDestinationPostal { get; set; }
+        public string? PlaceOfDestinationTel { get; set; }
+
+        // 2.4 - 2.6 Country & Region Names
+        public string? CountryOriginName { get; set; }
+        public string? RegionOriginName { get; set; }
+        public string? CountryDestinationName { get; set; }
+
+        // 3.2 - 3.8 Transport & Documentary References
+        public string? SealNumber { get; set; }
+        public string? AwbNo { get; set; }
+        public string? BillOfLadingNo { get; set; }
+        public string? InvoiceNo { get; set; }
+        public string? CatchCertificateNo { get; set; }
+        public string? IccatNo { get; set; }
+        public string? GoodsCertifiedAs { get; set; }
+        public string? FinalConsumer { get; set; }
 
         public CertificateRequest? CertificateRequest { get; set; }
 

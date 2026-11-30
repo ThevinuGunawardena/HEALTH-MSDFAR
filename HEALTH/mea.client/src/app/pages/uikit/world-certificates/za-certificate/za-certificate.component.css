@@ -4,7 +4,7 @@
     width: 100%;
     max-width: none;
     margin: 0; padding: 0;
-    font-family: 'InterDisplay', Helvetica, Arial, sans-serif;
+    font-family: 'Times New Roman', Times, serif;
     background-color: #f8fafc;
     display: flex;
     flex-direction: column;
@@ -154,7 +154,7 @@
 
 .za-line-input {
     border: none !important;
-    border-bottom: 1px dotted #64748b !important;
+    border-bottom: none !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
@@ -166,7 +166,9 @@
 }
 
 .za-line-input:focus {
-    border-bottom: 1.5px solid #2563eb !important;
+    outline: none !important;
+    background: rgba(37, 99, 235, 0.05) !important;
+    border-bottom: none !important;
 }
 
 .za-textarea {

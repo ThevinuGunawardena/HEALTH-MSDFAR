@@ -151,7 +151,7 @@
                         <td class="br-td br-td-third">
                             <div class="br-flabel">9. Means of transports:</div>
                             <div class="br-cb-row br-mt4">
-                                <label class="br-cb"><p-checkbox formControlName="transportAeroPlane" binary="true"></p-checkbox><span>Aero plane</span></label>
+                                <label class="br-cb"><p-checkbox formControlName="transportAeroPlane" binary="true"></p-checkbox><span>Aeroplane</span></label>
                                 <label class="br-cb"><p-checkbox formControlName="transportShip" binary="true"></p-checkbox><span>Ship</span></label>
                                 <label class="br-cb"><p-checkbox formControlName="transportRailwayWagon" binary="true"></p-checkbox><span>Railway wagon</span></label>
                                 <label class="br-cb"><p-checkbox formControlName="transportRoadVehicle" binary="true"></p-checkbox><span>Road vehicle</span></label>
@@ -240,7 +240,7 @@
                                 <tbody formArrayName="products">
                                     <tr *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
                                         <td><textarea pInputTextarea formControlName="nameOfTheProduct" rows="1" [autoResize]="true" class="br-tinput br-tinput-wrap"></textarea></td>
-                                        <td><textarea pInputTextarea formControlName="scientificName" rows="1" [autoResize]="true" class="br-tinput br-tinput-wrap"></textarea></td>
+                                        <td><textarea pInputTextarea formControlName="scientificName" rows="1" [autoResize]="true" class="br-tinput br-tinput-wrap italic"></textarea></td>
                                         <td><textarea pInputTextarea formControlName="typeOfPackaging" rows="1" [autoResize]="true" class="br-tinput br-tinput-wrap"></textarea></td>
                                         <td><input pInputText formControlName="numberOfPackages" (keypress)="onlyDigits($event)" inputmode="numeric" class="br-tinput" /></td>
                                         <td><input pInputText formControlName="netWeight" (keypress)="onlyDecimals($event)" inputmode="decimal" type="number" class="br-tinput" /></td>
@@ -314,7 +314,7 @@
                             <input pInputText formControlName="placeAndDate" class="br-input" />
                         </td>
                         <td class="br-td">
-                            <div class="br-flabel">Modeloconforme Circular No:</div>
+                            <div class="br-flabel">Modelo conforme Circular No:</div>
                             <input pInputText formControlName="modeloConformeCircularNo" class="br-input" />
                         </td>
                     </tr>
@@ -342,7 +342,7 @@
                         </li>
                         <li>
                             the consignment comply in every respect the requirements on quality and safety, stipulated under the official authorities of the country of origin relating to Fish and Fishery Products, with regard to healthy and wholesome
-                            fish, having been subjected to the Official Program of Residues Control And Contaminants for Fish, and fit for human consumption, destinated for export taking in account the normal time of transportation;
+                            fish, having been subjected to the Official Program of Residues Control And Contaminants for Fish, and fit for human consumption, destined for export taking in account the normal time of transportation;
                         </li>
                         <li>bivalve molluscs and gastropods were harvesting in areas subjected to sanitary control officer for identification of marine biotoxins, according to internationally recognized standards<sup>(1)</sup></li>
                         <li>frozen fish was not defrosted during storing, has the temperature in the muscle thickness not higher than – 18°C;</li>
