@@ -25,6 +25,9 @@ import {
     VetFormFieldResponse
 } from 'src/app/pages/service/certificate-request.service';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_UA_PRODUCTS = [
     { species: 'Y/F TUNA( (Thunnus albacares)', netWeight: '', numberOfPackaging: '' },
@@ -36,7 +39,7 @@ export const DEFAULT_UA_PRODUCTS = [
     { species: 'BLUBBER LIP SNAPPER (Lutjanus rivulatus)', netWeight: '', numberOfPackaging: '' },
     { species: 'SPOTTED GROUPER (Epinephelus malabaricus)', netWeight: '', numberOfPackaging: '' },
     { species: 'SCAMPI (Macrobrachium rosenbergii)', netWeight: '', numberOfPackaging: '' },
-    { species: 'BLUE DRAB (Portunus pelagicus)', netWeight: '', numberOfPackaging: '' }
+    { species: 'BLUE CRAB (Portunus pelagicus)', netWeight: '', numberOfPackaging: '' }
 ];
 
 @Component({
@@ -54,7 +57,7 @@ export const DEFAULT_UA_PRODUCTS = [
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './ua-certificate.component.html',
     styleUrls: ['./ua-certificate.component.css', '../certificate-print.css']
@@ -247,6 +250,16 @@ export class UaCertificateComponent implements OnInit {
 
     addProduct(): void {
         this.products.push(this.createProductRow());
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const first = this.products.length === 1 ? this.products.at(0) : null;
+        if (first && !String(first.get('species')?.value || '').trim()) {
+            first.patchValue({ species: formatted });
+        } else {
+            this.products.push(this.createProductRow({ species: formatted }));
+        }
     }
 
     removeProduct(index: number): void {

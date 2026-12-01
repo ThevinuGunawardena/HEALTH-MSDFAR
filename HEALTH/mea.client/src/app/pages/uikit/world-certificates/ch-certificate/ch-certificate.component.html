@@ -450,7 +450,7 @@
                         <tbody formArrayName="attachments">
                             <tr *ngFor="let row of attachments.controls; let i = index" [formGroupName]="i" class="ch-att-tr">
                                 <td class="ch-att-td-prod relative">
-                                    <input pInputText formControlName="product" class="ch-att-prod-input font-bold" />
+                                    <app-fish-product-input formControlName="product" inputClass="ch-att-prod-input font-bold" placeholder="Select or type fish product..."></app-fish-product-input>
                                     <button
                                         *ngIf="!viewOnly && attachments.length > 1"
                                         pButton

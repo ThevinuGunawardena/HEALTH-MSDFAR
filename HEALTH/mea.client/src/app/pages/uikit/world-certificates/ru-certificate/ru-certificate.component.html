@@ -430,13 +430,12 @@
                         <tr *ngFor="let item of attachments.controls; let i = index" [formGroupName]="i" class="ru-att-row">
                             <td class="px-1.5 py-0">
                                 <span *ngIf="viewOnly" class="ru-prod-text" [innerHTML]="formatProductName(item.get('product')?.value)"></span>
-                                <input
+                                <app-fish-product-input
                                     *ngIf="!viewOnly"
-                                    pInputText
                                     formControlName="product"
-                                    class="ru-cinp font-bold uppercase"
+                                    inputClass="ru-cinp font-bold uppercase"
                                     placeholder="Product description"
-                                />
+                                ></app-fish-product-input>
                             </td>
                             <td class="px-1 py-0">
                                 <input

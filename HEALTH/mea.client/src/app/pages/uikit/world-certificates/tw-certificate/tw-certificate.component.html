@@ -431,14 +431,11 @@
                 <tbody formArrayName="products">
                     <tr *ngFor="let item of products.controls; let i = index" [formGroupName]="i" class="tw-att-row">
                         <td class="px-2 py-1">
-                            <textarea
-                                pInputTextarea
+                            <app-fish-product-input
                                 formControlName="scientificName"
-                                rows="1"
-                                [autoResize]="true"
-                                class="tw-cinp font-bold uppercase italic"
+                                inputClass="tw-cinp font-bold uppercase italic"
                                 placeholder="Product description"
-                            ></textarea>
+                            ></app-fish-product-input>
                         </td>
                         <td class="px-2 py-1">
                             <input
@@ -483,8 +480,15 @@
             </table>
 
             <!-- Attachment Toolbar (print-hide) -->
-            <div class="print-hide p-2 flex items-center justify-between gap-2 mt-2 bg-slate-50 border border-slate-200 rounded" *ngIf="!viewOnly">
-                <div class="flex items-center gap-2">
+            <div class="print-hide p-2 flex flex-wrap items-center justify-between gap-2 mt-2 bg-slate-50 border border-slate-200 rounded" *ngIf="!viewOnly">
+                <div class="flex flex-wrap items-center gap-2">
+                    <app-fish-species-picker
+                        placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                        width="310px"
+                        [compact]="true"
+                        [resetOnSelect]="true"
+                        (speciesSelected)="addFishFromCatalog($event)"
+                    ></app-fish-species-picker>
                     <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProduct()"></p-button>
                     <p-button label="Load 13 Standard Items (TC 4361)" icon="pi pi-refresh" severity="secondary" size="small" [outlined]="true" (onClick)="loadDefaultAttachmentProducts()"></p-button>
                 </div>

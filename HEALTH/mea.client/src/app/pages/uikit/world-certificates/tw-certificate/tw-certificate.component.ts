@@ -25,6 +25,9 @@ import {
     VetFormFieldResponse
 } from 'src/app/pages/service/certificate-request.service';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_TC4361_PRODUCTS = [
     { scientificName: 'GLASSEYE SNAPPER( Heteropriacanthus cruentatus)', netWeight: '', numberOfPackages: '' },
@@ -57,7 +60,7 @@ export const DEFAULT_TC4361_PRODUCTS = [
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './tw-certificate.component.html',
     styleUrls: ['./tw-certificate.component.css', '../certificate-print.css']
@@ -277,6 +280,16 @@ export class TwCertificateComponent implements OnInit {
 
     addProduct(): void {
         this.products.push(this.createProductRow());
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const first = this.products.length === 1 ? this.products.at(0) : null;
+        if (first && !String(first.get('scientificName')?.value || '').trim()) {
+            first.patchValue({ scientificName: formatted });
+        } else {
+            this.products.push(this.createProductRow({ scientificName: formatted }));
+        }
     }
 
     removeProduct(index: number): void {

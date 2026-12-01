@@ -363,7 +363,7 @@
                                     </thead>
                                     <tbody formArrayName="products">
                                         <tr *ngFor="let p of products.controls | slice: 0 : maxStandardProducts; let i = index" [formGroupName]="i">
-                                            <td><textarea pInputTextarea formControlName="species" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap uk-ti-italic"></textarea></td>
+                                            <td><app-fish-product-input formControlName="species" valueFormat="scientific" inputClass="uk-ti uk-ti-wrap uk-ti-italic" placeholder="Species" (speciesSelected)="onFishRowSelected(i, $event)"></app-fish-product-input></td>
                                             <td><textarea pInputTextarea formControlName="natureOfCommodity" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap"></textarea></td>
                                             <td><textarea pInputTextarea formControlName="treatmentType" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap"></textarea></td>
                                             <td><textarea pInputTextarea formControlName="vesselPlant" rows="1" [autoResize]="true" class="uk-ti uk-ti-wrap"></textarea></td>
@@ -777,7 +777,7 @@
                             <tr *ngFor="let p of products.controls; let i = index" [formGroupName]="i" class="uk-att-row">
                                 <!-- Col 1: Species (Scientific name) -->
                                 <td class="uk-att-td-species">
-                                    <textarea pInputTextarea formControlName="species" rows="1" [autoResize]="true" class="uk-ti uk-ti-italic"></textarea>
+                                    <app-fish-product-input formControlName="species" valueFormat="scientific" inputClass="uk-ti uk-ti-italic" placeholder="Species" (speciesSelected)="onFishRowSelected(i, $event)"></app-fish-product-input>
                                 </td>
 
                                 <!-- Col 2: Code and CN title (HS CODE) -->

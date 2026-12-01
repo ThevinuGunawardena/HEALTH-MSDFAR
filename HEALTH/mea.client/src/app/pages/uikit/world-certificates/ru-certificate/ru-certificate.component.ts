@@ -27,6 +27,7 @@ import {
 } from 'src/app/pages/service/certificate-request.service';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
 import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_RU_PRODUCTS = [
@@ -87,7 +88,7 @@ export const DEFAULT_RU_PRODUCTS = [
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './ru-certificate.component.html',
     styleUrls: ['./ru-certificate.component.css', '../certificate-print.css']

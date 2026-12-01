@@ -743,7 +743,7 @@
                     <tr *ngFor="let item of productsAttachment.controls; let i = index" [formGroupName]="i">
                         <td class="border border-black p-1.5 text-center font-bold">{{ i + 1 }}</td>
                         <td class="border border-black p-1">
-                            <input pInputText formControlName="product" class="w-full font-bold uppercase-text text-xs p-1" placeholder="Product name" />
+                            <app-fish-product-input formControlName="product" inputClass="w-full font-bold uppercase-text text-xs p-1" placeholder="Product name"></app-fish-product-input>
                         </td>
                         <td class="border border-black p-1">
                             <input pInputText formControlName="lotIdentifier" class="w-full font-bold uppercase-text text-xs p-1" placeholder="Lot ID" />

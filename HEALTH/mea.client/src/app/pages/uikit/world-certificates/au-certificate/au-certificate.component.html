@@ -400,7 +400,7 @@
                                 </thead>
                                 <tbody formArrayName="products">
                                     <tr *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
-                                        <td><textarea pInputTextarea formControlName="speciesScientificName" rows="2" [autoResize]="true" class="cti italic font-bold"></textarea></td>
+                                        <td><app-fish-product-input formControlName="speciesScientificName" valueFormat="scientific" inputClass="cti italic font-bold" placeholder="Species (Scientific name)"></app-fish-product-input></td>
                                         <td>
                                             <input pInputText list="auNatureOptions" formControlName="natureOfCommodity" class="cti uppercase font-bold text-center" placeholder="AQUACULTURE / WILD ORIGIN" />
                                         </td>

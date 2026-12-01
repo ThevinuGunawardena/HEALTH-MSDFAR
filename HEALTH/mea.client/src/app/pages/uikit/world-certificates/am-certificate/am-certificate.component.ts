@@ -19,6 +19,7 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
 import { TooltipModule } from 'primeng/tooltip';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
 import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_AM_PRODUCTS = [
@@ -48,7 +49,7 @@ export const DEFAULT_AM_PRODUCTS = [
 @Component({
     selector: 'app-am-certificate',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, InputTextModule, TextareaModule, ButtonModule, DatePicker, ToastModule, CheckboxModule, Select, TooltipModule, ConfirmPasswordDialogComponent, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
+    imports: [CommonModule, ReactiveFormsModule, InputTextModule, TextareaModule, ButtonModule, DatePicker, ToastModule, CheckboxModule, Select, TooltipModule, ConfirmPasswordDialogComponent, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './am-certificate.component.html',
     styleUrls: ['./am-certificate.component.css', '../certificate-print.css']

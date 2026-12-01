@@ -26,6 +26,7 @@ import { CertificateQrComponent } from '@/shared/components/certificate-qr/certi
 import { toLocalISOString } from '@/shared/utils/date-utils';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
 import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_CH_PRODUCTS = [
@@ -52,7 +53,7 @@ export const DEFAULT_CH_PRODUCTS = [
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './ch-certificate.component.html',
     styleUrls: ['./ch-certificate.component.css', '../certificate-print.css']

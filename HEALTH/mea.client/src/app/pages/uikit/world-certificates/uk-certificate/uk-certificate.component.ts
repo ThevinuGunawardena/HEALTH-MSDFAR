@@ -20,6 +20,7 @@ import { ConfirmPasswordDialogComponent } from '@/shared/components/confirm-pass
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
 import { FishSpeciesItem } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_UK_ATTACHMENT_SPECIES = [
@@ -88,7 +89,7 @@ export const DEFAULT_UK_ATTACHMENT_SPECIES = [
         FormsModule,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './uk-certificate.component.html',
     styleUrls: ['./uk-certificate.component.css', '../certificate-print.css']
@@ -451,6 +452,14 @@ export class UkCertificateComponent implements OnInit {
             first.patchValue({ species: sci, codeCNTitle: hs });
         } else {
             this.products.push(this.createProductRow({ species: sci, codeCNTitle: hs }));
+        }
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.products.at(index);
+        if (!row) return;
+        if (species.hsCode) {
+            row.patchValue({ codeCNTitle: species.hsCode });
         }
     }
 

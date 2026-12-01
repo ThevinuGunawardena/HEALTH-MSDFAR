@@ -19,12 +19,13 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
 import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-ch-health-certificate',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DatePicker, ToastModule, TextareaModule, RadioButtonModule, CheckboxModule, TooltipModule, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
+    imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DatePicker, ToastModule, TextareaModule, RadioButtonModule, CheckboxModule, TooltipModule, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './ch-health-certificate.component.html',
     styleUrls: ['./ch-health-certificate.component.css', '../certificate-print.css']

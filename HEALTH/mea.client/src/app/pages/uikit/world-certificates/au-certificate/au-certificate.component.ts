@@ -21,6 +21,7 @@ import { ConfirmPasswordDialogComponent } from '@/shared/components/confirm-pass
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
 import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
@@ -40,7 +41,7 @@ import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './au-certificate.component.html',
     styleUrls: ['./au-certificate.component.css', '../certificate-print.css']

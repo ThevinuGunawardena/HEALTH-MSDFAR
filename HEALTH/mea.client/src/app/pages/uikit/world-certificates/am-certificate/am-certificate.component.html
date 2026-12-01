@@ -483,7 +483,7 @@
                     <tbody formArrayName="attachments">
                         <tr *ngFor="let item of attachments.controls; let i = index" [formGroupName]="i" class="am-att-tr">
                             <td class="am-att-td-prod">
-                                <input pInputText formControlName="product" class="am-att-input am-att-prod-input print-hide font-bold" />
+                                <app-fish-product-input formControlName="product" inputClass="am-att-input am-att-prod-input font-bold" class="print-hide" placeholder="Product description"></app-fish-product-input>
                                 <span class="print-show font-bold am-att-prod-text" [innerHTML]="formatProductName(item.get('product')?.value)"></span>
                             </td>
                             <td class="am-att-td-kgs">

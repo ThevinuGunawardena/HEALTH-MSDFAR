@@ -471,7 +471,7 @@
                         </thead>
                         <tbody formArrayName="attachments">
                             <tr *ngFor="let item of attachments.controls; let i = index" [formGroupName]="i">
-                                <td class="border border-black p-0"><input pInputText formControlName="product" class="w-full border-none p-2" /></td>
+                                <td class="border border-black p-0"><app-fish-product-input formControlName="product" inputClass="w-full border-none p-2" placeholder="Product description"></app-fish-product-input></td>
                                 <td class="border border-black p-0"><input pInputText formControlName="netWeight" (keypress)="onlyDecimals($event)" inputmode="decimal" type="number" class="w-full border-none p-2" /></td>
                                 <td class="border border-black p-0"><input pInputText formControlName="numberOfBoxes" (keypress)="onlyDigits($event)" inputmode="numeric" type="number" class="w-full border-none p-2" /></td>
                                 <td class="border border-black p-2 text-center print-hide">
