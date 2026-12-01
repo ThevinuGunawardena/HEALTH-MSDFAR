@@ -28,6 +28,8 @@ import {
 } from 'src/app/pages/service/certificate-request.service';
 import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem } from '@/shared/fish-species-catalog';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 
 export const DEFAULT_ISRAEL_SINGLE_PRODUCTS = [
@@ -339,7 +341,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         RadioButton,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './il-certificate.component.html',
     styleUrls: ['./il-certificate.component.css', '../certificate-print.css']
@@ -579,6 +581,17 @@ export class IlCertificateComponent implements OnInit {
         this.commodities.push(
             this.createCommodityRow(desc, species, nature, treatment, approval, packages, weight, harvestDate, prodDate, bestBeforeDate, lot)
         );
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const desc = (species.commonName || species.scientificName || '').toUpperCase();
+        const sci = species.scientificName || '';
+        const first = this.commodities.length === 1 ? this.commodities.at(0) : null;
+        if (first && !String(first.get('descriptionOfCommodity')?.value || '').trim() && !String(first.get('speciesScientificName')?.value || '').trim()) {
+            first.patchValue({ descriptionOfCommodity: desc, speciesScientificName: sci });
+        } else {
+            this.addCommodity(desc, sci);
+        }
     }
 
     loadDefaultAttachmentProducts(): void {

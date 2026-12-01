@@ -20,6 +20,8 @@ import { Select } from 'primeng/select';
 import { ConfirmPasswordDialogComponent } from '@/shared/components/confirm-password-dialog/confirm-password-dialog.component';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-au-certificate',
@@ -38,7 +40,7 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './au-certificate.component.html',
     styleUrls: ['./au-certificate.component.css', '../certificate-print.css']
@@ -1009,6 +1011,34 @@ export class AuCertificateComponent implements OnInit {
 
     addProduct(): void {
         this.products.push(this.createProductRow());
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const sci = species.scientificName || species.commonName;
+        const first = this.products.length === 1 ? this.products.at(0) : null;
+        if (first && !String(first.get('speciesScientificName')?.value || '').trim()) {
+            first.patchValue({ speciesScientificName: sci });
+        } else {
+            const row = this.createProductRow();
+            row.patchValue({
+                speciesScientificName: sci,
+                approvalNumberOfEstablishments: this.form.get('placeOfOriginApprovalNumber')?.value || '',
+                manufacturingPlant: [
+                    this.form.get('placeOfOriginApprovalNumber')?.value,
+                    this.form.get('placeOfOriginName')?.value,
+                    this.form.get('placeOfOriginAddress')?.value
+                ]
+                    .filter(Boolean)
+                    .join('\n')
+            });
+            this.products.push(row);
+        }
+        if (species.hsCode && !String(this.form.get('commodityCodeHS')?.value || '').trim()) {
+            this.form.patchValue({ commodityCodeHS: species.hsCode });
+        }
+        if (!String(this.form.get('descriptionOfCommodity')?.value || '').trim()) {
+            this.form.patchValue({ descriptionOfCommodity: formatFishAttachmentName(species) });
+        }
     }
 
     removeProduct(index: number): void {

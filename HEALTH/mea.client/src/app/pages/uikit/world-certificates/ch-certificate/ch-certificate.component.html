@@ -87,8 +87,6 @@
                             [viewOnly]="viewOnly"
                             [size]="46">
                         </app-certificate-qr>
-                        <div class="ch-page-num-top">
-        1/4</div>
                     </div>
 
                     <div class="ch-header-titles">
@@ -251,12 +249,6 @@
             <div class="ch-page">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
         <div class="ch-content">
-                    <div class="ch-top-meta">
-                        <div></div>
-                        <div class="ch-page-num-top">
-        2/4</div>
-                    </div>
-
                     <table class="ch-grid-table">
                         <tr>
                             <td class="ch-col-lbl">运输渔船船名、注册编号和船籍 Name of Transport Fishing Vessel, Registration number and Flag of the Vessel:</td>
@@ -361,12 +353,6 @@
             <div class="ch-page">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
         <div class="ch-content">
-                    <div class="ch-top-meta">
-                        <div></div>
-                        <div class="ch-page-num-top">
-        3/4</div>
-                    </div>
-
                     <table class="ch-grid-table">
                         <tr>
                             <td colspan="2" class="ch-attestation-block" style="border-top: 1px solid #000;">
@@ -493,13 +479,23 @@
                     </table>
 
                     <!-- Attachment Toolbar (print-hide) -->
-                    <div class="print-hide p-2 flex items-center justify-between gap-2 mt-4 bg-slate-50 border border-slate-200 rounded" *ngIf="!viewOnly">
-                        <div class="flex items-center gap-2">
+                    <div class="print-hide p-2 flex flex-wrap items-center justify-between gap-2 mt-4 bg-slate-50 border border-slate-200 rounded" *ngIf="!viewOnly">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <app-fish-species-picker
+                                placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                width="320px"
+                                [compact]="true"
+                                [resetOnSelect]="true"
+                                (speciesSelected)="addFishFromCatalog($event)"
+                            ></app-fish-species-picker>
                             <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addAttachment()"></p-button>
                             <p-button label="Load 6 Standard Items" icon="pi pi-refresh" severity="secondary" size="small" [outlined]="true" (onClick)="loadDefaultProducts()"></p-button>
                         </div>
                         <button pButton label="Clear All" icon="pi pi-trash" class="p-button-danger p-button-sm p-button-text" (click)="clearProducts()"></button>
                     </div>
+                </div>
+                <div class="ch-footer-bottom">
+                    <span class="ch-footer-page-text">4/4</span>
                 </div>
             </div>
         </ng-container>
@@ -527,8 +523,6 @@
                             [viewOnly]="viewOnly"
                             [size]="46">
                         </app-certificate-qr>
-                        <div class="ch-page-num-top">
-        1/3</div>
                     </div>
 
                     <div class="ch-header-titles">
@@ -695,12 +689,6 @@
             <div class="ch-page">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
         <div class="ch-content">
-                    <div class="ch-top-meta">
-                        <div></div>
-                        <div class="ch-page-num-top">
-        2/3</div>
-                    </div>
-
                     <table class="ch-grid-table">
                         <tr>
                             <td class="ch-col-lbl">加工厂厂名和注册编号 Name of Processing Plant &amp; Registration number of the Plant:</td>
@@ -804,12 +792,6 @@
             <div class="ch-page">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>
         <div class="ch-content">
-                    <div class="ch-top-meta">
-                        <div></div>
-                        <div class="ch-page-num-top">
-        3/3</div>
-                    </div>
-
                     <table class="ch-grid-table">
                         <tr>
                             <td colspan="2" class="ch-attestation-block" style="border-top: 1px solid #000;">

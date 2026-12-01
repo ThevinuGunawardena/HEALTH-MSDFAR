@@ -713,9 +713,18 @@
                 </div>
             </div>
 
-            <div class="flex justify-between items-center mb-2 print-hide">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2 print-hide">
                 <span class="text-xs font-bold text-slate-700 uppercase">Product Breakdown Attachment:</span>
-                <p-button label="Add Product Item" icon="pi pi-plus" size="small" (onClick)="addProductAttachment()" *ngIf="!viewOnly"></p-button>
+                <div class="flex flex-wrap items-center gap-2" *ngIf="!viewOnly">
+                    <app-fish-species-picker
+                        placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                        width="320px"
+                        [compact]="true"
+                        [resetOnSelect]="true"
+                        (speciesSelected)="addFishFromCatalog($event)"
+                    ></app-fish-species-picker>
+                    <p-button label="Add Product Item" icon="pi pi-plus" size="small" (onClick)="addProductAttachment()"></p-button>
+                </div>
             </div>
 
             <table class="attachment-grid w-full border-collapse border border-black text-xs">

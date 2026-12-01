@@ -387,7 +387,14 @@
                                     </tfoot>
                                 </table>
                                 <div class="print-hide uk-mt4" *ngIf="!viewOnly">
-                                    <div class="uk-product-actions">
+                                    <div class="uk-product-actions flex flex-wrap items-center gap-2">
+                                        <app-fish-species-picker
+                                            placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                            width="320px"
+                                            [compact]="true"
+                                            [resetOnSelect]="true"
+                                            (speciesSelected)="addFishFromCatalog($event)"
+                                        ></app-fish-species-picker>
                                         <button pButton type="button" label="Add Product Row" icon="pi pi-plus" class="p-button-secondary p-button-sm" (click)="addProductRow()"></button>
                                     </div>
                                 </div>
@@ -828,7 +835,14 @@
 
                     <!-- Attachment Toolbar (print-hide) -->
                     <div class="print-hide p-2 flex flex-wrap items-center justify-between gap-2 mt-2 bg-slate-50 border border-slate-200 rounded" *ngIf="!viewOnly">
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <app-fish-species-picker
+                                placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                width="320px"
+                                [compact]="true"
+                                [resetOnSelect]="true"
+                                (speciesSelected)="addFishFromCatalog($event)"
+                            ></app-fish-species-picker>
                             <p-button label="Load 47 Standard Marine Species (PDF 2)" icon="pi pi-refresh" severity="info" size="small" [outlined]="true" (onClick)="loadDefaultAttachmentSpecies()"></p-button>
                             <p-button label="Add Species Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProductRow()"></p-button>
                         </div>

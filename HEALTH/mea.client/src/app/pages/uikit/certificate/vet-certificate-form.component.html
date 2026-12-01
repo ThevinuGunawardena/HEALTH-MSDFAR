@@ -175,6 +175,15 @@
                             </div>
                         </td>
                     </tr>
+                    <tr *ngIf="!viewOnly" class="print-hide" [formGroupName]="i">
+                        <td class="font-medium text-blue-900">Select Fish / Species (Auto-fill):</td>
+                        <td>
+                            <app-fish-species-picker
+                                placeholder="Search by Common Name, Scientific Name, Sinhala Name, or HS Code..."
+                                (speciesSelected)="onFishSpeciesSelected(i, $event)"
+                            ></app-fish-species-picker>
+                        </td>
+                    </tr>
                     <tr [formGroupName]="i">
                         <td>Description of commodity (common names):</td>
                         <td><input pInputText formControlName="descCommon" type="text" /></td>
@@ -388,8 +397,14 @@
             </ng-container>
             <tr *ngIf="!viewOnly" class="print-hide">
                 <td colspan="2">
-                    <div class="products-toolbar mb-3">
+                    <div class="products-toolbar mb-3 flex flex-wrap items-center gap-3">
                         <p-button label="Add Product" icon="pi pi-plus" type="button" severity="secondary" styleClass="add-product-btn" (onClick)="addProduct()"></p-button>
+                        <app-fish-species-picker
+                            placeholder="+ Quick Add Fish from List (Name / Scientific / Sinhala / HS Code)..."
+                            width="420px"
+                            [resetOnSelect]="true"
+                            (speciesSelected)="quickAddFishProduct($event)"
+                        ></app-fish-species-picker>
                     </div>
                 </td>
             </tr>

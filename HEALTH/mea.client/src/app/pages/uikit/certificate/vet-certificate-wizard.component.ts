@@ -34,11 +34,13 @@ interface AttachmentThumbnail {
 }
 
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-vet-certificate-wizard',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonModule, FileUploadModule, RadioButton, Checkbox, DatePicker, TextareaModule, InputTextModule, ToastModule, DialogModule, AccordionModule, Select, CertificateQrComponent, ReplacementBannerComponent],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonModule, FileUploadModule, RadioButton, Checkbox, DatePicker, TextareaModule, InputTextModule, ToastModule, DialogModule, AccordionModule, Select, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './vet-certificate-form.component.html',
     styleUrls: ['./vet-certificate-form.component.css', '../world-certificates/certificate-print.css']
@@ -1268,6 +1270,42 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
 
     addProduct() {
         this.products.push(this.createProductGroup());
+    }
+
+    onFishSpeciesSelected(index: number, species: FishSpeciesItem) {
+        const productGroup = this.products.at(index);
+        if (!productGroup) return;
+        productGroup.patchValue({
+            descCommon: species.commonName || '',
+            descScientific: species.scientificName || '',
+            hsCode: species.hsCode || ''
+        });
+        this.syncLegacyProductFields();
+    }
+
+    quickAddFishProduct(species: FishSpeciesItem) {
+        const firstGroup = this.products.length === 1 ? this.products.at(0) : null;
+        const firstIsEmpty =
+            firstGroup &&
+            !String(firstGroup.get('descCommon')?.value || '').trim() &&
+            !String(firstGroup.get('descScientific')?.value || '').trim();
+
+        if (firstIsEmpty && firstGroup) {
+            firstGroup.patchValue({
+                descCommon: species.commonName || '',
+                descScientific: species.scientificName || '',
+                hsCode: species.hsCode || ''
+            });
+        } else {
+            this.products.push(
+                this.createProductGroup({
+                    descCommon: species.commonName || '',
+                    descScientific: species.scientificName || '',
+                    hsCode: species.hsCode || ''
+                })
+            );
+        }
+        this.syncLegacyProductFields();
     }
 
     removeProduct(index: number) {

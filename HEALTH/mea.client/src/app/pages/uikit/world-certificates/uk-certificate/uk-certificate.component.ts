@@ -19,6 +19,8 @@ import { UserService, User } from '@/pages/service/user.service';
 import { ConfirmPasswordDialogComponent } from '@/shared/components/confirm-password-dialog/confirm-password-dialog.component';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_UK_ATTACHMENT_SPECIES = [
     { species: 'Scomberomorus commerson', codeCNTitle: '0302 89', numberOfPackages: '', netWeight: '', batchNo: '' },
@@ -86,7 +88,7 @@ export const DEFAULT_UK_ATTACHMENT_SPECIES = [
         FormsModule,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './uk-certificate.component.html',
     styleUrls: ['./uk-certificate.component.css', '../certificate-print.css']
@@ -439,6 +441,17 @@ export class UkCertificateComponent implements OnInit {
 
     addProductRow(): void {
         this.products.push(this.createProductRow());
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const sci = species.scientificName || species.commonName;
+        const hs = species.hsCode || '';
+        const first = this.products.length === 1 ? this.products.at(0) : null;
+        if (first && !String(first.get('species')?.value || '').trim()) {
+            first.patchValue({ species: sci, codeCNTitle: hs });
+        } else {
+            this.products.push(this.createProductRow({ species: sci, codeCNTitle: hs }));
+        }
     }
 
     removeProductRow(index: number): void {

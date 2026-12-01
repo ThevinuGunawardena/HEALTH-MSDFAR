@@ -18,6 +18,8 @@ import { Select } from 'primeng/select';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 import { TooltipModule } from 'primeng/tooltip';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_AM_PRODUCTS = [
     { product: 'FRESH THONDI SQUID WHOLE (Sepioteuthis lessoniana)', numberOfKgs: '', numberOfBoxes: '' },
@@ -46,7 +48,7 @@ export const DEFAULT_AM_PRODUCTS = [
 @Component({
     selector: 'app-am-certificate',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, InputTextModule, TextareaModule, ButtonModule, DatePicker, ToastModule, CheckboxModule, Select, TooltipModule, ConfirmPasswordDialogComponent, CertificateQrComponent, ReplacementBannerComponent],
+    imports: [CommonModule, ReactiveFormsModule, InputTextModule, TextareaModule, ButtonModule, DatePicker, ToastModule, CheckboxModule, Select, TooltipModule, ConfirmPasswordDialogComponent, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './am-certificate.component.html',
     styleUrls: ['./am-certificate.component.css', '../certificate-print.css']
@@ -535,6 +537,16 @@ export class AmCertificateComponent implements OnInit {
 
     addAttachment(): void {
         this.attachments.push(this.createAttachmentRow());
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const first = this.attachments.length === 1 ? this.attachments.at(0) : null;
+        if (first && !String(first.get('product')?.value || '').trim()) {
+            first.patchValue({ product: formatted });
+        } else {
+            this.attachments.push(this.createAttachmentRow({ product: formatted }));
+        }
     }
 
     addPreExportCertificate(): void {

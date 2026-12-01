@@ -25,6 +25,8 @@ import { AuthService } from '@/pages/service/auth.service';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_CH_PRODUCTS = [
     { product: 'CHILLED GROUPER FISH (Epinephelus malabaricus)', netWeight: null, numberOfBoxes: null },
@@ -50,7 +52,7 @@ export const DEFAULT_CH_PRODUCTS = [
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './ch-certificate.component.html',
     styleUrls: ['./ch-certificate.component.css', '../certificate-print.css']
@@ -360,6 +362,16 @@ export class ChCertificateComponent implements OnInit {
 
     addAttachment(product: string = '', netWeight: number | null = null, numberOfBoxes: number | null = null) {
         this.attachments.push(this.createAttachmentRow(product, netWeight, numberOfBoxes));
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem) {
+        const formatted = formatFishAttachmentName(species);
+        const first = this.attachments.length === 1 ? this.attachments.at(0) : null;
+        if (first && !String(first.get('product')?.value || '').trim()) {
+            first.patchValue({ product: formatted });
+        } else {
+            this.addAttachment(formatted);
+        }
     }
 
     removeAttachment(index: number) {

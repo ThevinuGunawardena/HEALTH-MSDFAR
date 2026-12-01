@@ -430,7 +430,14 @@
                             <option value="WILD CAUGHT"></option>
                         </datalist>
 
-                        <div class="mt-2 print-hide" *ngIf="!viewOnly">
+                        <div class="mt-2 print-hide flex flex-wrap items-center gap-2" *ngIf="!viewOnly">
+                            <app-fish-species-picker
+                                placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                width="320px"
+                                [compact]="true"
+                                [resetOnSelect]="true"
+                                (speciesSelected)="addFishFromCatalog($event)"
+                            ></app-fish-species-picker>
                             <button pButton label="Add Product Row" icon="pi pi-plus" class="p-button-secondary p-button-sm" (click)="addProduct()"></button>
                         </div>
                     </div>

@@ -18,11 +18,13 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-ch-health-certificate',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DatePicker, ToastModule, TextareaModule, RadioButtonModule, CheckboxModule, TooltipModule, CertificateQrComponent, ReplacementBannerComponent],
+    imports: [CommonModule, ReactiveFormsModule, InputTextModule, ButtonModule, DatePicker, ToastModule, TextareaModule, RadioButtonModule, CheckboxModule, TooltipModule, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './ch-health-certificate.component.html',
     styleUrls: ['./ch-health-certificate.component.css', '../certificate-print.css']
@@ -329,6 +331,18 @@ export class ChHealthCertificateComponent implements OnInit {
 
     addAttachment(): void {
         this.attachments.push(this.createAttachmentRow());
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const first = this.attachments.length === 1 ? this.attachments.at(0) : null;
+        if (first && !String(first.get('product')?.value || '').trim()) {
+            first.patchValue({ product: formatted });
+        } else {
+            const row = this.createAttachmentRow();
+            row.patchValue({ product: formatted });
+            this.attachments.push(row);
+        }
     }
 
     removeAttachment(index: number): void {

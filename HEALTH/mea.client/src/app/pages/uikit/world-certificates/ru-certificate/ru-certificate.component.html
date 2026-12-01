@@ -473,8 +473,15 @@
                 </table>
 
                 <!-- Attachment Toolbar (print-hide) -->
-                <div class="print-hide p-2 flex items-center justify-between gap-2 mt-2 bg-slate-50 border border-slate-200 rounded w-full" *ngIf="!viewOnly">
-                    <div class="flex items-center gap-2">
+                <div class="print-hide p-2 flex flex-wrap items-center justify-between gap-2 mt-2 bg-slate-50 border border-slate-200 rounded w-full" *ngIf="!viewOnly">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <app-fish-species-picker
+                            placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                            width="320px"
+                            [compact]="true"
+                            [resetOnSelect]="true"
+                            (speciesSelected)="addFishFromCatalog($event)"
+                        ></app-fish-species-picker>
                         <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addAttachment()"></p-button>
                         <p-button label="Load 40 Standard Items (TC 4471)" icon="pi pi-refresh" severity="secondary" size="small" [outlined]="true" (onClick)="loadDefaultProducts()"></p-button>
                     </div>

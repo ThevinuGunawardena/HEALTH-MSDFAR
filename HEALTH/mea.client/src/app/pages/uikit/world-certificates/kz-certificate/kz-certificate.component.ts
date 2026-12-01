@@ -26,6 +26,8 @@ import {
     VetFormFieldResponse
 } from 'src/app/pages/service/certificate-request.service';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_KZ_PRODUCTS = [
     { product: 'FRESH RED SNAPPER WHOLE ( Lutjanus campechanus )', numberOfKgs: '', numberOfBoxes: '' },
@@ -76,7 +78,7 @@ export const DEFAULT_KZ_PRODUCTS = [
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './kz-certificate.component.html',
     styleUrls: ['./kz-certificate.component.css', '../certificate-print.css']
@@ -243,6 +245,16 @@ export class KzCertificateComponent implements OnInit {
 
     addAttachment(): void {
         this.attachments.push(this.createAttachmentRow());
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const first = this.attachments.length === 1 ? this.attachments.at(0) : null;
+        if (first && !String(first.get('product')?.value || '').trim()) {
+            first.patchValue({ product: formatted });
+        } else {
+            this.attachments.push(this.createAttachmentRow({ product: formatted }));
+        }
     }
 
     removeAttachment(index: number): void {

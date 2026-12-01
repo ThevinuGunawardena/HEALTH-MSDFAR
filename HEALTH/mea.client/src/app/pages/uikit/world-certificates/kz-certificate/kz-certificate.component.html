@@ -382,9 +382,16 @@
     <!-- ════ PAGE 4 (ATTACHMENT TO VETERINARY CERTIFICATE) ═════════════ -->
     <!-- ════════════════════════════════════════════════════════════════ -->
     <!-- Attachment Toolbar (print-hide) above A4 Page -->
-    <div class="print-hide p-2.5 flex items-center justify-between gap-2 mb-3 bg-white border border-slate-200 rounded-lg shadow-2xs w-full max-w-[210mm] mx-auto" *ngIf="!viewOnly && (viewMode === 'attachment_only' || (viewMode === 'full' && form.get('includeAttachment')?.value))">
-        <div class="flex items-center gap-2">
+    <div class="print-hide p-2.5 flex flex-wrap items-center justify-between gap-2 mb-3 bg-white border border-slate-200 rounded-lg shadow-2xs w-full max-w-[210mm] mx-auto" *ngIf="!viewOnly && (viewMode === 'attachment_only' || (viewMode === 'full' && form.get('includeAttachment')?.value))">
+        <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold text-slate-700">Attachment Items ({{ attachments.length }}):</span>
+            <app-fish-species-picker
+                placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                width="300px"
+                [compact]="true"
+                [resetOnSelect]="true"
+                (speciesSelected)="addFishFromCatalog($event)"
+            ></app-fish-species-picker>
             <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addAttachment()"></p-button>
             <p-button label="Load 31 Standard Items (TC 4791)" icon="pi pi-refresh" severity="secondary" size="small" [outlined]="true" (onClick)="loadDefaultProducts()"></p-button>
         </div>

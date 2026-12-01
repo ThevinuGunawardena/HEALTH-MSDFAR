@@ -20,6 +20,8 @@ import { UserService, User } from '@/pages/service/user.service';
 import { ConfirmPasswordDialogComponent } from '@/shared/components/confirm-password-dialog/confirm-password-dialog.component';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-sa-certificate',
@@ -36,7 +38,7 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
     providers: [MessageService],
     templateUrl: './sa-certificate.component.html',
     styleUrls: ['./sa-certificate.component.css', '../certificate-print.css']
@@ -177,6 +179,16 @@ export class SaCertificateComponent implements OnInit {
 
     addProductAttachment(initial?: any) {
         this.productsAttachment.push(this.createProductAttachmentGroup(initial));
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem) {
+        const formatted = formatFishAttachmentName(species);
+        const first = this.productsAttachment.length === 1 ? this.productsAttachment.at(0) : null;
+        if (first && !String(first.get('product')?.value || '').trim()) {
+            first.patchValue({ product: formatted });
+        } else {
+            this.addProductAttachment({ product: formatted });
+        }
     }
 
     removeProductAttachment(index: number) {
