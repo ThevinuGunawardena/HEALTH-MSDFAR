@@ -194,32 +194,38 @@
                     </div>
 
                     <!-- Row C: 1.7 | 1.8 | 1.9 | 1.10 -->
-                    <div class="grid-row bt quad">
-                        <div class="grid-cell br">
-                            <div class="cell-label">1.7 Country of origin</div>
-                            <div class="flex items-baseline justify-between mt-1">
-                                <input pInputText formControlName="countryOfOrigin" class="ci font-bold uppercase" />
-                                <span class="text-xs font-bold ml-1">ISO code:</span>
-                                <input pInputText formControlName="countryOfOriginIsoCode" class="ci iso font-bold uppercase w-10 text-center" />
+                    <div class="grid-row bt geo-row">
+                        <div class="grid-cell br geo-cell">
+                            <div class="geo-main">
+                                <div class="cell-label">1.7 Country of origin</div>
+                                <textarea pInputTextarea formControlName="countryOfOrigin" rows="1" [autoResize]="true" class="ci font-bold uppercase geo-textarea"></textarea>
+                            </div>
+                            <div class="geo-code">
+                                <div class="cell-label geo-code-lbl">ISO code</div>
+                                <input pInputText formControlName="countryOfOriginIsoCode" class="ci font-bold uppercase text-center geo-code-input" />
                             </div>
                         </div>
-                        <div class="grid-cell br">
-                            <div class="cell-label">1.8 Region of origin</div>
-                            <div class="flex items-baseline justify-between mt-1">
-                                <input pInputText formControlName="regionOfOrigin" class="ci font-bold uppercase" />
-                                <span class="text-xs font-bold ml-1">Code:</span>
-                                <input pInputText formControlName="regionOfOriginCode" class="ci iso font-bold uppercase w-10 text-center" />
+                        <div class="grid-cell br geo-cell">
+                            <div class="geo-main">
+                                <div class="cell-label">1.8 Region of origin</div>
+                                <textarea pInputTextarea formControlName="regionOfOrigin" rows="1" [autoResize]="true" class="ci font-bold uppercase geo-textarea"></textarea>
+                            </div>
+                            <div class="geo-code">
+                                <div class="cell-label geo-code-lbl">Code</div>
+                                <input pInputText formControlName="regionOfOriginCode" class="ci font-bold uppercase text-center geo-code-input" />
                             </div>
                         </div>
-                        <div class="grid-cell br">
-                            <div class="cell-label">1.9. Country of destination</div>
-                            <div class="flex items-baseline justify-between mt-1">
-                                <input pInputText formControlName="countryOfDestination" class="ci font-bold uppercase" />
-                                <span class="text-xs font-bold ml-1">ISO code:</span>
-                                <input pInputText formControlName="countryOfDestinationIso" class="ci iso font-bold uppercase w-10 text-center" />
+                        <div class="grid-cell br geo-cell">
+                            <div class="geo-main">
+                                <div class="cell-label">1.9. Country of destination</div>
+                                <textarea pInputTextarea formControlName="countryOfDestination" rows="1" [autoResize]="true" class="ci font-bold uppercase geo-textarea"></textarea>
+                            </div>
+                            <div class="geo-code">
+                                <div class="cell-label geo-code-lbl">ISO code</div>
+                                <input pInputText formControlName="countryOfDestinationIso" class="ci font-bold uppercase text-center geo-code-input" />
                             </div>
                         </div>
-                        <div class="grid-cell diag-cell">
+                        <div class="grid-cell diag-cell geo-diag-cell">
                             <div class="cell-label">1.10</div>
                         </div>
                     </div>
@@ -275,14 +281,21 @@
                         <div class="grid-cell br transport-left-cell">
                             <div class="cell-label font-bold">1.15. Means of transport</div>
                             <div class="transport-cb-row">
-                                <label class="cert-cb transport-cb-item"><span>Aeroplane</span><p-checkbox formControlName="transportAeroPlane" [binary]="true"></p-checkbox></label>
-                                <label class="cert-cb transport-cb-item"><span>Ship</span><p-checkbox formControlName="transportShip" [binary]="true"></p-checkbox></label>
-                                <label class="cert-cb transport-cb-item"><span>Railway wagon</span><p-checkbox formControlName="transportRailwayWagon" [binary]="true"></p-checkbox></label>
-                                <label class="cert-cb transport-cb-item"><span>Road vehicle</span><p-checkbox formControlName="transportRoadVehicle" [binary]="true"></p-checkbox></label>
-                                <label class="cert-cb transport-cb-item"><span>Other</span><p-checkbox formControlName="transportOther" [binary]="true"></p-checkbox></label>
+                                <label class="cert-cb transport-cb-item"><span>Aeroplane</span><p-checkbox formControlName="transportAeroPlane" [binary]="true" (onChange)="onTransportModeChange('aeroplane')"></p-checkbox></label>
+                                <label class="cert-cb transport-cb-item"><span>Ship</span><p-checkbox formControlName="transportShip" [binary]="true" (onChange)="onTransportModeChange('ship')"></p-checkbox></label>
+                                <label class="cert-cb transport-cb-item"><span>Railway wagon</span><p-checkbox formControlName="transportRailwayWagon" [binary]="true" (onChange)="onTransportModeChange('railway')"></p-checkbox></label>
+                                <label class="cert-cb transport-cb-item"><span>Road vehicle</span><p-checkbox formControlName="transportRoadVehicle" [binary]="true" (onChange)="onTransportModeChange('road')"></p-checkbox></label>
+                                <label class="cert-cb transport-cb-item"><span>Other</span><p-checkbox formControlName="transportOther" [binary]="true" (onChange)="onTransportModeChange('other')"></p-checkbox></label>
                             </div>
-                            <div class="transport-doc-input mt-1">
-                                <textarea pInputTextarea formControlName="identificationDocumentReferences" rows="2" [autoResize]="true" class="ci font-bold uppercase" placeholder="AWB NO:&#10;FLIGHT:"></textarea>
+                            <div class="transport-doc-fields mt-1">
+                                <div class="transport-doc-row">
+                                    <span class="transport-lbl font-bold">{{ transportDocLabel }}</span>
+                                    <input pInputText formControlName="transportDocNo" class="ci font-bold uppercase transport-inp" [placeholder]="transportDocPlaceholder" />
+                                </div>
+                                <div class="transport-doc-row">
+                                    <span class="transport-lbl font-bold">{{ transportIdLabel }}</span>
+                                    <input pInputText formControlName="transportVesselFlight" class="ci font-bold uppercase transport-inp" [placeholder]="transportIdPlaceholder" />
+                                </div>
                             </div>
                         </div>
 
@@ -299,9 +312,10 @@
 
                     <!-- 1.18 -->
                     <div class="grid-row bt">
-                        <div class="grid-cell">
+                        <div class="grid-cell" style="flex: 1;">
                             <div class="cell-label font-bold">1.18. Description of commodity</div>
-                            <textarea pInputTextarea formControlName="descriptionOfCommodity" rows="2" [autoResize]="true" class="ci font-bold uppercase"></textarea>
+                            <textarea pInputTextarea formControlName="descriptionOfCommodity" rows="2" [autoResize]="true" class="ci font-bold print-hide"></textarea>
+                            <div class="desc-print-value font-bold print-show" [innerHTML]="formatCommodityDescription(form.get('descriptionOfCommodity')?.value)"></div>
                         </div>
                     </div>
 
@@ -319,7 +333,7 @@
 
                     <!-- 1.21 Temperature -->
                     <div class="grid-row bt">
-                        <div class="grid-cell">
+                        <div class="grid-cell" style="flex: 1;">
                             <div class="cell-label font-bold">1.21. Temperature of the product:</div>
                             <div class="cert-cb-row">
                                 <label class="cert-cb"><p-checkbox formControlName="temperatureAmbient" [binary]="true"></p-checkbox><span>Ambient</span></label>
@@ -331,7 +345,7 @@
 
                     <!-- 1.22 -->
                     <div class="grid-row bt">
-                        <div class="grid-cell">
+                        <div class="grid-cell" style="flex: 1;">
                             <div class="cell-label font-bold">1.22. Number of packages:</div>
                             <input pInputText formControlName="numberOfPackages" class="ci font-bold uppercase" />
                         </div>
@@ -369,31 +383,33 @@
                     </div>
 
                     <!-- 1.28 Table -->
-                    <div class="grid-row bt flex-col" style="padding: 4px 6px; flex: 1 1 auto;">
+                    <div class="grid-row bt products-section">
                         <div class="cell-label font-bold mb-1">1.28. Identification of the commodities</div>
-                        <div class="overflow-x-auto">
+                        <div class="products-table-wrap">
                             <table class="cert-product-table w-full">
                                 <thead>
                                     <tr>
-                                        <th style="width: 22%;">Species<br />(Scientific name)</th>
-                                        <th style="width: 16%;">Nature of<br />commodity</th>
-                                        <th style="width: 14%;">Treatment<br />type</th>
+                                        <th style="width: 20%;">Species<br />(Scientific name)</th>
+                                        <th style="width: 17%;">Nature of<br />commodity</th>
+                                        <th style="width: 13%;">Treatment<br />type</th>
                                         <th style="width: 26%;">Approval number of<br />establishments<br />Manufacturing plant</th>
-                                        <th style="width: 11%;">Number of<br />packages</th>
-                                        <th style="width: 11%;">Net weight</th>
-                                        <th class="print-hide" style="width: 30px" *ngIf="!viewOnly"></th>
+                                        <th style="width: 12%;">Number of<br />packages</th>
+                                        <th style="width: 12%;">Net weight</th>
+                                        <th class="print-hide" style="width: 28px" *ngIf="!viewOnly && products.length > 1"></th>
                                     </tr>
                                 </thead>
                                 <tbody formArrayName="products">
                                     <tr *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
                                         <td><textarea pInputTextarea formControlName="speciesScientificName" rows="2" [autoResize]="true" class="cti italic font-bold"></textarea></td>
-                                        <td><textarea pInputTextarea formControlName="natureOfCommodity" rows="2" [autoResize]="true" class="cti uppercase font-bold text-center"></textarea></td>
+                                        <td>
+                                            <input pInputText list="auNatureOptions" formControlName="natureOfCommodity" class="cti uppercase font-bold text-center" placeholder="AQUACULTURE / WILD ORIGIN" />
+                                        </td>
                                         <td><textarea pInputTextarea formControlName="treatmentType" rows="2" [autoResize]="true" class="cti uppercase font-bold text-center"></textarea></td>
                                         <td><textarea pInputTextarea formControlName="manufacturingPlant" rows="4" [autoResize]="true" class="cti uppercase font-bold"></textarea></td>
                                         <td><textarea pInputTextarea formControlName="numberOfPackages" rows="2" [autoResize]="true" class="cti uppercase font-bold text-center"></textarea></td>
                                         <td><textarea pInputTextarea formControlName="netWeight" rows="2" [autoResize]="true" class="cti uppercase font-bold text-right"></textarea></td>
-                                        <td class="text-center print-hide" *ngIf="!viewOnly">
-                                            <button pButton icon="pi pi-trash" class="p-button-danger p-button-sm p-button-text" (click)="removeProduct(i)" *ngIf="products.length > 1"></button>
+                                        <td class="text-center print-hide" *ngIf="!viewOnly && products.length > 1">
+                                            <button pButton icon="pi pi-trash" class="p-button-danger p-button-sm p-button-text" (click)="removeProduct(i)"></button>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -402,13 +418,19 @@
                                         <td colspan="4" class="text-right font-bold p-1">Total</td>
                                         <td class="font-bold text-center p-1">{{ calculateTotalPackages() }}</td>
                                         <td class="font-bold text-right p-1">{{ calculateTotalNetWeight() }}</td>
-                                        <td class="print-hide" *ngIf="!viewOnly"></td>
+                                        <td class="print-hide" *ngIf="!viewOnly && products.length > 1"></td>
                                     </tr>
                                 </tfoot>
                             </table>
                         </div>
 
-                        <div class="my-1 print-hide" *ngIf="!viewOnly">
+                        <datalist id="auNatureOptions">
+                            <option value="AQUACULTURE"></option>
+                            <option value="WILD ORIGIN"></option>
+                            <option value="WILD CAUGHT"></option>
+                        </datalist>
+
+                        <div class="mt-2 print-hide" *ngIf="!viewOnly">
                             <button pButton label="Add Product Row" icon="pi pi-plus" class="p-button-secondary p-button-sm" (click)="addProduct()"></button>
                         </div>
                     </div>

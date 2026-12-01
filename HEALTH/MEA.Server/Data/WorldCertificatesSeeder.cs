@@ -405,6 +405,8 @@ namespace MEA.Server.Data
                             LocalCompetentAuthority = "FISH INSPECTION AND QUALITY CONTROL DIVISION",
                             CountryOrigin = "SRI LANKA",
                             CountryOriginISO = "LK",
+                            RegionOrigin = "INDIAN OCEAN",
+                            RegionOriginISO = "57",
                             CountryDestination = "AUSTRALIA",
                             CountryDestinationISO = "AU",
                             PlaceOfLoading = "COLOMBO AIRPORT",

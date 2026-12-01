@@ -135,7 +135,9 @@ export class AuCertificateComponent implements OnInit {
             transportRailwayWagon: [false],
             transportRoadVehicle: [false],
             transportOther: [false],
-            identificationDocumentReferences: ['AWB NO:618-6141-3553\nFLIGHT:SQ469/SQ235'],
+            transportDocNo: ['618-6141-3553'],
+            transportVesselFlight: ['SQ469/SQ235'],
+            identificationDocumentReferences: ['AWB NO: 618-6141-3553\nFLIGHT NO: SQ469/SQ235'],
             identificationDocumentReferencesDoc: [''],
             entryBIP: ['AUSTRALIA - BRISBANE'],
             field117: [''],
@@ -180,6 +182,129 @@ export class AuCertificateComponent implements OnInit {
                 this.form.patchValue({ healthAttestationCertRefNumber: val }, { emitEvent: false });
             }
         });
+
+        this.form.get('transportDocNo')?.valueChanges.subscribe(() => this.syncTransportDocReferences());
+        this.form.get('transportVesselFlight')?.valueChanges.subscribe(() => this.syncTransportDocReferences());
+    }
+
+    get transportDocLabel(): string {
+        if (this.form.get('transportShip')?.value) return 'BL No.:';
+        if (this.form.get('transportAeroPlane')?.value) return 'AWB No.:';
+        return 'Doc Ref. No.:';
+    }
+
+    get transportIdLabel(): string {
+        if (this.form.get('transportShip')?.value) return 'Vessel:';
+        if (this.form.get('transportAeroPlane')?.value) return 'Flight No.:';
+        return 'Identification:';
+    }
+
+    get transportDocPlaceholder(): string {
+        if (this.form.get('transportShip')?.value) return 'Enter Bill of Lading (BL) No.';
+        if (this.form.get('transportAeroPlane')?.value) return 'Enter AWB No.';
+        return 'Enter Document Reference No.';
+    }
+
+    get transportIdPlaceholder(): string {
+        if (this.form.get('transportShip')?.value) return 'Enter Vessel Name / No.';
+        if (this.form.get('transportAeroPlane')?.value) return 'Enter Flight No.';
+        return 'Enter Transport Identification';
+    }
+
+    onTransportModeChange(mode: 'aeroplane' | 'ship' | 'railway' | 'road' | 'other'): void {
+        const controlMap: Record<typeof mode, string> = {
+            aeroplane: 'transportAeroPlane',
+            ship: 'transportShip',
+            railway: 'transportRailwayWagon',
+            road: 'transportRoadVehicle',
+            other: 'transportOther'
+        };
+        const selectedKey = controlMap[mode];
+        const isChecked = !!this.form.get(selectedKey)?.value;
+
+        if (isChecked) {
+            this.form.patchValue(
+                {
+                    transportAeroPlane: mode === 'aeroplane',
+                    transportShip: mode === 'ship',
+                    transportRailwayWagon: mode === 'railway',
+                    transportRoadVehicle: mode === 'road',
+                    transportOther: mode === 'other'
+                },
+                { emitEvent: false }
+            );
+        }
+        this.syncTransportDocReferences();
+    }
+
+    private syncTransportDocReferences(): void {
+        const docNo = String(this.form.get('transportDocNo')?.value || '').trim();
+        const vesselFlight = String(this.form.get('transportVesselFlight')?.value || '').trim();
+        const isShip = !!this.form.get('transportShip')?.value;
+        const isAero = !!this.form.get('transportAeroPlane')?.value;
+
+        const docPrefix = isShip ? 'BL NO:' : isAero ? 'AWB NO:' : 'DOC REF:';
+        const idPrefix = isShip ? 'VESSEL:' : isAero ? 'FLIGHT NO:' : 'IDENTIFICATION:';
+
+        const lines: string[] = [];
+        if (docNo) lines.push(`${docPrefix} ${docNo}`);
+        if (vesselFlight) lines.push(`${idPrefix} ${vesselFlight}`);
+
+        this.form.patchValue(
+            { identificationDocumentReferences: lines.join('\n') },
+            { emitEvent: false }
+        );
+    }
+
+    private parseTransportDocReferences(docRef?: string | null): { docNo: string; vesselFlight: string } {
+        const raw = String(docRef || '').trim();
+        if (!raw) return { docNo: '', vesselFlight: '' };
+
+        let docNo = '';
+        let vesselFlight = '';
+        const unmatched: string[] = [];
+
+        const lines = raw
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+
+        for (const line of lines) {
+            if (/^(?:AWB\s*(?:NO\.?)?|B\/?L\s*(?:NO\.?)?|BILL\s+OF\s+LADING\s*(?:NO\.?)?|DOC\s*REF\.?\s*(?:NO\.?)?)\s*[:\-]/i.test(line)) {
+                docNo = line
+                    .replace(/^(?:AWB\s*(?:NO\.?)?|B\/?L\s*(?:NO\.?)?|BILL\s+OF\s+LADING\s*(?:NO\.?)?|DOC\s*REF\.?\s*(?:NO\.?)?)\s*[:\-]\s*/i, '')
+                    .trim();
+            } else if (/^(?:FLIGHT\s*(?:NO\.?)?|VESSEL(?:\s+NAME)?\s*(?:NO\.?)?|IDENTIFICATION)\s*[:\-]/i.test(line)) {
+                vesselFlight = line
+                    .replace(/^(?:FLIGHT\s*(?:NO\.?)?|VESSEL(?:\s+NAME)?\s*(?:NO\.?)?|IDENTIFICATION)\s*[:\-]\s*/i, '')
+                    .trim();
+            } else {
+                unmatched.push(line);
+            }
+        }
+
+        if (!docNo && unmatched.length > 0) {
+            docNo = unmatched.shift() || '';
+        }
+        if (!vesselFlight && unmatched.length > 0) {
+            vesselFlight = unmatched.join(' / ');
+        }
+
+        return { docNo, vesselFlight };
+    }
+
+    formatCommodityDescription(value?: string | null): string {
+        const text = String(value || '');
+        if (!text) return '';
+        const escaped = text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        return escaped
+            .replace(/\(([^()]+)\)/g, '(<em>$1</em>)')
+            .replace(/\r?\n/g, '<br />');
     }
 
     ngOnInit() {
@@ -227,6 +352,19 @@ export class AuCertificateComponent implements OnInit {
 
     onViewModeChange(mode: string) {
         this.form.get('viewMode')?.setValue(mode);
+        const targetNature = mode === 'aquaculture' ? 'AQUACULTURE' : 'WILD ORIGIN';
+        this.products.controls.forEach((ctrl) => {
+            const current = String(ctrl.get('natureOfCommodity')?.value || '').trim().toUpperCase();
+            if (
+                !current ||
+                current === 'WILD ORIGIN' ||
+                current === 'WILD CAUGHT' ||
+                current === 'AQUACULTURE' ||
+                current === 'AQUACULTURED'
+            ) {
+                ctrl.patchValue({ natureOfCommodity: targetNature });
+            }
+        });
     }
 
     setSelectedUserQualification(userId: string) {
@@ -316,7 +454,9 @@ export class AuCertificateComponent implements OnInit {
             transportRailwayWagon: false,
             transportRoadVehicle: false,
             transportOther: false,
-            identificationDocumentReferences: 'AWB NO:618-6141-3553\nFLIGHT:SQ469/SQ235',
+            transportDocNo: '618-6141-3553',
+            transportVesselFlight: 'SQ469/SQ235',
+            identificationDocumentReferences: 'AWB NO: 618-6141-3553\nFLIGHT NO: SQ469/SQ235',
             entryBIP: 'AUSTRALIA - BRISBANE',
             descriptionOfCommodity: 'FROZEN MUD CRAB (Scylla serrata)',
             commodityCodeHS: '0306 2410',
@@ -391,7 +531,9 @@ export class AuCertificateComponent implements OnInit {
             transportRailwayWagon: false,
             transportRoadVehicle: false,
             transportOther: false,
-            identificationDocumentReferences: 'AWB NO:618-6141-3553\nFLIGHT:SQ469/SQ235',
+            transportDocNo: '618-6141-3553',
+            transportVesselFlight: 'SQ469/SQ235',
+            identificationDocumentReferences: 'AWB NO: 618-6141-3553\nFLIGHT NO: SQ469/SQ235',
             entryBIP: 'AUSTRALIA - BRISBANE',
             descriptionOfCommodity: 'FROZEN SPANISH MACKEREL FISH (Scomberomorus commersoni)',
             commodityCodeHS: '0305 6900',
@@ -461,12 +603,14 @@ export class AuCertificateComponent implements OnInit {
             placeOfOriginAddress: 'NO.071, KUDAHAKAPOLA ROAD, TUDELLA,\nJA-ELA, SRI LANKA.',
             placeOfLoading: 'COLOMBO/ SRI LANKA',
             dateOfDeparture: new Date('2026-08-01'),
-            transportAeroPlane: true,
-            transportShip: false,
+            transportAeroPlane: false,
+            transportShip: true,
             transportRailwayWagon: false,
             transportRoadVehicle: false,
             transportOther: false,
-            identificationDocumentReferences: 'Vessel name No :\nBill of lading no:',
+            transportDocNo: 'MAEU-25420019',
+            transportVesselFlight: 'MSC COLOMBO V.042',
+            identificationDocumentReferences: 'BL NO: MAEU-25420019\nVESSEL: MSC COLOMBO V.042',
             entryBIP: 'SYDNEY',
             descriptionOfCommodity: 'Aquacultured Frozen Barramundi (Lates calcarifer)\nSkin On Portions',
             commodityCodeHS: '0304',
@@ -491,7 +635,7 @@ export class AuCertificateComponent implements OnInit {
         products.push(
             this.fb.group({
                 speciesScientificName: ['Lates calcarifer', Validators.required],
-                natureOfCommodity: ['AQUACULTURED', Validators.required],
+                natureOfCommodity: ['AQUACULTURE', Validators.required],
                 treatmentType: ['FROZEN', Validators.required],
                 approvalNumberOfEstablishments: ['DFAR/FPE/98/31'],
                 manufacturingPlant: ['DFAR/FPE/98/31\nCEYLON FRESH SEAFOOD (PVT) LTD,\nNO.071, KUDAHAKAPOLA ROAD, TUDELLA,\nJA-ELA, SRI LANKA.'],
@@ -541,7 +685,9 @@ export class AuCertificateComponent implements OnInit {
             transportRailwayWagon: false,
             transportRoadVehicle: false,
             transportOther: false,
-            identificationDocumentReferences: 'FLIGHT NO:SQ469/SQ235\nAWB NO:618-2461-5102',
+            transportDocNo: '618-2461-5102',
+            transportVesselFlight: 'SQ469/SQ235',
+            identificationDocumentReferences: 'AWB NO: 618-2461-5102\nFLIGHT NO: SQ469/SQ235',
             entryBIP: 'AUSTRALIA - BRISBANE',
             descriptionOfCommodity: 'FROZEN BABY SQUID (Uroteuthis singhalensis)',
             commodityCodeHS: '0307 4190',
@@ -596,6 +742,8 @@ export class AuCertificateComponent implements OnInit {
                                (data.certRefNumber && !['ffff', 'FFFF', 'TB 7676', 'Draft'].includes(data.certRefNumber.trim()) ? data.certRefNumber : '') ||
                                this.refNumber || 'TB 7676';
 
+                const parsedTransport = this.parseTransportDocReferences(data.docReferences);
+
                 this.form.patchValue({
                     consignorName: data.consignorName,
                     consignorAddress: data.consignorAddress,
@@ -628,6 +776,8 @@ export class AuCertificateComponent implements OnInit {
                     transportRailwayWagon: data.transportRailwayWagon,
                     transportRoadVehicle: data.transportRoadVehicle,
                     transportOther: data.transportOther,
+                    transportDocNo: parsedTransport.docNo,
+                    transportVesselFlight: parsedTransport.vesselFlight,
                     identificationDocumentReferences: data.docReferences,
                     entryBIP: data.entryBIP,
                     field117: data.field117,
@@ -721,11 +871,18 @@ export class AuCertificateComponent implements OnInit {
                       processingType: data.processingType,
                       numPackages: data.numPackages,
                       netWeight: data.netWeight,
+                      natureAquaculture: data.natureAquaculture ?? data.productTypeAquaculture,
+                      natureWildOrigin: data.natureWildOrigin ?? data.productTypeWildCaught,
                       treatmentChilled: data.treatmentChilled,
                       treatmentFrozen: data.treatmentFrozen,
                       treatmentLive: data.treatmentLive
                   }
               ];
+
+        const hasAquaculture =
+            vetProducts.some((p) => !!p.natureAquaculture) ||
+            !!data.natureAquaculture ||
+            !!data.productTypeAquaculture;
 
         const products = this.form.get('products') as FormArray;
         products.clear();
@@ -738,10 +895,14 @@ export class AuCertificateComponent implements OnInit {
                     ? 'LIVE'
                     : product.processingType || 'FROZEN';
 
+            const isAqua = !!(product.natureAquaculture ?? data.natureAquaculture ?? data.productTypeAquaculture);
+            const isWild = !!(product.natureWildOrigin ?? data.natureWildOrigin ?? data.productTypeWildCaught);
+            const natureOfCommodity = isAqua ? 'AQUACULTURE' : isWild ? 'WILD ORIGIN' : 'WILD ORIGIN';
+
             products.push(
                 this.fb.group({
                     speciesScientificName: [product.descScientific || '', Validators.required],
-                    natureOfCommodity: [product.descCommon || 'WILD ORIGIN', Validators.required],
+                    natureOfCommodity: [natureOfCommodity, Validators.required],
                     treatmentType: [treatmentType, Validators.required],
                     approvalNumberOfEstablishments: [data.approvalNo || ''],
                     manufacturingPlant: [`${data.approvalNo || ''}\n${data.processingEstName || ''}\n${data.processingEstAddress || ''}`],
@@ -760,6 +921,23 @@ export class AuCertificateComponent implements OnInit {
                        this.refNumber || 'TB 7676';
 
         const firstProduct = data.products && data.products.length > 0 ? data.products[0] : null;
+        const combinedDescription = vetProducts
+            .map((p) => {
+                const common = (p.descCommon || '').trim().toUpperCase();
+                const sci = (p.descScientific || '').trim();
+                if (common && sci) return `${common} (${sci})`;
+                return common || sci;
+            })
+            .filter(Boolean)
+            .join(', ');
+
+        const isShip = !!data.transportShip;
+        const isAero = isShip ? false : (data.transportAeroPlane ?? true);
+        const parsedDoc = this.parseTransportDocReferences(data.docReferences);
+        const transportDocNo = isShip
+            ? (data.billOfLadingNo || parsedDoc.docNo || '')
+            : (data.awbNo || parsedDoc.docNo || '');
+        const transportVesselFlight = data.transportId || parsedDoc.vesselFlight || '';
 
         this.form.patchValue({
             certificateReferenceNumber: certNo,
@@ -772,22 +950,23 @@ export class AuCertificateComponent implements OnInit {
             consigneeAddress: data.consigneeAddress,
             consigneePostalCode: data.consigneePostal,
             consigneeTelNo: data.consigneeTel,
-            countryOfOrigin: data.countryOrigin || 'SRI LANKA',
+            countryOfOrigin: data.countryOriginName || data.countryOrigin || 'SRI LANKA',
             countryOfOriginIsoCode: data.countryOriginISO || 'LK',
-            regionOfOrigin: 'INDIAN OCEAN',
+            regionOfOrigin: data.regionOriginName || 'INDIAN OCEAN',
             regionOfOriginCode: data.regionOriginISO || '57',
-            countryOfDestination: 'AUSTRALIA',
+            countryOfDestination: data.countryDestinationName || 'AUSTRALIA',
             countryOfDestinationIso: data.countryDestinationISO || 'AU',
             placeOfLoading: data.placeOfLoading || 'COLOMBO/ SRI LANKA',
             dateOfDeparture: data.dateOfDeparture ? new Date(data.dateOfDeparture) : null,
-            transportAeroPlane: data.transportAeroPlane ?? true,
-            transportShip: data.transportShip ?? false,
+            transportAeroPlane: isAero,
+            transportShip: isShip,
             transportRailwayWagon: data.transportRailwayWagon ?? false,
             transportRoadVehicle: data.transportRoadVehicle ?? false,
             transportOther: data.transportOther ?? false,
-            identificationDocumentReferences: data.docReferences || '',
+            transportDocNo,
+            transportVesselFlight,
             entryBIP: data.entryBIP || 'AUSTRALIA - BRISBANE',
-            descriptionOfCommodity: firstProduct?.descCommon || data.descCommon,
+            descriptionOfCommodity: combinedDescription || firstProduct?.descCommon || data.descCommon || '',
             commodityCodeHS: data.hsCode,
             quantity: data.quantity || '',
             temperatureAmbient: data.temperatureAmbient ?? false,
@@ -801,8 +980,10 @@ export class AuCertificateComponent implements OnInit {
             placeOfOriginAddress: data.processingEstAddress,
             placeOfOriginApprovalNumber: data.approvalNo || 'DFAR/FPE/98/86',
             exportApprovalNumber: data.approvalNo || 'DFAR/FPE/98/86',
-            forImportOrAdmissionInto: data.forImportEU || 'AUSTRALIA'
+            forImportOrAdmissionInto: data.forImportEU || 'AUSTRALIA',
+            ...(hasAquaculture ? { viewMode: 'aquaculture' } : {})
         });
+        this.syncTransportDocReferences();
     }
 
     get products(): FormArray {
@@ -814,9 +995,10 @@ export class AuCertificateComponent implements OnInit {
     }
 
     createProductRow(): FormGroup {
+        const defaultNature = this.form.get('viewMode')?.value === 'aquaculture' ? 'AQUACULTURE' : 'WILD ORIGIN';
         return this.fb.group({
             speciesScientificName: ['', Validators.required],
-            natureOfCommodity: ['', Validators.required],
+            natureOfCommodity: [defaultNature, Validators.required],
             treatmentType: ['FROZEN', Validators.required],
             approvalNumberOfEstablishments: [''],
             manufacturingPlant: [''],
@@ -878,6 +1060,7 @@ export class AuCertificateComponent implements OnInit {
             return;
         }
 
+        this.syncTransportDocReferences();
         const rawValue = this.form.getRawValue();
 
         const payload: CreateAuCertificatePayload = {
