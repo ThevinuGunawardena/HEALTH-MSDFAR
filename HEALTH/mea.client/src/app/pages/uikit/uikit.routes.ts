@@ -15,6 +15,12 @@ export default [
         loadComponent: () => import('./admin-actions/dashboard/dashboard.component').then((c) => c.AdminDashboardComponent)
     },
     {
+        path: 'admin/notifications',
+        canActivate: [authGuard],
+        data: { breadcrumb: 'Notifications', roles: ['Admin', 'User'] },
+        loadComponent: () => import('./admin-actions/notifications/admin-notifications.component').then((c) => c.AdminNotificationsComponent)
+    },
+    {
         path: 'admin/user-add',
         canActivate: [authGuard],
         data: { breadcrumb: 'User Add', roles: ['Admin'] },

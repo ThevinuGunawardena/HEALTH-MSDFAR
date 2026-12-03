@@ -52,6 +52,12 @@ export class AppMenu {
                     icon: 'pi pi-fw pi-warehouse',
                     routerLink: ['/uikit/admin/dashboard'],
                     data: { roles: ['Admin', 'User'] }
+                },
+                {
+                    label: 'Notifications',
+                    icon: 'pi pi-fw pi-bell',
+                    routerLink: ['/uikit/admin/notifications'],
+                    data: { roles: ['Admin', 'User'], notificationBadge: true }
                 }
             ]
         },

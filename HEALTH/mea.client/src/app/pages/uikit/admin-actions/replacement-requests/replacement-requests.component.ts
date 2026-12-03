@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
@@ -13,7 +13,9 @@ import { TagModule } from 'primeng/tag';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AuthService } from '@/pages/service/auth.service';
+import { AdminNotificationService } from '@/pages/service/admin-notification.service';
 import { CertificateRequestService, ReplacementRequestItem, EligibleCertificateItem } from '@/pages/service/certificate-request.service';
 import { getCertificateTemplates, getCertificatePath } from '@/shared/country-certificate-templates';
 
@@ -38,7 +40,7 @@ import { getCertificateTemplates, getCertificatePath } from '@/shared/country-ce
     templateUrl: './replacement-requests.component.html',
     styleUrls: ['./replacement-requests.component.css']
 })
-export class ReplacementRequestsComponent implements OnInit {
+export class ReplacementRequestsComponent implements OnInit, OnDestroy {
     requests: ReplacementRequestItem[] = [];
     filteredRequests: ReplacementRequestItem[] = [];
     eligibleCertificates: EligibleCertificateItem[] = [];
@@ -91,11 +93,14 @@ export class ReplacementRequestsComponent implements OnInit {
     detailsDialogVisible = false;
     selectedRequestDetails: ReplacementRequestItem | null = null;
 
+    private notificationSub: Subscription | null = null;
+
     constructor(
         private certificateService: CertificateRequestService,
         private messageService: MessageService,
         private authService: AuthService,
-        private router: Router
+        private router: Router,
+        private adminNotificationService: AdminNotificationService
     ) {}
 
     ngOnInit(): void {
@@ -105,6 +110,19 @@ export class ReplacementRequestsComponent implements OnInit {
 
         this.loadRequests();
         this.loadEligibleCertificates();
+
+        if (!this.isCompanyUser) {
+            this.notificationSub = this.adminNotificationService.newSubmissions$.subscribe((arrivals) => {
+                if (arrivals.some((item) => item.kind === 'replacement')) {
+                    this.loadRequests();
+                }
+            });
+        }
+    }
+
+    ngOnDestroy(): void {
+        this.notificationSub?.unsubscribe();
+        this.notificationSub = null;
     }
 
     loadRequests(): void {
@@ -228,11 +246,16 @@ export class ReplacementRequestsComponent implements OnInit {
 
     confirmApprove(): void {
         if (!this.selectedRequestForApprove) return;
+        const targetId = this.selectedRequestForApprove.id;
         this.isApproving = true;
-        this.certificateService.approveReplacementRequest(this.selectedRequestForApprove.id).subscribe({
+        this.certificateService.approveReplacementRequest(targetId).subscribe({
             next: (res) => {
                 this.isApproving = false;
                 this.approveDialogVisible = false;
+                if (!this.isCompanyUser) {
+                    this.adminNotificationService.markAsRead(`rep-${targetId}`);
+                    this.adminNotificationService.refreshNow();
+                }
                 this.messageService.add({
                     severity: 'success',
                     summary: 'Approved & Issued',
@@ -268,13 +291,18 @@ export class ReplacementRequestsComponent implements OnInit {
             return;
         }
 
+        const targetId = this.selectedRequestForReject.id;
         this.isRejecting = true;
         this.certificateService
-            .rejectReplacementRequest(this.selectedRequestForReject.id, this.rejectionReasonText.trim())
+            .rejectReplacementRequest(targetId, this.rejectionReasonText.trim())
             .subscribe({
                 next: () => {
                     this.isRejecting = false;
                     this.rejectDialogVisible = false;
+                    if (!this.isCompanyUser) {
+                        this.adminNotificationService.markAsRead(`rep-${targetId}`);
+                        this.adminNotificationService.refreshNow();
+                    }
                     this.messageService.add({
                         severity: 'info',
                         summary: 'Request Rejected',

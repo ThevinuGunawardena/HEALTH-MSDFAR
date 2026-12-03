@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment.development';
-import { catchError, of } from 'rxjs';
+import { catchError, of, tap } from 'rxjs';
 
 export type CertificateType = 'EU' | 'NonEU';
 
@@ -2802,84 +2802,132 @@ export class CertificateRequestService {
         });
     }
 
+    private notifyAdminNewSubmission(): void {
+        try {
+            if (typeof window !== 'undefined' && window.localStorage) {
+                window.localStorage.setItem('dfar_new_submission_ping', String(Date.now()));
+            }
+        } catch {}
+    }
+
     submitVetCertificateForm(formData: FormData) {
-        return this.http.post<VetCertificateFormResponse>(`${environment.apiBaseUrl}/api/certificaterequest/vet-certificate-forms`, formData);
+        return this.http
+            .post<VetCertificateFormResponse>(`${environment.apiBaseUrl}/api/certificaterequest/vet-certificate-forms`, formData)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitAuCertificate(payload: CreateAuCertificatePayload) {
-        return this.http.post<AuCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/au-certificates`, payload);
+        return this.http
+            .post<AuCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/au-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitAmCertificate(payload: CreateAmCertificatePayload) {
-        return this.http.post<AmCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/am-certificates`, payload);
+        return this.http
+            .post<AmCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/am-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitBrCertificate(payload: CreateBrCertificatePayload) {
-        return this.http.post<BrCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/br-certificates`, payload);
+        return this.http
+            .post<BrCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/br-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitChCertificate(payload: CreateChCertificatePayload) {
-        return this.http.post<ChCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/ch-certificates`, payload);
+        return this.http
+            .post<ChCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/ch-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitHkCertificate(payload: CreateHkCertificatePayload) {
-        return this.http.post<HkCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/hk-certificates`, payload);
+        return this.http
+            .post<HkCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/hk-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitIdCertificate(payload: CreateIdCertificatePayload) {
-        return this.http.post<IdCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/id-certificates`, payload);
+        return this.http
+            .post<IdCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/id-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitIndCertificate(payload: CreateIndCertificatePayload) {
-        return this.http.post<IndCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/ind-certificates`, payload);
+        return this.http
+            .post<IndCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/ind-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitJpCertificate(payload: CreateJpCertificatePayload) {
-        return this.http.post<JpCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/jp-certificates`, payload);
+        return this.http
+            .post<JpCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/jp-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitKwCertificate(payload: CreateKwCertificatePayload) {
-        return this.http.post<KwCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/kw-certificates`, payload);
+        return this.http
+            .post<KwCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/kw-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitMyCertificate(payload: CreateMyCertificatePayload) {
-        return this.http.post<MyCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/my-certificates`, payload);
+        return this.http
+            .post<MyCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/my-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitNzCertificate(payload: CreateNzCertificatePayload) {
-        return this.http.post<NzCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/nz-certificates`, payload);
+        return this.http
+            .post<NzCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/nz-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitMvCertificate(payload: CreateMvCertificatePayload) {
-        return this.http.post<MvCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/mv-certificates`, payload);
+        return this.http
+            .post<MvCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/mv-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitRuCertificate(payload: CreateRuCertificatePayload) {
-        return this.http.post<RuCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/ru-certificates`, payload);
+        return this.http
+            .post<RuCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/ru-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitKzCertificate(payload: CreateKzCertificatePayload) {
-        return this.http.post<KzCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/kz-certificates`, payload);
+        return this.http
+            .post<KzCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/kz-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitTwCertificate(payload: CreateTwCertificatePayload) {
-        return this.http.post<TwCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/tw-certificates`, payload);
+        return this.http
+            .post<TwCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/tw-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitUaCertificate(payload: CreateUaCertificatePayload) {
-        return this.http.post<UaCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/ua-certificates`, payload);
+        return this.http
+            .post<UaCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/ua-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitUkCertificate(payload: CreateUkCertificatePayload) {
-        return this.http.post<UkCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/uk-certificates`, payload);
+        return this.http
+            .post<UkCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/uk-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitUsaCertificate(payload: CreateUsaCertificatePayload) {
-        return this.http.post<UsaCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/usa-certificates`, payload);
+        return this.http
+            .post<UsaCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/usa-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     submitIlCertificate(payload: CreateIlCertificatePayload) {
-        return this.http.post<IlCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/il-certificates`, payload);
+        return this.http
+            .post<IlCertificateResponse>(`${environment.apiBaseUrl}/api/certificaterequest/il-certificates`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     getAuCertificateByRequestId(requestId: number) {
@@ -3003,10 +3051,12 @@ export class CertificateRequestService {
     }
 
     submitCaCertificate(payload: CreateCaCertificatePayload) {
-        return this.http.post<{ id: number; certificateRequestId?: number; createdAt: string }>(
-            `${environment.apiBaseUrl}/api/certificaterequest/ca-certificates`,
-            payload
-        );
+        return this.http
+            .post<{ id: number; certificateRequestId?: number; createdAt: string }>(
+                `${environment.apiBaseUrl}/api/certificaterequest/ca-certificates`,
+                payload
+            )
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     getSaCertificateByRequestId(requestId: number) {
@@ -3016,10 +3066,12 @@ export class CertificateRequestService {
     }
 
     submitSaCertificate(payload: CreateSaCertificatePayload) {
-        return this.http.post<{ id: number; certificateRequestId?: number; createdAt: string }>(
-            `${environment.apiBaseUrl}/api/certificaterequest/sa-certificates`,
-            payload
-        );
+        return this.http
+            .post<{ id: number; certificateRequestId?: number; createdAt: string }>(
+                `${environment.apiBaseUrl}/api/certificaterequest/sa-certificates`,
+                payload
+            )
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     getZaCertificateByRequestId(requestId: number) {
@@ -3029,10 +3081,12 @@ export class CertificateRequestService {
     }
 
     submitZaCertificate(payload: CreateZaCertificatePayload) {
-        return this.http.post<{ id: number; certificateRequestId?: number; createdAt: string }>(
-            `${environment.apiBaseUrl}/api/certificaterequest/za-certificates`,
-            payload
-        );
+        return this.http
+            .post<{ id: number; certificateRequestId?: number; createdAt: string }>(
+                `${environment.apiBaseUrl}/api/certificaterequest/za-certificates`,
+                payload
+            )
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     // --- Replacement Requests ---
@@ -3049,7 +3103,9 @@ export class CertificateRequestService {
     }
 
     createReplacementRequest(payload: { originalCertificateRequestId?: number; originalReferenceNumber?: string; reason: string; remarks?: string }) {
-        return this.http.post<ReplacementRequestItem>(`${environment.apiBaseUrl}/api/replacement-requests`, payload);
+        return this.http
+            .post<ReplacementRequestItem>(`${environment.apiBaseUrl}/api/replacement-requests`, payload)
+            .pipe(tap(() => this.notifyAdminNewSubmission()));
     }
 
     approveReplacementRequest(id: number) {

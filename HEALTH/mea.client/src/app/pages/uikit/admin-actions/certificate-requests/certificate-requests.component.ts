@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -10,8 +10,9 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { AuthService } from '@/pages/service/auth.service';
+import { AdminNotificationService } from '@/pages/service/admin-notification.service';
 import { CertificateRequestResponse, CertificateRequestService, PaymentSlipPreview } from 'src/app/pages/service/certificate-request.service';
-import { catchError, forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, Subscription, switchMap } from 'rxjs';
 
 interface CertificateRequestPaymentSlip {
     mimeType: string;
@@ -51,7 +52,7 @@ import {
     templateUrl: './certificate-requests.component.html',
     styleUrls: ['./certificate-requests.component.css']
 })
-export class CertificateRequestsComponent implements OnInit {
+export class CertificateRequestsComponent implements OnInit, OnDestroy {
     requests: CertificateRequest[] = [];
     filteredRequests: CertificateRequest[] = [];
     searchTerm = '';
@@ -71,17 +72,33 @@ export class CertificateRequestsComponent implements OnInit {
     selectedRequestForTemplate: CertificateRequest | null = null;
     templateDialogAction: 'continue' | 'edit' = 'continue';
 
+    private notificationSub: Subscription | null = null;
+
     constructor(
         private messageService: MessageService,
         private certificateRequestService: CertificateRequestService,
         private sanitizer: DomSanitizer,
-        private router: Router
-        ,private authService: AuthService
+        private router: Router,
+        private authService: AuthService,
+        private adminNotificationService: AdminNotificationService
     ) {}
 
     ngOnInit() {
         this.isCompanyUser = (this.authService.getUserRole() || '').toLowerCase() === 'company';
         this.loadRequests();
+
+        if (!this.isCompanyUser) {
+            this.notificationSub = this.adminNotificationService.newSubmissions$.subscribe((arrivals) => {
+                if (arrivals.some((item) => item.kind === 'certificate')) {
+                    this.loadRequests();
+                }
+            });
+        }
+    }
+
+    ngOnDestroy() {
+        this.notificationSub?.unsubscribe();
+        this.notificationSub = null;
     }
 
     private loadRequests() {
@@ -311,6 +328,11 @@ export class CertificateRequestsComponent implements OnInit {
                 request.status = 'Confirmed';
                 request.hasSubmittedCertificate = false;
 
+                if (!this.isCompanyUser) {
+                    this.adminNotificationService.markCertificateRequestAsRead(request.id);
+                    this.adminNotificationService.refreshNow();
+                }
+
                 this.hydrateSubmissionStatus();
 
                 if (request.type === 'NONEU' && request.country) {
@@ -400,6 +422,10 @@ export class CertificateRequestsComponent implements OnInit {
                 this.rejectDialogVisible = false;
                 this.selectedRejectRequest = null;
                 request.status = 'Rejected';
+                if (!this.isCompanyUser) {
+                    this.adminNotificationService.markCertificateRequestAsRead(request.id);
+                    this.adminNotificationService.refreshNow();
+                }
                 this.messageService.add({
                     severity: 'error',
                     summary: 'Rejected',
@@ -447,6 +473,9 @@ export class CertificateRequestsComponent implements OnInit {
     }
 
     onView(request: CertificateRequest) {
+        if (!this.isCompanyUser) {
+            this.adminNotificationService.markCertificateRequestAsRead(request.id);
+        }
         const queryParams: Record<string, string | number> = {
             requestId: request.id,
             ref: request.refNumber,

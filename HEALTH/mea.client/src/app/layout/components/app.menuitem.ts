@@ -8,6 +8,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { CommonModule } from '@angular/common';
 import { RippleModule } from 'primeng/ripple';
 import { LayoutService } from '@/layout/service/layout.service';
+import { AdminNotificationService } from '@/pages/service/admin-notification.service';
 
 @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
@@ -32,6 +33,12 @@ import { LayoutService } from '@/layout/service/layout.service';
             >
                 <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
                 <span class="layout-menuitem-text">{{ item.label }}</span>
+                <span
+                    *ngIf="item.data?.notificationBadge && notificationService.unreadCount() > 0"
+                    class="ml-auto px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none shadow-xs"
+                >
+                    {{ notificationService.unreadCount() > 99 ? '99+' : notificationService.unreadCount() }}
+                </span>
                 <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
             </a>
             <a
@@ -64,6 +71,12 @@ import { LayoutService } from '@/layout/service/layout.service';
             >
                 <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
                 <span class="layout-menuitem-text">{{ item.label }}</span>
+                <span
+                    *ngIf="item.data?.notificationBadge && notificationService.unreadCount() > 0"
+                    class="ml-auto px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none shadow-xs"
+                >
+                    {{ notificationService.unreadCount() > 99 ? '99+' : notificationService.unreadCount() }}
+                </span>
                 <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
             </a>
 
@@ -150,7 +163,8 @@ export class AppMenuitem implements OnInit, OnDestroy {
 
     constructor(
         public layoutService: LayoutService,
-        public router: Router
+        public router: Router,
+        public notificationService: AdminNotificationService
     ) {
         this.menuSourceSubscription = this.layoutService.menuSource$.subscribe((value) => {
             Promise.resolve(null).then(() => {

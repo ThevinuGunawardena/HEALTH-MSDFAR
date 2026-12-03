@@ -1,0 +1,261 @@
+<section class="notif-dashboard">
+    <!-- Soft Sky Header Banner (matching Admin Dashboard) -->
+    <header class="hero-card">
+        <div class="hero-left">
+            <div class="eyebrow">
+                <h1>Company</h1>
+                <p>Notifications.</p>
+            </div>
+            <span class="hero-sub">
+                Track newly submitted health certificates and replacement requests across the portal.
+            </span>
+        </div>
+
+        <div class="hero-actions">
+            <p-button
+                *ngIf="notificationService.unreadCount() > 0"
+                label="Mark all read"
+                icon="pi pi-check"
+                (onClick)="notificationService.markAllAsRead()"
+            ></p-button>
+            <p-button
+                [icon]="notificationService.soundEnabled() ? 'pi pi-volume-up' : 'pi pi-volume-off'"
+                [label]="notificationService.soundEnabled() ? 'Sound On' : 'Muted'"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="notificationService.toggleSound()"
+            ></p-button>
+            <p-button
+                icon="pi pi-refresh"
+                severity="secondary"
+                [outlined]="true"
+                pTooltip="Refresh notifications"
+                tooltipPosition="bottom"
+                [loading]="notificationService.loading()"
+                (onClick)="notificationService.refreshNow()"
+            ></p-button>
+        </div>
+    </header>
+
+    <div *ngIf="notificationService.lastCheckedAt() as checked" class="meta-row">
+        Last synced
+        <p>{{ checked | date: 'MMM d, y, h:mm:ss a' }}</p>
+    </div>
+
+    <!-- DFAR Signature Soft Tinted Summary Cards (clickable filters) -->
+    <section class="metrics-grid">
+        <article
+            class="metric-card accent-blue"
+            [class.is-selected]="activeTab() === 'new'"
+            (click)="setTab('new')"
+        >
+            <div class="metric-top">
+                <span class="metric-icon">
+                    <i class="pi pi-bell"></i>
+                </span>
+                <span class="metric-label">Unread</span>
+            </div>
+            <strong class="metric-value">{{ notificationService.unreadCount() }}</strong>
+            <span class="metric-detail">
+                {{ notificationService.unreadCount() > 0 ? 'New company submissions awaiting view' : 'All new submissions reviewed' }}
+            </span>
+        </article>
+
+        <article
+            class="metric-card accent-teal"
+            [class.is-selected]="activeTab() === 'pending'"
+            (click)="setTab('pending')"
+        >
+            <div class="metric-top">
+                <span class="metric-icon">
+                    <i class="pi pi-clock"></i>
+                </span>
+                <span class="metric-label">Pending</span>
+            </div>
+            <strong class="metric-value">{{ notificationService.pendingCount() }}</strong>
+            <span class="metric-detail">
+                {{ notificationService.pendingCertificatesCount() }} certificates · {{ notificationService.pendingReplacementsCount() }} replacements
+            </span>
+        </article>
+
+        <article
+            class="metric-card accent-amber"
+            [class.is-selected]="activeTab() === 'certificate'"
+            (click)="setTab('certificate')"
+        >
+            <div class="metric-top">
+                <span class="metric-icon">
+                    <i class="pi pi-file-check"></i>
+                </span>
+                <span class="metric-label">Certificates</span>
+            </div>
+            <strong class="metric-value">{{ notificationService.allCertificatesCount() }}</strong>
+            <span class="metric-detail">{{ notificationService.pendingCertificatesCount() }} waiting for verification</span>
+        </article>
+
+        <article
+            class="metric-card accent-rose"
+            [class.is-selected]="activeTab() === 'all'"
+            (click)="setTab('all')"
+        >
+            <div class="metric-top">
+                <span class="metric-icon">
+                    <i class="pi pi-inbox"></i>
+                </span>
+                <span class="metric-label">All Activity</span>
+            </div>
+            <strong class="metric-value">{{ notificationService.allCount() }}</strong>
+            <span class="metric-detail">{{ notificationService.todayCount() }} received today</span>
+        </article>
+    </section>
+
+    <!-- Main Notifications Panel Card -->
+    <div class="panel-card">
+        <div class="panel-toolbar">
+            <div class="tabs-bar" role="tablist">
+                <button type="button" class="tab-btn" [class.active]="activeTab() === 'new'" (click)="setTab('new')">
+                    <span>Unread</span>
+                    <span class="tab-count" [class.tab-count-highlight]="notificationService.unreadCount() > 0">
+                        {{ notificationService.unreadCount() }}
+                    </span>
+                </button>
+                <button type="button" class="tab-btn" [class.active]="activeTab() === 'all'" (click)="setTab('all')">
+                    <span>All</span>
+                    <span class="tab-count">{{ notificationService.allCount() }}</span>
+                </button>
+                <button type="button" class="tab-btn" [class.active]="activeTab() === 'pending'" (click)="setTab('pending')">
+                    <span>Pending</span>
+                    <span class="tab-count">{{ notificationService.pendingCount() }}</span>
+                </button>
+                <button type="button" class="tab-btn" [class.active]="activeTab() === 'certificate'" (click)="setTab('certificate')">
+                    <span>Certificates</span>
+                    <span class="tab-count">{{ notificationService.allCertificatesCount() }}</span>
+                </button>
+                <button type="button" class="tab-btn" [class.active]="activeTab() === 'replacement'" (click)="setTab('replacement')">
+                    <span>Replacements</span>
+                    <span class="tab-count">{{ notificationService.allReplacementsCount() }}</span>
+                </button>
+                <button type="button" class="tab-btn" [class.active]="activeTab() === 'processed'" (click)="setTab('processed')">
+                    <span>Processed</span>
+                    <span class="tab-count">{{ notificationService.processedCount() }}</span>
+                </button>
+            </div>
+
+            <div class="search-wrap">
+                <i class="pi pi-search search-ico"></i>
+                <input
+                    type="text"
+                    pInputText
+                    [ngModel]="searchTerm()"
+                    (ngModelChange)="onSearchChange($event)"
+                    placeholder="Search company, ref no, country..."
+                    class="search-field"
+                />
+                <button *ngIf="searchTerm()" type="button" class="clear-btn" (click)="clearSearch()" title="Clear">
+                    <i class="pi pi-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Notification Feed -->
+        <div *ngIf="pagedNotifications().length > 0; else emptyView" class="feed-list">
+            <article
+                *ngFor="let item of pagedNotifications(); trackBy: trackById"
+                class="feed-item"
+                [class.feed-item-unread]="item.isNew"
+                (click)="openItem(item)"
+            >
+                <div class="feed-left">
+                    <span class="unread-indicator" [class.is-visible]="item.isNew" title="Unread"></span>
+
+                    <div
+                        class="company-avatar"
+                        [class.avatar-unread]="item.isNew"
+                        [class.avatar-replacement]="item.kind === 'replacement'"
+                    >
+                        <i *ngIf="item.kind === 'replacement'" class="pi pi-sync"></i>
+                        <span *ngIf="item.kind !== 'replacement'">{{ getCompanyInitials(item.companyName) }}</span>
+                    </div>
+                </div>
+
+                <div class="feed-content">
+                    <div class="feed-top-row">
+                        <div class="feed-headline">
+                            <span class="feed-company" [class.is-bold]="item.isNew">{{ item.companyName }}</span>
+                            <span class="feed-ref">{{ item.refNumber }}</span>
+                            <span class="feed-meta-sep">·</span>
+                            <span class="feed-country">{{ item.country }}</span>
+                            <span class="feed-type-label">
+                                {{ item.kind === 'replacement' ? 'Replacement' : item.certificateType }}
+                            </span>
+                        </div>
+
+                        <div class="feed-time">
+                            <span class="time-rel">{{ notificationService.formatRelativeTime(item.createdAt) }}</span>
+                            <span class="time-abs">{{ notificationService.formatExactDateTime(item.createdAt) }}</span>
+                        </div>
+                    </div>
+
+                    <p class="feed-desc">
+                        {{ item.subtitle }}
+                        <span *ngIf="item.reason" class="feed-reason">Reason: {{ item.reason }}</span>
+                    </p>
+
+                    <div class="feed-bottom-row">
+                        <p-tag [value]="item.status" [severity]="getTagSeverity(item.status)"></p-tag>
+
+                        <div class="feed-actions" (click)="$event.stopPropagation()">
+                            <button
+                                *ngIf="item.status === 'Pending'"
+                                type="button"
+                                class="subtle-action"
+                                (click)="toggleRead(item, $event)"
+                            >
+                                <i [class]="item.isRead ? 'pi pi-envelope' : 'pi pi-check'"></i>
+                                <span>{{ item.isRead ? 'Mark unread' : 'Mark read' }}</span>
+                            </button>
+                            <button type="button" class="open-action" (click)="openItem(item)">
+                                <span>{{ item.status === 'Pending' ? 'Review' : 'View' }}</span>
+                                <i class="pi pi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <ng-template #emptyView>
+            <div class="empty-state">
+                <span class="empty-circle">
+                    <i [class]="activeTab() === 'new' ? 'pi pi-check' : 'pi pi-inbox'"></i>
+                </span>
+                <h3>{{ activeTab() === 'new' ? 'No unread notifications' : 'No matching notifications' }}</h3>
+                <p>
+                    {{
+                        searchTerm()
+                            ? 'No submissions matched your search. Try a different keyword.'
+                            : 'New company certificate submissions and replacement requests will appear here automatically.'
+                    }}
+                </p>
+                <p-button
+                    *ngIf="searchTerm() || activeTab() !== 'all'"
+                    label="Show all notifications"
+                    severity="secondary"
+                    [outlined]="true"
+                    size="small"
+                    (onClick)="clearSearch(); setTab('all')"
+                ></p-button>
+            </div>
+        </ng-template>
+
+        <div *ngIf="filteredNotifications().length > rows()" class="paginator-wrap">
+            <p-paginator
+                [first]="first()"
+                [rows]="rows()"
+                [totalRecords]="filteredNotifications().length"
+                [rowsPerPageOptions]="[10, 20, 35, 50]"
+                (onPageChange)="onPageChange($event)"
+            ></p-paginator>
+        </div>
+    </div>
+</section>
