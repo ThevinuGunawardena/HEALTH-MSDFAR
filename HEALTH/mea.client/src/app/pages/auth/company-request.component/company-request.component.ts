@@ -85,6 +85,14 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
     readonly pricePerForm: number = 500;
     readonly currentYear: number = new Date().getFullYear();
 
+    // External DFAR Payment Portal redirect + countdown gate
+    readonly paymentPortalUrl: string = 'https://payment.fisheriesdept.gov.lk/payment/create';
+    readonly paymentWaitSeconds: number = 120; // 2 minutes
+    paymentStep: 'idle' | 'waiting' | 'ready' = 'idle';
+    paymentCountdownSeconds: number = 0;
+    private paymentTimerInterval: any = null;
+    private paymentUnlockAtMs: number = 0;
+
     activeTab: 'active' | 'all' = 'active';
     allForms: ActiveFormRequest[] = [];
     activeBatches: FormBatch[] = [];
@@ -132,6 +140,18 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
         return this.quantity * this.pricePerForm;
     }
 
+    get paymentCountdownFormatted(): string {
+        const mins = Math.floor(this.paymentCountdownSeconds / 60);
+        const secs = this.paymentCountdownSeconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    get paymentProgressPercent(): number {
+        if (this.paymentWaitSeconds <= 0) return 100;
+        const elapsed = this.paymentWaitSeconds - this.paymentCountdownSeconds;
+        return Math.max(0, Math.min(100, Math.round((elapsed / this.paymentWaitSeconds) * 100)));
+    }
+
     get activeFormsCount(): number {
         return this.allForms.filter((f) => !f.hasFormSubmitted && !f.isExpired).length;
     }
@@ -151,6 +171,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
             clearInterval(this.timerInterval);
             this.timerInterval = null;
         }
+        this.clearPaymentTimer();
     }
 
     private loadCountries() {
@@ -423,6 +444,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
 
     toggleRequestDropdown() {
         this.showDropdown = !this.showDropdown;
+        this.resetPaymentFlow();
         if (this.showDropdown) {
             this.selectedCertificateType = null;
             this.selectedCountry = null;
@@ -435,6 +457,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
 
     onRequestCertificate() {
         this.showDropdown = true;
+        this.resetPaymentFlow();
         this.selectedCertificateType = null;
         this.selectedCountry = null;
         this.selectedEuCountry = null;
@@ -448,10 +471,12 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
         this.selectedCountry = null;
         this.selectedEuCountry = null;
         this.showPayment = false;
+        this.resetPaymentFlow();
     }
 
     onEuCountryChange() {
         this.errorMessage = '';
+        this.resetPaymentFlow();
         if (this.selectedEuCountry) {
             this.showPayment = true;
         }
@@ -459,24 +484,96 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
 
     onCountryChange() {
         this.errorMessage = '';
+        this.resetPaymentFlow();
         if (this.selectedCountry) {
             this.showPayment = true;
         }
     }
 
     incrementQuantity() {
-        if (this.quantity < 50) {
+        if (this.quantity < 50 && this.paymentStep === 'idle') {
             this.quantity++;
         }
     }
 
     decrementQuantity() {
-        if (this.quantity > 1) {
+        if (this.quantity > 1 && this.paymentStep === 'idle') {
             this.quantity--;
         }
     }
 
+    private clearPaymentTimer() {
+        if (this.paymentTimerInterval) {
+            clearInterval(this.paymentTimerInterval);
+            this.paymentTimerInterval = null;
+        }
+    }
+
+    resetPaymentFlow() {
+        this.clearPaymentTimer();
+        this.paymentStep = 'idle';
+        this.paymentCountdownSeconds = 0;
+        this.paymentUnlockAtMs = 0;
+    }
+
+    onProceedToPayment() {
+        if (!this.selectedCertificateType) {
+            this.errorMessage = 'Please select a certificate type.';
+            return;
+        }
+
+        if (this.selectedCertificateType === 'EU' && !this.selectedEuCountry) {
+            this.errorMessage = 'Please select an EU destination country.';
+            return;
+        }
+
+        if (this.selectedCertificateType === 'NonEU' && !this.selectedCountry) {
+            this.errorMessage = 'Please select a country for NonEU requests.';
+            return;
+        }
+
+        if (this.quantity < 1) {
+            this.errorMessage = 'Quantity must be at least 1.';
+            return;
+        }
+
+        this.errorMessage = '';
+        window.open(this.paymentPortalUrl, '_blank', 'noopener,noreferrer');
+
+        this.clearPaymentTimer();
+        this.paymentStep = 'waiting';
+        this.paymentCountdownSeconds = this.paymentWaitSeconds;
+        this.paymentUnlockAtMs = Date.now() + this.paymentWaitSeconds * 1000;
+
+        this.messageService.add({
+            severity: 'info',
+            summary: 'Payment Portal Opened',
+            detail: `Complete your payment of Rs. ${this.totalAmount.toLocaleString()} in the new tab. The Confirm & Generate button will appear after the payment window.`,
+            life: 6000
+        });
+
+        // Wall-clock calculation stays accurate even when this tab is in the background
+        this.paymentTimerInterval = setInterval(() => {
+            const remaining = Math.max(0, Math.ceil((this.paymentUnlockAtMs - Date.now()) / 1000));
+            this.paymentCountdownSeconds = remaining;
+
+            if (remaining <= 0) {
+                this.clearPaymentTimer();
+                this.paymentStep = 'ready';
+            }
+        }, 500);
+    }
+
+    reopenPaymentPortal() {
+        window.open(this.paymentPortalUrl, '_blank', 'noopener,noreferrer');
+    }
+
     onPay() {
+        if (this.paymentStep !== 'ready') {
+            this.errorMessage = 'Please complete the payment step before generating forms.';
+            return;
+        }
+
         if (!this.selectedCertificateType) {
             this.errorMessage = 'Please select a certificate type.';
             return;
@@ -527,6 +624,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
                     this.selectedEuCountry = null;
                     this.showPayment = false;
                     this.quantity = 1;
+                    this.resetPaymentFlow();
 
                     this.activeTab = 'active';
                     this.loadActiveRequests();

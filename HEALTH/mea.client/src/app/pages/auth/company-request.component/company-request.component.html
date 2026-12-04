@@ -113,7 +113,7 @@
                             type="button"
                             class="qty-btn qty-btn-minus"
                             (click)="decrementQuantity()"
-                            [disabled]="quantity <= 1 || isSubmitting"
+                            [disabled]="quantity <= 1 || isSubmitting || paymentStep !== 'idle'"
                             aria-label="Decrease quantity"
                         >
                             <i class="pi pi-minus"></i>
@@ -123,7 +123,7 @@
                             type="button"
                             class="qty-btn qty-btn-plus"
                             (click)="incrementQuantity()"
-                            [disabled]="quantity >= 50 || isSubmitting"
+                            [disabled]="quantity >= 50 || isSubmitting || paymentStep !== 'idle'"
                             aria-label="Increase quantity"
                         >
                             <i class="pi pi-plus"></i>
@@ -146,17 +146,93 @@
                     </div>
                 </div>
 
-                <div class="pay-action-wrapper">
-                    <p-button
-                        [label]="'Confirm & Generate ' + quantity + ' Form(s)'"
-                        icon="pi pi-check-circle"
-                        (onClick)="onPay()"
-                        severity="success"
-                        [raised]="true"
-                        [loading]="isSubmitting"
-                        size="large"
-                    >
-                    </p-button>
+                <!-- Step 1: Redirect to DFAR Online Payment Portal -->
+                <div *ngIf="paymentStep === 'idle'" class="payment-portal-box">
+                    <div class="portal-info-text">
+                        <i class="pi pi-credit-card"></i>
+                        <div>
+                            <strong>Online Payment Required Before Generating Forms</strong>
+                            <p>
+                                Click <strong>Proceed to Payment</strong> to open the DFAR Payment Portal
+                                (<code>payment.fisheriesdept.gov.lk</code>) in a new tab and pay
+                                <strong>Rs. {{ totalAmount | number }}</strong>. Once you finish paying, return here to generate your form(s).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="pay-action-wrapper">
+                        <p-button
+                            [label]="'Proceed to Payment (Rs. ' + (totalAmount | number) + ')'"
+                            icon="pi pi-external-link"
+                            (onClick)="onProceedToPayment()"
+                            severity="info"
+                            [raised]="true"
+                            size="large"
+                        >
+                        </p-button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Waiting Window While User Completes Payment -->
+                <div *ngIf="paymentStep === 'waiting'" class="payment-waiting-box">
+                    <div class="waiting-header">
+                        <div class="waiting-title-group">
+                            <span class="waiting-spinner-badge">
+                                <i class="pi pi-spin pi-spinner"></i>
+                            </span>
+                            <div>
+                                <strong>Waiting for Payment Completion...</strong>
+                                <p>
+                                    Complete your payment of <strong>Rs. {{ totalAmount | number }}</strong> on the DFAR Payment Portal tab and save your receipt/slip.
+                                    The <strong>Confirm &amp; Generate</strong> button will appear automatically when the timer finishes.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="countdown-pill" aria-live="polite">
+                            <i class="pi pi-clock"></i>
+                            <span>{{ paymentCountdownFormatted }}</span>
+                        </div>
+                    </div>
+
+                    <div class="waiting-progress-track">
+                        <div class="waiting-progress-fill" [style.width.%]="paymentProgressPercent"></div>
+                    </div>
+
+                    <div class="waiting-footer">
+                        <button type="button" class="portal-link-btn" (click)="reopenPaymentPortal()">
+                            <i class="pi pi-external-link"></i>
+                            <span>Open Payment Portal Again</span>
+                        </button>
+                        <button type="button" class="portal-cancel-btn" (click)="resetPaymentFlow()">
+                            <i class="pi pi-times"></i>
+                            <span>Cancel &amp; Change Quantity</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Countdown Finished — Show Confirm & Generate Button -->
+                <div *ngIf="paymentStep === 'ready'" class="payment-ready-box">
+                    <div class="ready-banner">
+                        <i class="pi pi-check-circle"></i>
+                        <span>
+                            Payment window completed. Keep your payment slip ready to upload inside the certificate form, then click below to generate your form(s).
+                        </span>
+                    </div>
+                    <div class="pay-action-wrapper ready-actions">
+                        <button type="button" class="portal-link-btn" (click)="reopenPaymentPortal()">
+                            <i class="pi pi-external-link"></i>
+                            <span>Open Payment Portal Again</span>
+                        </button>
+                        <p-button
+                            [label]="'Confirm & Generate ' + quantity + ' Form(s)'"
+                            icon="pi pi-check-circle"
+                            (onClick)="onPay()"
+                            severity="success"
+                            [raised]="true"
+                            [loading]="isSubmitting"
+                            size="large"
+                        >
+                        </p-button>
+                    </div>
                 </div>
             </div>
         </div>
