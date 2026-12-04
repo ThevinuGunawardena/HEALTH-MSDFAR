@@ -25,6 +25,22 @@ import { FISH_SPECIES_CATALOG, FishSpeciesItem, formatFishAttachmentName } from 
     ],
     template: `
         <div class="fpi-wrapper" #wrapperRef>
+            <!-- Formatted rich display (italicizes scientific names on screen & print) -->
+            <div
+                *ngIf="value.trim().length > 0"
+                [class]="'fpi-display ' + inputClass"
+                [class.fpi-display-hidden]="isEditing"
+                [class.fpi-display-readonly]="disabled"
+                (click)="enterEditMode(false)"
+                [title]="disabled ? '' : 'Click to edit or search fish list'"
+            >
+                <ng-container *ngFor="let part of formattedParts">
+                    <em *ngIf="part.italic" class="fpi-sci">{{ part.text }}</em>
+                    <span *ngIf="!part.italic">{{ part.text }}</span>
+                </ng-container>
+            </div>
+
+            <!-- Editable text input (shown when typing or when empty) -->
             <input
                 #inputRef
                 type="text"
@@ -32,8 +48,10 @@ import { FISH_SPECIES_CATALOG, FishSpeciesItem, formatFishAttachmentName } from 
                 [placeholder]="placeholder"
                 [disabled]="disabled"
                 [class]="'fpi-input ' + inputClass"
+                [class.fpi-input-hidden]="showFormattedDisplay"
                 autocomplete="off"
                 (focus)="onFocus()"
+                (blur)="onBlur()"
                 (input)="onInput($event)"
                 (keydown)="onKeyDown($event)"
             />
@@ -112,6 +130,31 @@ import { FISH_SPECIES_CATALOG, FishSpeciesItem, formatFishAttachmentName } from 
                 align-items: center;
                 width: 100%;
             }
+            .fpi-display {
+                width: 100%;
+                min-width: 0;
+                min-height: 1.35em;
+                font-family: inherit;
+                font-size: inherit;
+                color: inherit;
+                padding: 1px 20px 1px 2px;
+                box-sizing: border-box;
+                line-height: 1.3;
+                white-space: normal;
+                word-break: break-word;
+                cursor: text;
+            }
+            .fpi-display-hidden {
+                display: none !important;
+            }
+            .fpi-display-readonly {
+                cursor: default;
+                padding-right: 2px;
+            }
+            .fpi-sci {
+                font-style: italic !important;
+                text-transform: none !important;
+            }
             .fpi-input {
                 width: 100%;
                 min-width: 0;
@@ -123,6 +166,9 @@ import { FISH_SPECIES_CATALOG, FishSpeciesItem, formatFishAttachmentName } from 
                 color: inherit;
                 padding: 1px 18px 1px 2px;
                 box-sizing: border-box;
+            }
+            .fpi-input-hidden {
+                display: none !important;
             }
             .fpi-input:focus {
                 background: rgba(239, 246, 255, 0.75);
@@ -270,9 +316,13 @@ import { FISH_SPECIES_CATALOG, FishSpeciesItem, formatFishAttachmentName } from 
                 border-top: 1px solid #e2e8f0;
             }
             @media print {
-                .fpi-input {
+                .fpi-display,
+                .fpi-display-hidden {
+                    display: block !important;
                     padding-right: 2px !important;
-                    background: transparent !important;
+                }
+                .fpi-input {
+                    display: none !important;
                 }
                 .fpi-toggle-btn,
                 .fpi-dropdown {
@@ -296,6 +346,7 @@ export class FishProductInputComponent implements ControlValueAccessor {
     value = '';
     disabled = false;
     isOpen = false;
+    isEditing = false;
     searchQuery = '';
     activeIndex = 0;
     readonly maxVisible = 60;
@@ -304,6 +355,42 @@ export class FishProductInputComponent implements ControlValueAccessor {
 
     private onChange: (val: string) => void = () => {};
     private onTouched: () => void = () => {};
+
+    get showFormattedDisplay(): boolean {
+        return !this.isEditing && this.value.trim().length > 0;
+    }
+
+    get formattedParts(): Array<{ text: string; italic: boolean }> {
+        const text = this.value || '';
+        if (!text) return [];
+
+        if (this.valueFormat === 'scientific') {
+            return [{ text, italic: true }];
+        }
+
+        // Split text so any parenthesized scientific name like "(Epinephelus malabaricus)"
+        // renders with the scientific name italicized while keeping parentheses crisp.
+        const parts: Array<{ text: string; italic: boolean }> = [];
+        const regex = /(\()([^()]+)(\))/g;
+        let lastIdx = 0;
+        let match: RegExpExecArray | null;
+
+        while ((match = regex.exec(text)) !== null) {
+            if (match.index > lastIdx) {
+                parts.push({ text: text.slice(lastIdx, match.index), italic: false });
+            }
+            parts.push({ text: match[1], italic: false });
+            parts.push({ text: match[2], italic: true });
+            parts.push({ text: match[3], italic: false });
+            lastIdx = regex.lastIndex;
+        }
+
+        if (lastIdx < text.length) {
+            parts.push({ text: text.slice(lastIdx), italic: false });
+        }
+
+        return parts;
+    }
 
     get visibleItems(): FishSpeciesItem[] {
         return this.filteredItems.slice(0, this.maxVisible);
@@ -325,12 +412,32 @@ export class FishProductInputComponent implements ControlValueAccessor {
         this.disabled = isDisabled;
         if (isDisabled) {
             this.isOpen = false;
+            this.isEditing = false;
+        }
+    }
+
+    enterEditMode(focusSearch: boolean): void {
+        if (this.disabled) return;
+        this.isEditing = true;
+        this.openDropdown(focusSearch);
+        if (!focusSearch) {
+            setTimeout(() => this.inputRef?.nativeElement?.focus(), 0);
         }
     }
 
     onFocus(): void {
         if (this.disabled) return;
+        this.isEditing = true;
         this.openDropdown(false);
+    }
+
+    onBlur(): void {
+        setTimeout(() => {
+            if (!this.isOpen) {
+                this.isEditing = false;
+                this.onTouched();
+            }
+        }, 120);
     }
 
     onToggleMouseDown(event: MouseEvent): void {
@@ -339,7 +446,7 @@ export class FishProductInputComponent implements ControlValueAccessor {
         if (this.isOpen) {
             this.closeDropdown();
         } else {
-            this.openDropdown(true);
+            this.enterEditMode(true);
         }
     }
 
@@ -418,6 +525,7 @@ export class FishProductInputComponent implements ControlValueAccessor {
 
     private closeDropdown(): void {
         this.isOpen = false;
+        this.isEditing = false;
         this.onTouched();
     }
 
