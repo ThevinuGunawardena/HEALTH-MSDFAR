@@ -405,6 +405,9 @@
 }
 
 .ch-att-meta-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-family: 'Times New Roman', Times, 'Liberation Serif', serif !important;
     font-size: 11pt;
     font-weight: 700;
@@ -415,6 +418,23 @@
     font-size: 11pt;
     font-weight: 700;
     color: #000;
+}
+
+.print-only {
+    display: none;
+}
+
+:host ::ng-deep .ch-att-datepicker.p-datepicker {
+    width: auto !important;
+}
+
+:host ::ng-deep .ch-att-datepicker .p-inputtext {
+    font-family: 'Times New Roman', Times, 'Liberation Serif', serif !important;
+    font-size: 11pt !important;
+    font-weight: 700 !important;
+    color: #000 !important;
+    width: 115px !important;
+    padding: 2px 6px !important;
 }
 
 .ch-att-meta-reg {
@@ -592,6 +612,10 @@
     .top-nav-bar,
     .print-hide {
         display: none !important;
+    }
+
+    .print-only {
+        display: inline !important;
     }
 
     .ch-page {

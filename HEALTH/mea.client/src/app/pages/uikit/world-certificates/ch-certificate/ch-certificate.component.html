@@ -428,10 +428,17 @@
                         <div class="ch-att-meta-row flex justify-between items-center mt-3 mb-4">
                             <div class="ch-att-meta-date font-bold">
                                 <span>Date: </span>
-                                <span class="ch-att-date-display cursor-pointer" (click)="!viewOnly && attDatePick.toggle()" title="Click to change date">
-                                    {{ (form.get('dateOfAttachment')?.value | date: 'dd/MM/yyyy') || (form.get('dateOfIssue')?.value | date: 'dd/MM/yyyy') || '24/08/2026' }}
+                                <p-datepicker
+                                    *ngIf="!viewOnly"
+                                    formControlName="dateOfAttachment"
+                                    dateFormat="dd/mm/yy"
+                                    appendTo="body"
+                                    styleClass="ch-att-datepicker"
+                                    class="print-hide"
+                                ></p-datepicker>
+                                <span class="ch-att-date-display" [class.print-only]="!viewOnly">
+                                    {{ (form.get('dateOfAttachment')?.value | date: 'dd/MM/yyyy') || (form.get('dateOfIssue')?.value | date: 'dd/MM/yyyy') || '' }}
                                 </span>
-                                <p-datepicker #attDatePick formControlName="dateOfAttachment" dateFormat="dd/mm/yy" appendTo="body" class="hidden"></p-datepicker>
                             </div>
                             <div class="ch-att-meta-reg font-bold italic">
                                 <input pInputText formControlName="identificationMarksAttachment" class="ch-att-reg-input font-bold italic" placeholder="DFAR/FPE/98/62" />

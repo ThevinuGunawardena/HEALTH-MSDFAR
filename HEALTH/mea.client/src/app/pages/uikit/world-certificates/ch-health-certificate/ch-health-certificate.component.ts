@@ -100,9 +100,9 @@ export class ChHealthCertificateComponent implements OnInit {
             countryOfOriginRawMaterials: [''],
             processingType: [''],
             productionMode: [''],
-            aquacultured: ['no'],
-            artificialCulture: ['no'],
-            wildCaught: ['yes'],
+            aquacultured: [null as 'yes' | 'no' | null],
+            artificialCulture: [null as 'yes' | 'no' | null],
+            wildCaught: ['yes' as 'yes' | 'no' | null],
             characterOfProductiveWaterArea: [''],
             aquacultureArea: [''],
             catchArea: [''],
@@ -145,44 +145,59 @@ export class ChHealthCertificateComponent implements OnInit {
     }
 
     onArtificialCultureChange(val: 'yes' | 'no'): void {
-        const isYes = val === 'yes';
-        this.form.patchValue({
-            artificialCulture: val,
-            aquacultured: val,
-            wildCaught: isYes ? 'no' : 'yes'
-        });
+        this.form.patchValue(
+            {
+                artificialCulture: val,
+                aquacultured: val,
+                wildCaught: null
+            },
+            { emitEvent: false }
+        );
+        this.syncAttachmentCommodityName();
     }
 
     onWildCaughtChange(val: 'yes' | 'no'): void {
-        const isYes = val === 'yes';
-        this.form.patchValue({
-            wildCaught: val,
-            artificialCulture: isYes ? 'no' : 'yes',
-            aquacultured: isYes ? 'no' : 'yes'
-        });
+        this.form.patchValue(
+            {
+                wildCaught: val,
+                artificialCulture: null,
+                aquacultured: null
+            },
+            { emitEvent: false }
+        );
+        this.syncAttachmentCommodityName();
+    }
+
+    private syncAttachmentCommodityName(): void {
+        const curName = String(this.form.get('commodityName')?.value || '').trim();
+        if (!/SEE THE ATTACHMENT/i.test(curName)) return;
+        const isAqua = this.form.get('artificialCulture')?.value === 'yes';
+        const isWild = this.form.get('wildCaught')?.value === 'yes';
+        const nextLabel = isAqua && !isWild ? 'AQUACULTURED - SEE THE ATTACHMENT' : isWild && !isAqua ? 'WILD CATCH - SEE THE ATTACHMENT' : 'SEE THE ATTACHMENT';
+        this.form.patchValue({ commodityName: nextLabel }, { emitEvent: false });
     }
 
     private setupRadioListeners(): void {
         this.form.get('artificialCulture')?.valueChanges.subscribe((val) => {
             if (!val) return;
-            const wc = val === 'yes' ? 'no' : 'yes';
-            if (this.form.get('wildCaught')?.value !== wc) {
-                this.form.get('wildCaught')?.setValue(wc, { emitEvent: false });
-            }
-            if (this.form.get('aquacultured')?.value !== val) {
-                this.form.get('aquacultured')?.setValue(val, { emitEvent: false });
-            }
+            this.form.patchValue(
+                {
+                    wildCaught: null,
+                    aquacultured: val
+                },
+                { emitEvent: false }
+            );
         });
 
         this.form.get('wildCaught')?.valueChanges.subscribe((val) => {
             if (!val) return;
-            const ac = val === 'yes' ? 'no' : 'yes';
-            if (this.form.get('artificialCulture')?.value !== ac) {
-                this.form.get('artificialCulture')?.setValue(ac, { emitEvent: false });
-            }
-            if (this.form.get('aquacultured')?.value !== ac) {
-                this.form.get('aquacultured')?.setValue(ac, { emitEvent: false });
-            }
+            this.form.patchValue(
+                {
+                    artificialCulture: null,
+                    aquacultured: null
+                },
+                { emitEvent: false }
+            );
         });
     }
 
@@ -231,16 +246,54 @@ export class ChHealthCertificateComponent implements OnInit {
                 const plantDetails = `${data.processingEstName || data.consignorName || ''}\n${data.processingEstAddress || data.consignorAddress || ''}\n${defaultRegNo}`.trim();
                 const isShip = data.transportShip ?? false;
 
-                const firstProduct = Array.isArray(data.products) && data.products.length > 0 ? data.products[0] : null;
-                const common = firstProduct?.descCommon || data.descCommon || '';
-                const scientific = firstProduct?.descScientific || data.descScientific || '';
+                const vetProducts = Array.isArray(data.products) ? data.products : [];
+                const firstProduct = vetProducts.length > 0 ? vetProducts[0] : null;
+                const hasMultiple = vetProducts.length > 1;
+
+                const hasAqua = vetProducts.some((p: any) => !!p.natureAquaculture) || !!data.productTypeAquaculture || !!data.natureAquaculture;
+                const hasWild = vetProducts.some((p: any) => !!p.natureWildOrigin) || !!data.productTypeWildCaught || !!data.natureWildOrigin;
+                const isAqua = hasAqua && !hasWild;
+                const isMixedOrigin = hasAqua && hasWild;
+
+                const resolveTreatment = (p?: any): string => {
+                    if (p?.treatmentFrozen) return 'FROZEN';
+                    if (p?.treatmentChilled) return 'CHILLED';
+                    if (p?.treatmentFresh) return 'FRESH';
+                    if (p?.treatmentLive) return 'LIVE';
+                    if (p?.treatmentDry) return 'DRY';
+                    const pt = String(p?.processingType || data.processingType || '').trim().toUpperCase();
+                    if (pt) return pt;
+                    if (data.temperatureFrozen) return 'FROZEN';
+                    if (data.temperatureChilled) return 'CHILLED';
+                    return 'FRESH';
+                };
+
+                const firstTreat = resolveTreatment(firstProduct);
+                const firstMode = String(firstProduct?.processingMode || '').trim().toUpperCase();
+                let common = '';
+                let scientific = '';
+
+                if (hasMultiple) {
+                    common = isMixedOrigin
+                        ? 'SEE THE ATTACHMENT'
+                        : isAqua
+                          ? 'AQUACULTURED - SEE THE ATTACHMENT'
+                          : 'WILD CATCH - SEE THE ATTACHMENT';
+                    scientific = 'SEE THE ATTACHMENT';
+                } else {
+                    const rawCommon = (firstProduct?.descCommon || data.descCommon || '').trim().toUpperCase();
+                    const hasTreat = firstTreat ? new RegExp(`\\b${firstTreat}\\b`, 'i').test(rawCommon) : false;
+                    const base = [firstTreat && !hasTreat ? firstTreat : '', rawCommon].filter(Boolean).join(' ').trim();
+                    common = firstMode && base && !base.toUpperCase().includes(firstMode) ? `${base} - ${firstMode}` : base;
+                    scientific = firstProduct?.descScientific || data.descScientific || '';
+                }
 
                 let sumPackages = 0;
                 let sumNetWeight = 0;
                 let pkgUnit = '';
 
-                if (Array.isArray(data.products) && data.products.length > 0) {
-                    data.products.forEach((p: any) => {
+                if (vetProducts.length > 0) {
+                    vetProducts.forEach((p: any) => {
                         const pk = parseInt(p.numPackages || '0', 10) || 0;
                         const nw = parseFloat(p.netWeight || '0') || 0;
                         if (pk) sumPackages += pk;
@@ -254,9 +307,6 @@ export class ChHealthCertificateComponent implements OnInit {
                 const totalPackages = sumPackages > 0 ? `${sumPackages} ${pkgUnit}` : (firstProduct?.numPackages ? `${firstProduct.numPackages} ${pkgUnit}` : (data.numPackages || ''));
                 const totalNetWeight = sumNetWeight > 0 ? `${sumNetWeight.toFixed(2)} kg` : (firstProduct?.netWeight ? `${firstProduct.netWeight} kg` : (data.netWeight || data.quantity || ''));
 
-                const isAqua = !!data.productTypeAquaculture;
-                const isWild = !isAqua;
-
                 this.form.patchValue({
                     countryOfExport: data.countryOrigin || 'SRI LANKA',
                     countryOfProduction: data.countryOrigin || 'SRI LANKA',
@@ -269,11 +319,11 @@ export class ChHealthCertificateComponent implements OnInit {
                     netWeight: totalNetWeight,
                     productionDate: data.processingDate ? new Date(data.processingDate) : null,
                     lotNoOfProducts: data.containerId || '',
-                    processingType: data.temperatureFrozen ? 'FROZEN' : (data.temperatureChilled ? 'CHILLED' : 'FRESH'),
-                    productionMode: data.processingType || 'WHOLE ROUND / FILLETS',
-                    artificialCulture: isAqua ? 'yes' : 'no',
-                    wildCaught: isWild ? 'yes' : 'no',
-                    aquacultured: isAqua ? 'yes' : 'no',
+                    processingType: firstTreat,
+                    productionMode: firstMode || data.processingType || 'WHOLE ROUND / FILLETS',
+                    artificialCulture: isAqua ? 'yes' : null,
+                    wildCaught: isAqua ? null : 'yes',
+                    aquacultured: isAqua ? 'yes' : null,
                     characterOfProductiveWaterArea: 'Sea water',
                     catchArea: data.regionOriginISO || 'FAO 57 (Indian Ocean)',
                     processingPlantDetails: plantDetails,
