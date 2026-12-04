@@ -74,9 +74,9 @@
                         </div>
                     </div>
                     <div class="am-dept">DEPARTMENT OF FISHERIES &amp; AQUATIC RESOURCES</div>
-                    <div class="am-addr">P.O. Box 531, New Secretariat, Maligawatta, Colombo 10 Sri Lanka</div>
+                    <div class="am-addr">P.O. Box 531, New Secretariat, Maligawatta, Colombo 10, Sri Lanka</div>
                     <div class="am-addr">Telephone: +94-11-2449170, 2472186, 2472192</div>
-                    <div class="am-addr">Fax: +94-11-2424086, 2424086</div>
+                    <div class="am-addr">Fax: +94-11-2424086, 2449170</div>
                     <div class="am-addr">E-mail: depfish&#64;fisheries.gov.lk</div>
                     <div class="am-title-bar">
                         <span>COUNTRY: SRI LANKA</span>
@@ -89,7 +89,7 @@
                     <!-- Row 1: Section header | 1.5 label -->
                     <tr>
                         <td class="am-td am-td-left am-section-cell">
-                            <strong>1. Описание поставки/ Shipment details</strong>
+                            <strong>1. Описание поставки / Shipment details</strong>
                         </td>
                         <td class="am-td am-td-right">
                             <div class="am-flabel">
@@ -116,7 +116,7 @@
                         <td class="am-td am-td-right">
                             <p class="am-italic-block text-red-700">
                                 <em
-                                    >Ветеринарный сертификат на экспортируемую на таможенную территорию Евразийского экономического союза пищевую продукцию из рыбы, ракообразных, моллюсков, других объектов промысла и продуктов их переработки/ Veterinary certificate for fish, crustacean, mollusks, other fishery products and products of their processing, exported into the customs territory of Eurasian economic union</em
+                                    >Ветеринарный сертификат на экспортируемую на таможенную территорию Евразийского экономического союза пищевую продукцию из рыбы, ракообразных, моллюсков, других объектов промысла и продуктов их переработки / Veterinary certificate for fish, crustaceans, mollusks, other fishery products and products of their processing, exported into the customs territory of the Eurasian Economic Union</em
                                 >
                             </p>
                         </td>
@@ -126,7 +126,7 @@
                     <tr>
                         <td class="am-td am-td-left">
                             <div class="am-flabel">
-                                <em>1.3 Транспорт/ Means of transport:<br />(The number of the railway carriage, truck, container, flight number, name of the ship / № вагона, автомашины, контейнера, рейс самолета, название судна):</em>
+                                <em>1.3 Транспорт / Means of transport:<br />(№ вагона, автомашины, контейнера, рейс самолета, название судна / Number of the railway carriage, truck, container, flight number, name of the ship):</em>
                             </div>
                             <input pInputText formControlName="transportId" class="am-input font-bold mt-2" placeholder="AIR / Flight / Vessel" />
                         </td>
@@ -156,11 +156,11 @@
                     <!-- Row 4: 1.4 Country of transit | 1.10 Point of crossing -->
                     <tr>
                         <td class="am-td am-td-left">
-                            <div class="am-flabel"><em>1.4 Страна(ы) транзита / Country of transit :</em></div>
+                            <div class="am-flabel"><em>1.4 Страна(ы) транзита / Country of transit:</em></div>
                             <input pInputText formControlName="countryOfTransit" class="am-input font-bold" />
                         </td>
                         <td class="am-td am-td-right">
-                            <div class="am-flabel"><em>1.10 Пункт пропуска товаров через таможенную границу/ Point of crossing the border:</em></div>
+                            <div class="am-flabel"><em>1.10 Пункт пропуска товаров через таможенную границу / Point of crossing the border:</em></div>
                             <input pInputText formControlName="pointOfCrossingBorder" class="am-input font-bold" />
                         </td>
                     </tr>
@@ -189,7 +189,9 @@
                     <!-- 2.1 -->
                     <tr>
                         <td class="am-td am-td-left am-label-td"><em>2.1 Наименование товара / Name of product:</em></td>
-                        <td class="am-td am-td-right"><input pInputText formControlName="productName" class="am-input font-bold" /></td>
+                        <td class="am-td am-td-right">
+                            <textarea pInputTextarea formControlName="productName" rows="1" [autoResize]="true" class="am-input am-textarea-wrap font-bold"></textarea>
+                        </td>
                     </tr>
                     <!-- 2.2 -->
                     <tr>
@@ -198,8 +200,10 @@
                     </tr>
                     <!-- 2.3 -->
                     <tr>
-                        <td class="am-td am-td-left am-label-td"><em>2.3 Упаковка / Type of package:</em></td>
-                        <td class="am-td am-td-right"><input pInputText formControlName="packagingType" class="am-input" /></td>
+                        <td class="am-td am-td-left am-label-td am-package-td"><em>2.3 Упаковка / Type of package:</em></td>
+                        <td class="am-td am-td-right am-package-td">
+                            <textarea pInputTextarea formControlName="packagingType" rows="2" [autoResize]="true" class="am-input am-textarea-wrap am-package-textarea"></textarea>
+                        </td>
                     </tr>
                     <!-- 2.4 -->
                     <tr>
@@ -224,7 +228,9 @@
                     <!-- 2.8 -->
                     <tr>
                         <td class="am-td am-td-left am-label-td"><em>2.8 Условия хранения и перевозки / Conditions of storage and transport:</em></td>
-                        <td class="am-td am-td-right"><input pInputText formControlName="storageConditions" class="am-input font-bold" /></td>
+                        <td class="am-td am-td-right">
+                            <textarea pInputTextarea formControlName="storageConditions" rows="1" [autoResize]="true" class="am-input am-textarea-wrap font-bold"></textarea>
+                        </td>
                     </tr>
 
                     <!-- Section 3 header -->
@@ -248,7 +254,7 @@
                     </tr>
                     <!-- 3.2 -->
                     <tr>
-                        <td class="am-td am-td-left am-label-td"><em>3.2 Административно-территориальная единица / Administrative – territorial unit:</em></td>
+                        <td class="am-td am-td-left am-label-td"><em>3.2 Административно-территориальная единица / Administrative-territorial unit:</em></td>
                         <td class="am-td am-td-right"><input pInputText formControlName="administrativeUnit" class="am-input font-bold" /></td>
                     </tr>
                 </table>
@@ -330,7 +336,7 @@
                     <!-- Clause 4.1 -->
                     <div class="am-clauses mt-2">
                         <p class="am-clause">
-                            <span class="font-bold">4.1</span> Экспортируемая на таможенную территорию Евразийского экономического союза продукция из водных биологических ресурсов (живая, охлаждённая, мороженая рыба, икра, моллюски, млекопитающие и другие водные животные и объекты промысла) (далее - рыбная продукция) выращена и добыта в экологически чистых водоёмах (акваториях), пищевые продукты ее переработки произведены на предприятиях, в отношении которых не были установлены ветеринарно-санитарные ограничения. / Aquatic biological resources (live, chilled and frozen fish, caviar, shellfish, mammals and other sea products) (hereafter fishery products) exported into the Eurasian economic union were grown and harvested in ecologically clean water resources while products of their processing were produced in establishments that were not somehow limited by the veterinary or sanitary authorities.
+                            <span class="font-bold">4.1.</span> Экспортируемая на таможенную территорию Евразийского экономического союза продукция из водных биологических ресурсов (живая, охлаждённая, мороженая рыба, икра, моллюски, млекопитающие и другие водные животные и объекты промысла) (далее - рыбная продукция) выращена и добыта в экологически чистых водоёмах (акваториях), пищевые продукты ее переработки произведены на предприятиях, в отношении которых не были установлены ветеринарно-санитарные ограничения / Aquatic biological resources (live, chilled and frozen fish, caviar, shellfish, mammals and other sea products) (hereafter fishery products) exported into the Eurasian Economic Union were grown and harvested in ecologically clean water resources while products of their processing were produced in establishments that were not subject to veterinary or sanitary restrictions.
                         </p>
                     </div>
                 </div>
@@ -353,18 +359,18 @@
                             <span class="font-bold">4.2.</span> В случае наличия паразитов, в пределах допустимых норм рыбная продукция обезврежена существующими методами / If there are any parasites, in acceptable limits, fishery products are inactivated by the current methods.
                         </p>
                         <p class="am-clause">
-                            <span class="font-bold">4.3.</span> Рыбная продукция, экспортируемая на таможенную территорию Евразийского экономического союза:/ Fishery products exported into the customs territory of the Eurasian economic union:
+                            <span class="font-bold">4.3.</span> Рыбная продукция, экспортируемая на таможенную территорию Евразийского экономического союза: / Fishery products exported into the customs territory of the Eurasian Economic Union:
                         </p>
                         <p class="am-dash">
-                            - не содержит ядовитых рыб семейств Tetraodontidae, Molidae, Diodontidae и Canthigasteridae, а также рыбной продукции, содержащей биотоксины, опасные для здоровья человека / are free from poisonous fish of the families Tetraodontidae, Molidae, Diodontidae and Canthigasteridae and fishery products containing biotoxins dangerous for human’s health;
+                            - не содержит ядовитых рыб семейств <em>Tetraodontidae</em>, <em>Molidae</em>, <em>Diodontidae</em> и <em>Canthigasteridae</em>, а также рыбной продукции, содержащей биотоксины, опасные для здоровья человека / are free from poisonous fish of the families <em>Tetraodontidae</em>, <em>Molidae</em>, <em>Diodontidae</em> and <em>Canthigasteridae</em> and fishery products containing biotoxins dangerous for human health;
                         </p>
-                        <p class="am-dash">- исследована на наличие паразитов, бактериальных и вирусных инфекций / tested for parasites, bacterial and virus infections;</p>
+                        <p class="am-dash">- исследована на наличие паразитов, бактериальных и вирусных инфекций / tested for parasites, bacterial and viral infections;</p>
                         <p class="am-dash">
-                            - не содержит натуральных или синтетических эстрогенных, гормональных веществ, тиреостатических препаратов, антибиотиков, других медикаментозных средств и пестицидов / are free from natural, synthetic estrogenic and hormone-like materials, thyreostatic products, antibiotics, other drugs and pesticides;
+                            - не содержит натуральных или синтетических эстрогенных, гормональных веществ, тиреостатических препаратов, антибиотиков, других медикаментозных средств и пестицидов / are free from natural, synthetic estrogenic and hormone-like substances, thyrostatic products, antibiotics, other drugs and pesticides;
                         </p>
-                        <p class="am-dash">- мороженая рыбная продукция имеет температуру в толще продукта не выше минус 18 градусов Цельсия / the temperature of muscle thickness of frozen fish doesn’t exceed minus 18 degrees Celsius;</p>
-                        <p class="am-dash">- не контаминирована сальмонеллами и возбудителями других бактериальных инфекций / they are not contaminated with salmonella and other bacterial infectious agents;</p>
-                        <p class="am-dash">- не обработана красящими веществами, ионизирующим облучением или ультрафиолетовыми лучами / have not been treated with coloring substances, ionizing and ultra-violet rays;</p>
+                        <p class="am-dash">- мороженая рыбная продукция имеет температуру в толще продукта не выше минус 18 градусов Цельсия / the temperature of muscle thickness of frozen fish does not exceed minus 18 degrees Celsius;</p>
+                        <p class="am-dash">- не контаминирована сальмонеллами и возбудителями других бактериальных инфекций / they are not contaminated with <em>Salmonella</em> and other bacterial infectious agents;</p>
+                        <p class="am-dash">- не обработана красящими веществами, ионизирующим облучением или ультрафиолетовыми лучами / have not been treated with coloring substances, ionizing radiation or ultraviolet rays;</p>
                         <p class="am-dash">- не имеет изменений, характерных для заразных болезней / do not have any alterations typical for infectious diseases;</p>
                         <p class="am-dash">- не имеет недоброкачественных изменений по органолептическим показателям / do not have poor organoleptic quality;</p>
                         <p class="am-dash">- не подвергалась дефростации в период хранения / have not been defrosted during the storage period;</p>
@@ -372,11 +378,11 @@
                             <span class="font-bold">4.4.</span> Двустворчатые моллюски, иглокожие, оболочники и морские гастроподы прошли необходимую выдержку в центрах очистки / Mussels, echinoderms, tunicates and sea gastropods were kept long enough in special tanks designed for water cleaning;
                         </p>
                         <p class="am-clause">
-                            <span class="font-bold">4.5.</span> Микробиологические, химико-токсикологические и радиологические показатели рыбной продукции, содержание фикотоксинов и других загрязнителей (для моллюсков) соответствуют действующим на таможенной территории Евразийского экономического союза ветеринарным и санитарным нормам и правилам / content of noxious substance and other contaminants (for mussels), microbiological, chemical, toxicological and radiological characteristics of fish and seafood correspond to actual veterinary and sanitary rules and requirements that are valid on the customs territory of the Eurasian economic union;
+                            <span class="font-bold">4.5.</span> Микробиологические, химико-токсикологические и радиологические показатели рыбной продукции, содержание фикотоксинов и других загрязнителей (для моллюсков) соответствуют действующим на таможенной территории Евразийского экономического союза ветеринарным и санитарным нормам и правилам / Content of noxious substances and other contaminants (for mussels), microbiological, chemical, toxicological and radiological characteristics of fish and seafood correspond to actual veterinary and sanitary rules and requirements that are valid on the customs territory of the Eurasian Economic Union;
                         </p>
                         <p class="am-clause"><span class="font-bold">4.6.</span> Рыбная продукция признана пригодной для употребления в пищу человеком / Fishery products are recognized acceptable for human consumption.</p>
                         <p class="am-clause">
-                            <span class="font-bold">4.7.</span> Тара и упаковочный материал одноразовые и соответствуют требованиям Евразийского экономического союза/ Packaging and containers are single-used and correspond to hygienic requirements of the Eurasian economic union.
+                            <span class="font-bold">4.7.</span> Тара и упаковочный материал одноразовые и соответствуют требованиям Евразийского экономического союза / Packaging and containers are single-use and correspond to hygienic requirements of the Eurasian Economic Union.
                         </p>
                         <p class="am-clause">
                             <span class="font-bold">4.8.</span> Транспортное средство обработано и подготовлено в соответствии с правилами, принятыми в стране-экспортере / Means of transport are treated and prepared in accordance with the rules approved in the exporting country.
@@ -400,7 +406,7 @@
                             </div>
                         </div>
                         <div class="am-sig-section">
-                            <div class="am-sig-label">Подпись государственного ветеринарного врача / Signature of state/official veterinarian.</div>
+                            <div class="am-sig-label">Подпись государственного ветеринарного врача / Signature of state/official veterinarian</div>
                             <div class="am-sig-area">
                                 <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                             </div>
@@ -412,7 +418,7 @@
                         <div class="am-name-label font-bold">Ф.И.О. и должность / Name and position in capital letters</div>
 
                         <div *ngIf="showReadonlySignatory" class="mt-2 space-y-1">
-                            <div><span class="font-semibold">Name : </span><span class="font-bold">{{ form.get('signatoryName')?.value }}</span></div>
+                            <div><span class="font-semibold">Name: </span><span class="font-bold">{{ form.get('signatoryName')?.value }}</span></div>
                             <div><span class="font-semibold">Designation: </span><span>{{ form.get('qualification')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span></div>
                         </div>
 
@@ -436,7 +442,7 @@
                         </div>
 
                         <div class="print-only mt-2 space-y-1" *ngIf="shouldShowSignatorySelect">
-                            <div><span class="font-semibold">Name : </span><span class="font-bold">{{ form.get('signatoryName')?.value }}</span></div>
+                            <div><span class="font-semibold">Name: </span><span class="font-bold">{{ form.get('signatoryName')?.value }}</span></div>
                             <div><span class="font-semibold">Designation: </span><span>{{ form.get('qualification')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span></div>
                         </div>
                     </div>

@@ -24,25 +24,25 @@ import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species
 
 export const DEFAULT_AM_PRODUCTS = [
     { product: 'FRESH THONDI SQUID WHOLE (Sepioteuthis lessoniana)', numberOfKgs: '', numberOfBoxes: '' },
-    { product: 'FRESH CUTTLE FISH WHOLE (Sepia spp)', numberOfKgs: '', numberOfBoxes: '' },
+    { product: 'FRESH CUTTLE FISH WHOLE (Sepia spp.)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH NEEDLE SQUID WHOLE (Uroteuthis singhalensis)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH YELLOW FIN TUNA FISH LOINS (Thunnus albacares)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH BLACK SPOTTED GROUPER (Epinephelus malabaricus)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH BROWN SPOTTED GROUPER (Epinephelus chlorostigma)', numberOfKgs: '', numberOfBoxes: '' },
-    { product: 'FRESH RED SNAPPER (Lutjanus sp)', numberOfKgs: '', numberOfBoxes: '' },
-    { product: 'FRESH PARROT FISH (Scarus ghobban.)', numberOfKgs: '', numberOfBoxes: '' },
+    { product: 'FRESH RED SNAPPER (Lutjanus sp.)', numberOfKgs: '', numberOfBoxes: '' },
+    { product: 'FRESH PARROT FISH (Scarus ghobban)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH KING FISH (Scomberomorus commerson)', numberOfKgs: '', numberOfBoxes: '' },
-    { product: 'FRESH THREAD FIN BEAMS (Nemipterus japonicus)', numberOfKgs: '', numberOfBoxes: '' },
-    { product: 'FRESH INDIAN MACKEREL (Rastrelliger kanagurata)', numberOfKgs: '', numberOfBoxes: '' },
+    { product: 'FRESH THREADFIN BREAMS (Nemipterus japonicus)', numberOfKgs: '', numberOfBoxes: '' },
+    { product: 'FRESH INDIAN MACKEREL (Rastrelliger kanagurta)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH BLACK TIGER PRAWNS (Penaeus monodon)', numberOfKgs: '', numberOfBoxes: '' },
-    { product: 'FRESH OCTOPUS (Octopus spp)', numberOfKgs: '', numberOfBoxes: '' },
+    { product: 'FRESH OCTOPUS (Octopus spp.)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH BLACK POMFRET WHOLE (Parastromateus niger)', numberOfKgs: '', numberOfBoxes: '' },
-    { product: 'FRESH WATER PRAWNS (Macrobrachium rosenbergi)', numberOfKgs: '', numberOfBoxes: '' },
+    { product: 'FRESH WATER PRAWNS (Macrobrachium rosenbergii)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH BLUE SWIMMING CRABS (Portunus pelagicus)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH YELLOW FIN TUNA FISH WHOLE (Thunnus albacares)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH INDIAN ANCHOVY FISH (Stolephorus indicus)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH RED MULLET FISH (Parupeneus indicus)', numberOfKgs: '', numberOfBoxes: '' },
-    { product: 'FRESH LADY FISH (Silago sihama)', numberOfKgs: '', numberOfBoxes: '' },
+    { product: 'FRESH LADY FISH (Sillago sihama)', numberOfKgs: '', numberOfBoxes: '' },
     { product: 'FRESH SILVER POMFRET FISH (Pampus argenteus)', numberOfKgs: '', numberOfBoxes: '' }
 ];
 
@@ -300,7 +300,7 @@ export class AmCertificateComponent implements OnInit {
                     netWeight: data.netWeight || 'SEE ATTACHMENT',
                     numberOfSeal: data.numberOfSeal || 'NONE',
                     identificationMarks: data.identificationMarks || 'DFAR/FPE/98/07',
-                    storageConditions: data.storageConditions || '0/+4 DEGREES CELSIUS',
+                    storageConditions: (data.storageConditions || '0/+4 DEGREES CELSIUS').replace(/CELCIUS/gi, 'CELSIUS'),
                     processingEstName: data.processingEstName,
                     processingEstRegNo: data.processingEstRegNo,
                     processingEstAddress: data.processingEstAddress,
@@ -410,7 +410,7 @@ export class AmCertificateComponent implements OnInit {
             netWeight: 'SEE ATTACHMENT',
             numberOfSeal: 'NONE',
             identificationMarks: defaultRegNo,
-            storageConditions: '0/+4 DEGREES CELCIUS',
+            storageConditions: '0/+4 DEGREES CELSIUS',
 
             processingEstName: data.processingEstName || '',
             processingEstAddress: data.processingEstAddress || '',
@@ -604,7 +604,7 @@ export class AmCertificateComponent implements OnInit {
             netWeight: 'SEE ATTACHMENT',
             numberOfSeal: 'NONE',
             identificationMarks: 'DFAR/FPE/98/07',
-            storageConditions: '0/+4 DEGREES CELCIUS',
+            storageConditions: '0/+4 DEGREES CELSIUS',
             processingEstName: 'GLOBAL SEAFOODS (PVT) LTD',
             processingEstAddress: 'NO. 42, BADALGAMA ROAD, NEGOMBO, SRI LANKA',
             processingEstRegNo: 'DFAR/FPE/98/07',
@@ -616,7 +616,7 @@ export class AmCertificateComponent implements OnInit {
             dateOfAttachment: new Date(),
             identificationMarksAttachment: 'DFAR/FPE/98/07',
             signatoryName: 'H.M.U. BANDARA',
-            qualification: 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY), M.Sc.(FOOD SCI & TEC)(SRI LANKA).'
+            qualification: 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc. (BIOLOGY), M.Sc. (FOOD SCI & TECH) (SRI LANKA).'
         });
         this.loadDefaultProducts();
         this.messageService.add({

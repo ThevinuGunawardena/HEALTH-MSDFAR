@@ -199,6 +199,23 @@
     background: #f0f7ff !important;
 }
 
+.am-textarea-wrap {
+    resize: none !important;
+    overflow: hidden !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    line-height: 1.45 !important;
+    padding: 3px 2px !important;
+}
+
+.am-package-td {
+    padding: 9px 10px !important;
+}
+
+.am-package-textarea {
+    min-height: 44px !important;
+}
+
 /* Italic cert description block */
 .am-italic-block {
     font-size: 8.5pt;
@@ -345,17 +362,18 @@
 .am-place-date-row {
     display: flex;
     align-items: center;
-    gap: 0;
+    gap: 8px;
     margin-top: 14px;
     flex-shrink: 0;
 }
 .am-pd-label {
     font-size: 9.5pt;
     white-space: nowrap;
-    font-weight: 400;
+    font-weight: 700;
+    flex-shrink: 0;
 }
 .am-pd-spacer {
-    margin-left: 30px;
+    margin-left: 24px;
 }
 .am-pd-input {
     flex: 1;
@@ -1055,17 +1073,18 @@ body {
     .am-place-date-row {
         display: flex !important;
         align-items: center !important;
-        gap: 0 !important;
+        gap: 8px !important;
         margin-top: 14px !important;
         flex-shrink: 0 !important;
     }
     .am-pd-label {
         font-size: 9.5pt !important;
         white-space: nowrap !important;
-        font-weight: 400 !important;
+        font-weight: 700 !important;
+        flex-shrink: 0 !important;
     }
     .am-pd-spacer {
-        margin-left: 30px !important;
+        margin-left: 24px !important;
     }
     .am-pd-input {
         flex: 1 !important;
