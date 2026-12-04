@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '@/pages/service/auth.service';
 import { CheckboxModule } from 'primeng/checkbox';
 import { TooltipModule } from 'primeng/tooltip';
-import { AuCertificateView, CertificateRequestService, CreateAuCertificatePayload, VetFormFieldResponse } from 'src/app/pages/service/certificate-request.service';
+import { AuCertificateView, CertificateRequestService, CreateAuCertificatePayload, VetFormFieldResponse, VetProductFieldResponse } from 'src/app/pages/service/certificate-request.service';
 import { UserService, User } from '@/pages/service/user.service';
 import { RadioButton } from 'primeng/radiobutton';
 import { Select } from 'primeng/select';
@@ -144,7 +144,7 @@ export class AuCertificateComponent implements OnInit {
             identificationDocumentReferencesDoc: [''],
             entryBIP: ['AUSTRALIA - BRISBANE'],
             field117: [''],
-            descriptionOfCommodity: ['FROZEN MUD CRAB (Scylla serrata)'],
+            descriptionOfCommodity: ['WILD CAUGHT FROZEN MUD CRAB (Scylla serrata) - WHOLE'],
             commodityCodeHS: ['0306 2410'],
             quantity: ['75.0 KGS'],
             temperatureAmbient: [false],
@@ -461,7 +461,7 @@ export class AuCertificateComponent implements OnInit {
             transportVesselFlight: 'SQ469/SQ235',
             identificationDocumentReferences: 'AWB NO: 618-6141-3553\nFLIGHT NO: SQ469/SQ235',
             entryBIP: 'AUSTRALIA - BRISBANE',
-            descriptionOfCommodity: 'FROZEN MUD CRAB (Scylla serrata)',
+            descriptionOfCommodity: 'WILD CAUGHT FROZEN MUD CRAB (Scylla serrata) - WHOLE',
             commodityCodeHS: '0306 2410',
             quantity: '75.0 KGS',
             temperatureAmbient: false,
@@ -538,7 +538,7 @@ export class AuCertificateComponent implements OnInit {
             transportVesselFlight: 'SQ469/SQ235',
             identificationDocumentReferences: 'AWB NO: 618-6141-3553\nFLIGHT NO: SQ469/SQ235',
             entryBIP: 'AUSTRALIA - BRISBANE',
-            descriptionOfCommodity: 'FROZEN SPANISH MACKEREL FISH (Scomberomorus commersoni)',
+            descriptionOfCommodity: 'WILD CAUGHT FROZEN SPANISH MACKEREL FISH (Scomberomorus commerson) - WHOLE',
             commodityCodeHS: '0305 6900',
             quantity: '48.0 KGS',
             temperatureAmbient: false,
@@ -615,7 +615,7 @@ export class AuCertificateComponent implements OnInit {
             transportVesselFlight: 'MSC COLOMBO V.042',
             identificationDocumentReferences: 'BL NO: MAEU-25420019\nVESSEL: MSC COLOMBO V.042',
             entryBIP: 'SYDNEY',
-            descriptionOfCommodity: 'Aquacultured Frozen Barramundi (Lates calcarifer)\nSkin On Portions',
+            descriptionOfCommodity: 'AQUACULTURED FROZEN BARRAMUNDI (Lates calcarifer) - SKIN ON PORTIONS',
             commodityCodeHS: '0304',
             quantity: '400.0 KGS',
             temperatureAmbient: false,
@@ -692,7 +692,7 @@ export class AuCertificateComponent implements OnInit {
             transportVesselFlight: 'SQ469/SQ235',
             identificationDocumentReferences: 'AWB NO: 618-2461-5102\nFLIGHT NO: SQ469/SQ235',
             entryBIP: 'AUSTRALIA - BRISBANE',
-            descriptionOfCommodity: 'FROZEN BABY SQUID (Uroteuthis singhalensis)',
+            descriptionOfCommodity: 'WILD CAUGHT FROZEN BABY SQUID (Uroteuthis singhalensis) - WHOLE',
             commodityCodeHS: '0307 4190',
             quantity: '96.0 KGS',
             temperatureAmbient: false,
@@ -865,42 +865,61 @@ export class AuCertificateComponent implements OnInit {
 
     private autofillForm(data: VetFormFieldResponse) {
         if (!data) return;
-        const vetProducts = Array.isArray(data.products) && data.products.length > 0
-            ? data.products
-            : [
-                  {
-                      descCommon: data.descCommon,
-                      descScientific: data.descScientific,
-                      processingType: data.processingType,
-                      numPackages: data.numPackages,
-                      netWeight: data.netWeight,
-                      natureAquaculture: data.natureAquaculture ?? data.productTypeAquaculture,
-                      natureWildOrigin: data.natureWildOrigin ?? data.productTypeWildCaught,
-                      treatmentChilled: data.treatmentChilled,
-                      treatmentFrozen: data.treatmentFrozen,
-                      treatmentLive: data.treatmentLive
-                  }
-              ];
+        const vetProducts: VetProductFieldResponse[] =
+            Array.isArray(data.products) && data.products.length > 0
+                ? data.products
+                : [
+                      {
+                          descCommon: data.descCommon,
+                          descScientific: data.descScientific,
+                          processingType: data.processingType,
+                          processingMode: (data as any).processingMode,
+                          numPackages: data.numPackages,
+                          netWeight: data.netWeight,
+                          natureAquaculture: data.natureAquaculture ?? data.productTypeAquaculture,
+                          natureWildOrigin: data.natureWildOrigin ?? data.productTypeWildCaught,
+                          treatmentChilled: data.treatmentChilled,
+                          treatmentFrozen: data.treatmentFrozen,
+                          treatmentLive: data.treatmentLive,
+                          treatmentFresh: (data as any).treatmentFresh,
+                          treatmentDry: (data as any).treatmentDry
+                      }
+                  ];
 
         const hasAquaculture =
             vetProducts.some((p) => !!p.natureAquaculture) ||
             !!data.natureAquaculture ||
             !!data.productTypeAquaculture;
 
+        const resolveTreatment = (p: VetProductFieldResponse): string => {
+            if (p.treatmentFrozen) return 'FROZEN';
+            if (p.treatmentChilled) return 'CHILLED';
+            if (p.treatmentFresh) return 'FRESH';
+            if (p.treatmentLive) return 'LIVE';
+            if (p.treatmentDry) return 'DRY';
+            const pt = String(p.processingType || data.processingType || data.treatment || '').trim().toUpperCase();
+            if (pt) return pt;
+            if (p.temperatureFrozen ?? data.temperatureFrozen) return 'FROZEN';
+            if (p.temperatureChilled ?? data.temperatureChilled) return 'CHILLED';
+            if (p.temperatureAmbient ?? data.temperatureAmbient) return 'AMBIENT';
+            return '';
+        };
+
+        const resolveOrigin = (p: VetProductFieldResponse): string => {
+            if (p.natureAquaculture ?? data.natureAquaculture ?? data.productTypeAquaculture) return 'AQUACULTURED';
+            if (p.natureWildOrigin ?? data.natureWildOrigin ?? data.productTypeWildCaught) return 'WILD CAUGHT';
+            const rawNature = String(data.nature || '').trim().toUpperCase();
+            if (rawNature.includes('AQUA')) return 'AQUACULTURED';
+            if (rawNature.includes('WILD')) return 'WILD CAUGHT';
+            return rawNature;
+        };
+
         const products = this.form.get('products') as FormArray;
         products.clear();
         vetProducts.forEach((product) => {
-            const treatmentType = product.treatmentChilled
-                ? 'CHILLED'
-                : product.treatmentFrozen
-                  ? 'FROZEN'
-                  : product.treatmentLive
-                    ? 'LIVE'
-                    : product.processingType || 'FROZEN';
-
-            const isAqua = !!(product.natureAquaculture ?? data.natureAquaculture ?? data.productTypeAquaculture);
-            const isWild = !!(product.natureWildOrigin ?? data.natureWildOrigin ?? data.productTypeWildCaught);
-            const natureOfCommodity = isAqua ? 'AQUACULTURE' : isWild ? 'WILD ORIGIN' : 'WILD ORIGIN';
+            const treatmentType = resolveTreatment(product) || 'FROZEN';
+            const origin = resolveOrigin(product);
+            const natureOfCommodity = origin === 'AQUACULTURED' ? 'AQUACULTURE' : 'WILD ORIGIN';
 
             products.push(
                 this.fb.group({
@@ -926,13 +945,29 @@ export class AuCertificateComponent implements OnInit {
         const firstProduct = data.products && data.products.length > 0 ? data.products[0] : null;
         const combinedDescription = vetProducts
             .map((p) => {
+                const origin = resolveOrigin(p);
+                const treatment = resolveTreatment(p);
                 const common = (p.descCommon || '').trim().toUpperCase();
                 const sci = (p.descScientific || '').trim();
-                if (common && sci) return `${common} (${sci})`;
-                return common || sci;
+                const mode = String(p.processingMode || '').trim().toUpperCase();
+
+                const hasOrigin = /\b(WILD\s+CAUGHT|WILD\s+ORIGIN|AQUACULTURED|AQUACULTURE)\b/i.test(common);
+                const hasTreatment = treatment ? new RegExp(`\\b${treatment}\\b`, 'i').test(common) : false;
+
+                const prefixParts = [
+                    origin && !hasOrigin ? origin : '',
+                    treatment && !hasTreatment ? treatment : ''
+                ].filter(Boolean);
+
+                const baseName = common && sci ? `${common} (${sci})` : (common || sci);
+                const withPrefix = [...prefixParts, baseName].filter(Boolean).join(' ').trim();
+                if (mode && !withPrefix.toUpperCase().includes(mode)) {
+                    return `${withPrefix} - ${mode}`;
+                }
+                return withPrefix;
             })
             .filter(Boolean)
-            .join(', ');
+            .join('\n');
 
         const isShip = !!data.transportShip;
         const isAero = isShip ? false : (data.transportAeroPlane ?? true);
@@ -1038,7 +1073,13 @@ export class AuCertificateComponent implements OnInit {
             this.form.patchValue({ commodityCodeHS: species.hsCode });
         }
         if (!String(this.form.get('descriptionOfCommodity')?.value || '').trim()) {
-            this.form.patchValue({ descriptionOfCommodity: formatFishAttachmentName(species) });
+            const origin = this.form.get('viewMode')?.value === 'aquaculture' ? 'AQUACULTURED' : 'WILD CAUGHT';
+            const state = this.form.get('temperatureFrozen')?.value
+                ? 'FROZEN'
+                : this.form.get('temperatureChilled')?.value
+                  ? 'CHILLED'
+                  : 'FRESH';
+            this.form.patchValue({ descriptionOfCommodity: `${origin} ${state} ${formatFishAttachmentName(species)}` });
         }
     }
 
