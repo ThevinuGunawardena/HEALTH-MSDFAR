@@ -57,6 +57,12 @@ export default [
         loadComponent: () => import('./admin-actions/certificate-requests/certificate-requests.component').then((c) => c.CertificateRequestsComponent)
     },
     {
+        path: 'admin/payment-slips',
+        canActivate: [authGuard],
+        data: { breadcrumb: 'Payment Slips', roles: ['Admin', 'User'] },
+        loadComponent: () => import('./admin-actions/payment-slips/payment-slips-inbox.component').then((c) => c.PaymentSlipsInboxComponent)
+    },
+    {
         path: 'admin/replacement-requests',
         canActivate: [authGuard],
         data: { breadcrumb: 'Replacement Requests', roles: ['Admin', 'User', 'Company'] },

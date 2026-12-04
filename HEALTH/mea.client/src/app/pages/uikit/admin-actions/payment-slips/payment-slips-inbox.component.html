@@ -1,0 +1,565 @@
+<section class="slips-dashboard">
+    <p-toast></p-toast>
+
+    <!-- Soft Sky Header Card (matching Admin Dashboard & Notifications) -->
+    <header class="hero-card">
+        <div class="hero-left">
+            <div class="eyebrow">
+                <h1>Payment Slips</h1>
+                <p>Inbox.</p>
+            </div>
+            <span class="hero-sub">
+                Review, sort, and verify all company-uploaded payment slips by day, time window, and exporter.
+            </span>
+        </div>
+
+        <div class="hero-actions">
+            <p-button
+                *ngIf="filteredRecords().length > 0"
+                label="Export CSV"
+                icon="pi pi-download"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="exportFilteredCsv()"
+            ></p-button>
+            <p-button
+                *ngIf="hasActiveFilters()"
+                label="Reset Filters"
+                icon="pi pi-filter-slash"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="resetFilters()"
+            ></p-button>
+            <p-button
+                label="Refresh"
+                icon="pi pi-refresh"
+                [loading]="loading()"
+                (onClick)="loadSlips()"
+            ></p-button>
+        </div>
+    </header>
+
+    <div *ngIf="lastUpdated() as updated" class="meta-row">
+        Last synced
+        <p>{{ updated | date: 'MMM d, y, h:mm:ss a' }}</p>
+    </div>
+
+    <!-- DFAR Soft Tinted Summary Cards (Clickable Quick Filters) -->
+    <section class="metrics-grid">
+        <article
+            class="metric-card accent-blue"
+            [class.is-selected]="selectedStatus() === 'ALL' && datePreset() === 'all'"
+            (click)="resetFilters()"
+        >
+            <div class="metric-top">
+                <span class="metric-icon"><i class="pi pi-receipt"></i></span>
+                <span class="metric-label">Uploaded Slips</span>
+            </div>
+            <strong class="metric-value">{{ totalSlipsCount() }}</strong>
+            <span class="metric-detail">Rs. {{ (totalSlipsCount() * fixedAmount) | number }} total slip value</span>
+        </article>
+
+        <article
+            class="metric-card accent-teal"
+            [class.is-selected]="selectedStatus() === 'Pending'"
+            (click)="onStatusChange(selectedStatus() === 'Pending' ? 'ALL' : 'Pending')"
+        >
+            <div class="metric-top">
+                <span class="metric-icon"><i class="pi pi-clock"></i></span>
+                <span class="metric-label">Pending Check</span>
+            </div>
+            <strong class="metric-value">{{ pendingSlipsCount() }}</strong>
+            <span class="metric-detail">Awaiting payment confirmation</span>
+        </article>
+
+        <article
+            class="metric-card accent-amber"
+            [class.is-selected]="datePreset() === 'today'"
+            (click)="setDatePreset(datePreset() === 'today' ? 'all' : 'today')"
+        >
+            <div class="metric-top">
+                <span class="metric-icon"><i class="pi pi-calendar"></i></span>
+                <span class="metric-label">Received Today</span>
+            </div>
+            <strong class="metric-value">{{ todaySlipsCount() }}</strong>
+            <span class="metric-detail">Rs. {{ (todaySlipsCount() * fixedAmount) | number }} today</span>
+        </article>
+
+        <article
+            class="metric-card accent-rose"
+            [class.is-selected]="selectedStatus() === 'Confirmed'"
+            (click)="onStatusChange(selectedStatus() === 'Confirmed' ? 'ALL' : 'Confirmed')"
+        >
+            <div class="metric-top">
+                <span class="metric-icon"><i class="pi pi-check-circle"></i></span>
+                <span class="metric-label">Confirmed</span>
+            </div>
+            <strong class="metric-value">{{ confirmedSlipsCount() }}</strong>
+            <span class="metric-detail">Rs. {{ confirmedTotalAmount() | number }} verified</span>
+        </article>
+    </section>
+
+    <!-- Main Filter & Inbox Panel -->
+    <div class="panel-card">
+        <!-- Row 1: Quick Day Presets + View Mode Toggle -->
+        <div class="preset-bar">
+            <div class="preset-pills" role="tablist">
+                <button type="button" class="pill-btn" [class.active]="datePreset() === 'all'" (click)="setDatePreset('all')">All Days</button>
+                <button type="button" class="pill-btn" [class.active]="datePreset() === 'today'" (click)="setDatePreset('today')">Today</button>
+                <button type="button" class="pill-btn" [class.active]="datePreset() === 'yesterday'" (click)="setDatePreset('yesterday')">Yesterday</button>
+                <button type="button" class="pill-btn" [class.active]="datePreset() === 'week'" (click)="setDatePreset('week')">Last 7 Days</button>
+                <button type="button" class="pill-btn" [class.active]="datePreset() === 'month'" (click)="setDatePreset('month')">This Month</button>
+            </div>
+
+            <div class="view-controls">
+                <button
+                    type="button"
+                    class="slip-filter-toggle"
+                    [class.active]="!onlyWithSlip()"
+                    (click)="toggleOnlyWithSlip()"
+                    pTooltip="Toggle whether to include requests without an uploaded payment slip"
+                >
+                    <i [class]="onlyWithSlip() ? 'pi pi-paperclip' : 'pi pi-list'"></i>
+                    <span>{{ onlyWithSlip() ? 'Uploaded Slips Only' : 'Showing All (Incl. Missing)' }}</span>
+                </button>
+
+                <div class="view-switch">
+                    <button
+                        type="button"
+                        class="switch-btn"
+                        [class.active]="viewMode() === 'grouped'"
+                        (click)="viewMode.set('grouped')"
+                        pTooltip="Grouped by Day (Inbox Cards)"
+                    >
+                        <i class="pi pi-th-large"></i>
+                        <span>By Day</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="switch-btn"
+                        [class.active]="viewMode() === 'table'"
+                        (click)="viewMode.set('table')"
+                        pTooltip="Compact Table View"
+                    >
+                        <i class="pi pi-table"></i>
+                        <span>Table</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Detailed Multi-Filter Grid (Specific Day, Company, Time Slot, Exact Time Range, Status, Sort, Search) -->
+        <div class="filters-grid">
+            <div class="filter-field">
+                <label>Specific Day</label>
+                <p-datepicker
+                    [ngModel]="selectedDay()"
+                    (ngModelChange)="onCustomDayChange($event)"
+                    dateFormat="dd/mm/yy"
+                    placeholder="Pick a date"
+                    [showIcon]="true"
+                    [showClear]="true"
+                    appendTo="body"
+                    styleClass="w-full"
+                ></p-datepicker>
+            </div>
+
+            <div class="filter-field">
+                <label>Company / Exporter</label>
+                <p-select
+                    [ngModel]="selectedCompany()"
+                    (ngModelChange)="onCompanyChange($event)"
+                    [options]="companyOptions()"
+                    optionLabel="label"
+                    optionValue="value"
+                    [filter]="true"
+                    filterPlaceholder="Search company..."
+                    placeholder="All Companies"
+                    styleClass="w-full"
+                ></p-select>
+            </div>
+
+            <div class="filter-field">
+                <label>Time of Day</label>
+                <p-select
+                    [ngModel]="selectedTimeSlot()"
+                    (ngModelChange)="onTimeSlotChange($event)"
+                    [options]="timeSlotOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    styleClass="w-full"
+                ></p-select>
+            </div>
+
+            <div class="filter-field">
+                <label>Exact Time Range</label>
+                <div class="time-range-row">
+                    <input
+                        type="time"
+                        class="time-input"
+                        [ngModel]="timeFrom()"
+                        (ngModelChange)="onTimeRangeChange('from', $event)"
+                        title="From time"
+                    />
+                    <span class="time-sep">to</span>
+                    <input
+                        type="time"
+                        class="time-input"
+                        [ngModel]="timeTo()"
+                        (ngModelChange)="onTimeRangeChange('to', $event)"
+                        title="To time"
+                    />
+                </div>
+            </div>
+
+            <div class="filter-field">
+                <label>Status</label>
+                <p-select
+                    [ngModel]="selectedStatus()"
+                    (ngModelChange)="onStatusChange($event)"
+                    [options]="statusOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    styleClass="w-full"
+                ></p-select>
+            </div>
+
+            <div class="filter-field">
+                <label>Sort By</label>
+                <p-select
+                    [ngModel]="sortBy()"
+                    (ngModelChange)="onSortChange($event)"
+                    [options]="sortOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    styleClass="w-full"
+                ></p-select>
+            </div>
+
+            <div class="filter-field filter-search">
+                <label>Search Reference / Country</label>
+                <div class="search-wrap">
+                    <i class="pi pi-search search-ico"></i>
+                    <input
+                        type="text"
+                        pInputText
+                        [ngModel]="searchTerm()"
+                        (ngModelChange)="onSearchChange($event)"
+                        placeholder="Ref no, company, country..."
+                        class="search-input"
+                    />
+                    <button *ngIf="searchTerm()" type="button" class="clear-btn" (click)="onSearchChange('')">
+                        <i class="pi pi-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Summary Strip -->
+        <div class="summary-strip">
+            <span>
+                Showing <strong>{{ filteredRecords().length }}</strong>
+                {{ filteredRecords().length === 1 ? 'record' : 'records' }}
+                <ng-container *ngIf="filteredRecords().length > 0">
+                    · Total Value: <strong>Rs. {{ filteredTotalAmount() | number }}</strong>
+                </ng-container>
+            </span>
+            <span *ngIf="selectedDay()" class="active-tag">
+                Day: {{ selectedDay() | date: 'dd MMM yyyy' }}
+            </span>
+            <span *ngIf="selectedCompany() !== 'ALL'" class="active-tag">
+                Company: {{ selectedCompany() }}
+            </span>
+            <span *ngIf="timeFrom() || timeTo()" class="active-tag">
+                Time: {{ timeFrom() || '00:00' }} – {{ timeTo() || '23:59' }}
+            </span>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!loading() && filteredRecords().length === 0" class="empty-state">
+            <span class="empty-circle"><i class="pi pi-receipt"></i></span>
+            <h3>No payment slips match your filters</h3>
+            <p>
+                {{
+                    hasActiveFilters()
+                        ? 'Try clearing or widening your date, company, or time filter to see more uploaded slips.'
+                        : 'Uploaded company payment slips will appear here automatically as soon as exporters submit certificate forms.'
+                }}
+            </p>
+            <div class="flex gap-2 mt-2">
+                <p-button
+                    *ngIf="hasActiveFilters()"
+                    label="Reset All Filters"
+                    severity="secondary"
+                    [outlined]="true"
+                    size="small"
+                    (onClick)="resetFilters()"
+                ></p-button>
+                <p-button
+                    *ngIf="onlyWithSlip()"
+                    label="Include Requests Without Slip"
+                    severity="secondary"
+                    [text]="true"
+                    size="small"
+                    (onClick)="toggleOnlyWithSlip()"
+                ></p-button>
+            </div>
+        </div>
+
+        <!-- VIEW 1: GROUPED BY DAY INBOX VIEW -->
+        <div *ngIf="viewMode() === 'grouped' && groupedByDay().length > 0" class="day-groups-list">
+            <section *ngFor="let group of groupedByDay(); trackBy: trackByDateKey" class="day-group">
+                <div class="day-group-header">
+                    <div class="day-group-left">
+                        <span class="day-badge">{{ group.heading }}</span>
+                        <span class="day-sub">{{ group.subHeading }}</span>
+                    </div>
+                    <div class="day-group-stats">
+                        <span class="stat-pill">{{ group.items.length }} {{ group.items.length === 1 ? 'slip' : 'slips' }}</span>
+                        <span class="stat-pill stat-amount">Rs. {{ group.totalAmount | number }}</span>
+                        <span *ngIf="group.pendingCount > 0" class="stat-pill stat-pending">{{ group.pendingCount }} pending</span>
+                    </div>
+                </div>
+
+                <div class="slip-cards-grid">
+                    <article
+                        *ngFor="let item of group.items; trackBy: trackById"
+                        class="slip-card"
+                        [class.slip-card-pending]="item.status === 'Pending'"
+                        (click)="openPreview(item)"
+                    >
+                        <!-- Slip Visual Thumbnail -->
+                        <div class="slip-thumb">
+                            <img *ngIf="item.isImage && item.imageSrc" [src]="item.imageSrc" alt="Payment slip thumbnail" class="slip-thumb-img" />
+                            <div *ngIf="item.isPdf" class="slip-thumb-pdf">
+                                <i class="pi pi-file-pdf"></i>
+                                <span>PDF Slip</span>
+                            </div>
+                            <div *ngIf="!item.hasSlip" class="slip-thumb-missing">
+                                <i class="pi pi-exclamation-circle"></i>
+                                <span>No Slip</span>
+                            </div>
+                            <span class="slip-time-badge">
+                                <i class="pi pi-clock"></i>
+                                {{ item.timeLabel }}
+                            </span>
+                        </div>
+
+                        <!-- Slip Details -->
+                        <div class="slip-card-body">
+                            <div class="slip-card-top">
+                                <span class="slip-ref">{{ item.refNumber }}</span>
+                                <p-tag [value]="item.status" [severity]="getStatusSeverity(item.status)"></p-tag>
+                            </div>
+
+                            <div class="slip-company" [title]="item.company">{{ item.company }}</div>
+
+                            <div class="slip-meta-line">
+                                <span class="slip-type">{{ item.type }}</span>
+                                <span>·</span>
+                                <span class="truncate">{{ item.country }}</span>
+                                <span>·</span>
+                                <span class="slip-amount">Rs. {{ item.amount }}</span>
+                            </div>
+
+                            <div class="slip-card-actions" (click)="$event.stopPropagation()">
+                                <button
+                                    type="button"
+                                    class="card-act-btn card-act-primary"
+                                    (click)="openPreview(item)"
+                                >
+                                    <i class="pi pi-eye"></i>
+                                    <span>Inspect</span>
+                                </button>
+
+                                <button
+                                    *ngIf="item.status === 'Pending'"
+                                    type="button"
+                                    class="card-act-btn card-act-confirm"
+                                    [disabled]="actionBusy"
+                                    (click)="confirmSlipPayment(item, $event)"
+                                    pTooltip="Confirm Rs. 500 Payment"
+                                >
+                                    <i class="pi pi-check"></i>
+                                    <span>Confirm</span>
+                                </button>
+
+                                <button
+                                    *ngIf="item.hasSlip"
+                                    type="button"
+                                    class="card-act-btn card-act-icon"
+                                    (click)="downloadSlip(item, $event)"
+                                    pTooltip="Download Slip"
+                                >
+                                    <i class="pi pi-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW 2: COMPACT TABLE VIEW -->
+        <div *ngIf="viewMode() === 'table' && pagedRecords().length > 0" class="table-wrap">
+            <table class="slips-table">
+                <thead>
+                    <tr>
+                        <th style="width: 72px">Slip</th>
+                        <th style="width: 155px">Date &amp; Time</th>
+                        <th>Company</th>
+                        <th style="width: 175px">Reference No.</th>
+                        <th style="width: 140px">Country</th>
+                        <th style="width: 95px">Amount</th>
+                        <th style="width: 110px">Status</th>
+                        <th style="width: 195px" class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let item of pagedRecords(); trackBy: trackById"
+                        class="slips-tr"
+                        [class.slips-tr-pending]="item.status === 'Pending'"
+                        (click)="openPreview(item)"
+                    >
+                        <td>
+                            <div class="mini-thumb">
+                                <img *ngIf="item.isImage && item.imageSrc" [src]="item.imageSrc" alt="Slip" />
+                                <i *ngIf="item.isPdf" class="pi pi-file-pdf text-red-600 text-lg"></i>
+                                <i *ngIf="!item.hasSlip" class="pi pi-minus text-slate-300"></i>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="td-date">{{ item.dateLabel }}</div>
+                            <div class="td-time">{{ item.timeLabel }}</div>
+                        </td>
+                        <td class="td-company">{{ item.company }}</td>
+                        <td>
+                            <span class="slip-ref">{{ item.refNumber }}</span>
+                            <span class="td-type">{{ item.type }}</span>
+                        </td>
+                        <td>{{ item.country }}</td>
+                        <td class="font-semibold">Rs. {{ item.amount }}</td>
+                        <td><p-tag [value]="item.status" [severity]="getStatusSeverity(item.status)"></p-tag></td>
+                        <td class="text-right" (click)="$event.stopPropagation()">
+                            <div class="inline-flex items-center gap-1.5">
+                                <p-button icon="pi pi-eye" severity="secondary" [outlined]="true" size="small" pTooltip="Inspect Slip" (onClick)="openPreview(item)"></p-button>
+                                <p-button *ngIf="item.hasSlip" icon="pi pi-download" severity="secondary" [text]="true" size="small" pTooltip="Download Slip" (onClick)="downloadSlip(item, $event)"></p-button>
+                                <p-button *ngIf="item.status === 'Pending'" label="Confirm" icon="pi pi-check" severity="success" size="small" [disabled]="actionBusy" (onClick)="confirmSlipPayment(item, $event)"></p-button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginator -->
+        <div *ngIf="filteredRecords().length > rows()" class="paginator-wrap">
+            <p-paginator
+                [first]="first()"
+                [rows]="rows()"
+                [totalRecords]="filteredRecords().length"
+                [rowsPerPageOptions]="[12, 20, 40, 80]"
+                (onPageChange)="onPageChange($event)"
+            ></p-paginator>
+        </div>
+    </div>
+
+    <!-- High-Resolution Payment Slip Inspection Dialog -->
+    <p-dialog
+        [(visible)]="previewVisible"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        [style]="{ width: '56rem' }"
+        [breakpoints]="{ '1024px': '92vw', '640px': '98vw' }"
+        (onHide)="closePreview()"
+    >
+        <ng-template pTemplate="header">
+            <div *ngIf="selectedSlip as slip" class="dialog-hdr">
+                <div>
+                    <div class="dialog-title">
+                        Payment Slip — <span class="font-mono text-sky-700">{{ slip.refNumber }}</span>
+                    </div>
+                    <div class="dialog-sub">
+                        {{ slip.company }} · {{ slip.country }} · Uploaded {{ slip.dateLabel }} at {{ slip.timeLabel }}
+                    </div>
+                </div>
+                <p-tag [value]="slip.status" [severity]="getStatusSeverity(slip.status)"></p-tag>
+            </div>
+        </ng-template>
+
+        <ng-container *ngIf="selectedSlip as slip">
+            <!-- Quick Flip Prev/Next + Viewer Controls -->
+            <div class="viewer-toolbar">
+                <div class="viewer-nav">
+                    <p-button
+                        icon="pi pi-chevron-left"
+                        label="Prev"
+                        severity="secondary"
+                        [outlined]="true"
+                        size="small"
+                        [disabled]="selectedIndexInFiltered <= 0"
+                        (onClick)="navigatePreview(-1)"
+                    ></p-button>
+                    <span class="viewer-counter">
+                        {{ selectedIndexInFiltered + 1 }} / {{ filteredRecords().length }}
+                    </span>
+                    <p-button
+                        icon="pi pi-chevron-right"
+                        iconPos="right"
+                        label="Next"
+                        severity="secondary"
+                        [outlined]="true"
+                        size="small"
+                        [disabled]="selectedIndexInFiltered < 0 || selectedIndexInFiltered >= filteredRecords().length - 1"
+                        (onClick)="navigatePreview(1)"
+                    ></p-button>
+                </div>
+
+                <div class="viewer-tools">
+                    <ng-container *ngIf="slip.isImage">
+                        <span class="zoom-label">{{ imageZoom * 100 | number: '1.0-0' }}%</span>
+                        <p-button icon="pi pi-search-minus" severity="secondary" [outlined]="true" size="small" [disabled]="imageZoom <= 0.75" (onClick)="zoomOut()" pTooltip="Zoom Out"></p-button>
+                        <p-button icon="pi pi-search-plus" severity="secondary" [outlined]="true" size="small" [disabled]="imageZoom >= 4" (onClick)="zoomIn()" pTooltip="Zoom In"></p-button>
+                        <p-button icon="pi pi-replay" severity="secondary" [outlined]="true" size="small" (onClick)="rotateImage()" pTooltip="Rotate 90°"></p-button>
+                        <p-button icon="pi pi-refresh" severity="secondary" [outlined]="true" size="small" (onClick)="resetViewer()" pTooltip="Reset View"></p-button>
+                    </ng-container>
+                    <p-button *ngIf="slip.hasSlip" label="Download" icon="pi pi-download" severity="secondary" [outlined]="true" size="small" (onClick)="downloadSlip(slip)"></p-button>
+                </div>
+            </div>
+
+            <!-- Viewer Canvas -->
+            <div class="viewer-canvas">
+                <ng-container *ngIf="slip.hasSlip; else noSlipCanvas">
+                    <div *ngIf="slip.isImage && slip.imageSrc" class="viewer-img-scroll">
+                        <img
+                            [src]="slip.imageSrc"
+                            alt="Uploaded Payment Slip"
+                            class="viewer-img"
+                            [style.transform]="'scale(' + imageZoom + ') rotate(' + imageRotation + 'deg)'"
+                        />
+                    </div>
+                    <iframe *ngIf="slip.isPdf && slip.pdfSrc" [src]="slip.pdfSrc" class="viewer-pdf" title="Uploaded Payment Slip PDF"></iframe>
+                </ng-container>
+                <ng-template #noSlipCanvas>
+                    <div class="viewer-empty">
+                        <i class="pi pi-exclamation-circle text-3xl text-amber-500 mb-2"></i>
+                        <p class="m-0 font-semibold text-slate-700">No payment slip was uploaded for this request.</p>
+                    </div>
+                </ng-template>
+            </div>
+        </ng-container>
+
+        <ng-template pTemplate="footer">
+            <div *ngIf="selectedSlip as slip" class="dialog-footer">
+                <p-button label="Open Certificate" icon="pi pi-external-link" severity="secondary" [outlined]="true" (onClick)="openCertificate(slip)"></p-button>
+                <div class="flex items-center gap-2">
+                    <p-button *ngIf="slip.status === 'Pending'" label="Reject" icon="pi pi-times" severity="danger" [outlined]="true" [disabled]="actionBusy" (onClick)="rejectSlipPayment(slip)"></p-button>
+                    <p-button *ngIf="slip.status === 'Pending'" label="Confirm Payment (Rs. 500)" icon="pi pi-check" severity="success" [loading]="actionBusy" (onClick)="confirmSlipPayment(slip)"></p-button>
+                    <p-button label="Close" severity="secondary" [text]="true" (onClick)="closePreview()"></p-button>
+                </div>
+            </div>
+        </ng-template>
+    </p-dialog>
+</section>

@@ -92,6 +92,12 @@ export class AppMenu {
                     routerLink: ['/uikit/admin/certificate-requests']
                 },
                 {
+                    label: 'Payment Slips',
+                    icon: 'pi pi-fw pi-receipt',
+                    data: { roles: ['Admin', 'User'] },
+                    routerLink: ['/uikit/admin/payment-slips']
+                },
+                {
                     label: 'Report',
                     icon: 'pi pi-fw pi-chart-bar',
                     data: { roles: ['Admin', 'User'] },
