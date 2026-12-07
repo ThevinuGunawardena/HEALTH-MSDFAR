@@ -165,7 +165,7 @@ export class MyCertificateComponent implements OnInit {
 
             signatoryUserId: [null, Validators.required],
             signatoryName: [''],
-            qualification: ['QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY), M.Sc.(FOOD SCI & TEC)(SRI LANKA).'],
+            qualification: [''],
 
             // ── Quality Certificate Fields ──
             documentReferenceNo: [''],
@@ -1075,7 +1075,7 @@ export class MyCertificateComponent implements OnInit {
         const user = this.users.find((u) => u.id === userId);
         this.selectedUserQualification = user?.qualification || null;
         if (user) {
-            const qual = user.qualification || 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY), M.Sc.(FOOD SCI & TEC)(SRI LANKA).';
+            const qual = user.qualification || '';
             this.form.patchValue({
                 signatoryName: user.name,
                 qualification: qual

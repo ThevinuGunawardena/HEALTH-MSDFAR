@@ -124,7 +124,7 @@ export class BrCertificateComponent implements OnInit {
             dateOfIssue: [new Date()],
             officialStamp: [''],
             signatoryName: [''],
-            qualification: ['AUTHORIZED FISH INSPECTION OFFICER'],
+            qualification: [''],
             modeloConformeCircularNo: ['CIRCULAR NO. 442/2026'],
             sanitaryCertification: [''],
             signatoryUserId: [null, Validators.required]

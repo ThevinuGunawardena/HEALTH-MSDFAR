@@ -232,8 +232,8 @@ export class RuCertificateComponent implements OnInit {
             officialStamp: [''],
             officialSignature: [''],
             signatoryUserId: [null, Validators.required],
-            signatoryName: ['H.M.U. BANDARA'],
-            qualification: ['QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY), M.Sc.(FOOD SCI & TEC)(SRI LANKA).'],
+            signatoryName: [''],
+            qualification: [''],
 
             // Attachment details
             dateOfAttachment: [new Date('2026-08-22')],

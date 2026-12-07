@@ -816,11 +816,13 @@
                                             <div>
                                                 <div class="nz-field-row">
                                                     <span class="nz-field-label">Name:</span>
-                                                    <span class="font-bold text-xs uppercase">{{ form.get('signatoryName')?.value || 'I.M.W.D. ABEYSOORIYA' }}</span>
+                                                    <input pInputText formControlName="signatoryName" class="nz-input flex-1 font-bold text-xs uppercase print-hide" placeholder="Enter Officer Name" />
+                                                    <span class="font-bold text-xs uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
                                                 </div>
                                                 <div class="nz-field-col mt-1">
                                                     <span class="nz-field-label">Designation:</span>
-                                                    <span class="text-xs uppercase font-medium whitespace-pre-line">{{ form.get('qualification')?.value || 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY),M.Sc.(FOOD SCI & TEC)(SRI LANKA)\nPgDBM(BUSINESS MANAGEMENT)(SRI LANKA).' }}</span>
+                                                    <textarea pTextarea formControlName="qualification" rows="2" class="nz-input w-full text-xs uppercase print-hide" placeholder="Enter Designation / Qualification"></textarea>
+                                                    <span class="text-xs uppercase font-medium whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</span>
                                                 </div>
                                                 <div class="print-hide mt-1" *ngIf="shouldShowSignatorySelect">
                                                     <p-select

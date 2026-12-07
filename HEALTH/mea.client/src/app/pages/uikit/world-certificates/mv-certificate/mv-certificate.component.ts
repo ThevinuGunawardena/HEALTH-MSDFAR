@@ -141,14 +141,14 @@ export class MvCertificateComponent implements OnInit {
             dispatchedFrom: ['COLOMBO – SRI LANKA'],
             dispatchedTo: ['Male Velana International Airport, Maldives'],
             dispatchTransport: ['BY AIR FREIGHT'],
-            designation: ['QUALITY CONTROL OFFICER (GRADE II)'],
+            designation: [''],
 
             // Shared Signatory Fields
-            certifyingOfficerName: ['H.M.U. BANDARA'],
+            certifyingOfficerName: [''],
             certifyingOfficerDate: [new Date('2026-08-25')],
             signatoryUserId: [null, Validators.required],
-            signatoryName: ['H.M.U. BANDARA'],
-            qualification: ['QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY), M.Sc.(FOOD SCI & TEC)(SRI LANKA).'],
+            signatoryName: [''],
+            qualification: [''],
             companyRegistrationNo: [''],
             officialStamp: [''],
             officialSignature: [''],
@@ -519,7 +519,7 @@ export class MvCertificateComponent implements OnInit {
                     dispatchedFrom: data.placeOfLoading || 'COLOMBO - SRI LANKA',
                     dispatchedTo: data.pointsOfEntry || 'Velana International Airport - MALDIVES',
                     dispatchTransport: data.meansOfTransport || 'BY AIR FREIGHT',
-                    designation: 'QUALITY CONTROL OFFICER (GRADE II)',
+                    designation: (data as any).designation || '',
                     officialStamp: data.officialStamp || '',
                     officialSignature: data.officialSignature || ''
                 });

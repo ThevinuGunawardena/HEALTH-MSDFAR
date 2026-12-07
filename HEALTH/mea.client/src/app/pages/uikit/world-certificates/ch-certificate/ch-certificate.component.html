@@ -395,8 +395,10 @@
                                         ></p-select>
                                     </div>
                                     <div class="sig-details text-center">
-                                        <div class="sig-name font-bold">{{ form.get('signatoryName')?.value }}</div>
-                                        <div class="sig-qual text-xs">{{ form.get('qualification')?.value }}</div>
+                                        <input pInputText formControlName="signatoryName" class="w-full text-center font-bold text-xs print-hide mb-1" placeholder="Enter Officer Name" />
+                                        <textarea formControlName="qualification" rows="2" class="w-full text-center text-xs border border-slate-300 rounded px-1.5 py-1 print-hide" placeholder="Enter Designation / Qualification"></textarea>
+                                        <div class="sig-name font-bold print-show">{{ form.get('signatoryName')?.value }}</div>
+                                        <div class="sig-qual text-xs whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</div>
                                     </div>
                                 </div>
                             </td>
@@ -838,8 +840,10 @@
                                         ></p-select>
                                     </div>
                                     <div class="sig-details text-center">
-                                        <div class="sig-name font-bold">{{ form.get('signatoryName')?.value }}</div>
-                                        <div class="sig-qual text-xs">{{ form.get('qualification')?.value }}</div>
+                                        <input pInputText formControlName="signatoryName" class="w-full text-center font-bold text-xs print-hide mb-1" placeholder="Enter Officer Name" />
+                                        <textarea formControlName="qualification" rows="2" class="w-full text-center text-xs border border-slate-300 rounded px-1.5 py-1 print-hide" placeholder="Enter Designation / Qualification"></textarea>
+                                        <div class="sig-name font-bold print-show">{{ form.get('signatoryName')?.value }}</div>
+                                        <div class="sig-qual text-xs whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</div>
                                     </div>
                                 </div>
                             </td>
@@ -1090,8 +1094,10 @@
                                         ></p-select>
                                     </div>
                                     <div class="sig-details text-center">
-                                        <div class="sig-name font-bold">{{ form.get('signatoryName')?.value }}</div>
-                                        <div class="sig-qual text-xs">{{ form.get('qualification')?.value }}</div>
+                                        <input pInputText formControlName="signatoryName" class="w-full text-center font-bold text-xs print-hide mb-1" placeholder="Enter Officer Name" />
+                                        <textarea formControlName="qualification" rows="2" class="w-full text-center text-xs border border-slate-300 rounded px-1.5 py-1 print-hide" placeholder="Enter Designation / Qualification"></textarea>
+                                        <div class="sig-name font-bold print-show">{{ form.get('signatoryName')?.value }}</div>
+                                        <div class="sig-qual text-xs whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</div>
                                     </div>
                                 </div>
                             </td>

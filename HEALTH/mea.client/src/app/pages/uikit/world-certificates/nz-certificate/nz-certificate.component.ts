@@ -217,8 +217,8 @@ export class NzCertificateComponent implements OnInit {
             officialStamp: [''],
             officialSignature: [''],
             signatoryUserId: [null, Validators.required],
-            signatoryName: ['I.M.W.D. ABEYSOORIYA'],
-            qualification: ['QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY),M.Sc.(FOOD SCI & TEC)(SRI LANKA)\nPgDBM(BUSINESS MANAGEMENT)(SRI LANKA).'],
+            signatoryName: [''],
+            qualification: [''],
             signatureDate: [new Date()],
             certificateType: ['fish'],
             products: this.products

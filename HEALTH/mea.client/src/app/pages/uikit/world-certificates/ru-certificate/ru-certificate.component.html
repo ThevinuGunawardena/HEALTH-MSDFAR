@@ -381,8 +381,16 @@
                                             <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                                         </div>
 
-                                        <div class="text-left text-xs uppercase mt-2">Name: {{ form.get('signatoryName')?.value || 'H.M.U. BANDARA' }}</div>
-                                        <div class="text-left text-xs whitespace-pre-line mt-0.5">Designation: {{ form.get('qualification')?.value || 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY), M.Sc.(FOOD SCI & TEC)(SRI LANKA).' }}</div>
+                                        <div class="text-left text-xs uppercase mt-2 flex items-center gap-1.5">
+                                            <span class="font-bold whitespace-nowrap">Name:</span>
+                                            <input pInputText formControlName="signatoryName" class="ru-input flex-1 text-xs uppercase print-hide" placeholder="Enter Officer Name" />
+                                            <span class="print-show">{{ form.get('signatoryName')?.value }}</span>
+                                        </div>
+                                        <div class="text-left text-xs mt-1 flex items-start gap-1.5">
+                                            <span class="font-bold whitespace-nowrap">Designation:</span>
+                                            <textarea pTextarea formControlName="qualification" rows="2" class="ru-input flex-1 text-xs print-hide" placeholder="Enter Designation / Qualification"></textarea>
+                                            <span class="whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

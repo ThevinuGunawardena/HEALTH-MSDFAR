@@ -221,7 +221,7 @@ export class UaCertificateComponent implements OnInit {
             officialSignature: [''],
             signatoryUserId: [null, Validators.required],
             signatoryName: ['K.H.D GUNARATHNA'],
-            qualification: ['QUALITY CONTROL OFFICER (GRADE II)\nB.Sc. (FOOD SCI. & TECH.) SP. (SRI LANKA).'],
+            qualification: [''],
             certifiedDate: [new Date('2025-03-19')]
         });
 
@@ -661,7 +661,7 @@ export class UaCertificateComponent implements OnInit {
         if (selected) {
             this.pendingSignatoryUserId = selected.id;
             this.pendingSignatoryUserEmail = selected.email;
-            this.selectedUserQualification = selected.qualification || 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc. (FOOD SCI. & TECH.) SP. (SRI LANKA).';
+            this.selectedUserQualification = selected.qualification || '';
             this.showPasswordDialog = true;
         }
     }
@@ -671,7 +671,7 @@ export class UaCertificateComponent implements OnInit {
             this.form.patchValue({
                 signatoryUserId: this.pendingSignatoryUserId,
                 signatoryName: officerName,
-                qualification: this.selectedUserQualification || 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc. (FOOD SCI. & TECH.) SP. (SRI LANKA).'
+                qualification: this.selectedUserQualification || ''
             });
             this.previousSignatoryUserId = this.pendingSignatoryUserId;
         }

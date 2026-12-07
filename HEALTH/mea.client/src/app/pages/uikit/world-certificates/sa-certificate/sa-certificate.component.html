@@ -263,9 +263,20 @@
                     <div class="sa-sig-box" style="min-height: 110px; border: 1px dashed #94a3b8; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
                         <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                     </div>
-                    <div class="text-xs pt-1"><span class="font-bold">Name:</span> <span class="font-bold uppercase">{{ form.get('signatoryName')?.value || 'H.M.U. BANDARA' }}</span></div>
-                    <div class="text-xs"><span class="font-bold">Designation:</span> <span class="font-bold uppercase">{{ form.get('designation')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span></div>
-                    <div *ngIf="form.get('qualification')?.value" class="text-3xs uppercase text-slate-700 whitespace-pre-line">{{ form.get('qualification')?.value }}</div>
+                    <div class="text-xs pt-1 flex items-center gap-1.5">
+                        <span class="font-bold whitespace-nowrap">Name:</span>
+                        <input pInputText formControlName="signatoryName" class="sa-line-input uppercase font-bold print-hide" placeholder="Enter Officer Name" />
+                        <span class="font-bold uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
+                    </div>
+                    <div class="text-xs flex items-center gap-1.5">
+                        <span class="font-bold whitespace-nowrap">Designation:</span>
+                        <input pInputText formControlName="designation" class="sa-line-input uppercase font-bold print-hide" placeholder="Enter Designation" />
+                        <span class="font-bold uppercase print-show">{{ form.get('designation')?.value }}</span>
+                    </div>
+                    <div class="text-3xs">
+                        <input pInputText formControlName="qualification" class="sa-line-input uppercase text-3xs print-hide" placeholder="Qualification (optional)" />
+                        <span *ngIf="form.get('qualification')?.value" class="uppercase text-slate-700 whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</span>
+                    </div>
                 </div>
             </div>
 
@@ -481,9 +492,20 @@
                     <div class="sa-sig-box" style="min-height: 110px; border: 1px dashed #94a3b8; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
                         <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                     </div>
-                    <div class="text-xs pt-1"><span class="font-bold">Name:</span> <span class="font-bold uppercase">{{ form.get('signatoryName')?.value || 'H.M.U. BANDARA' }}</span></div>
-                    <div class="text-xs"><span class="font-bold">Designation:</span> <span class="font-bold uppercase">{{ form.get('designation')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span></div>
-                    <div *ngIf="form.get('qualification')?.value" class="text-3xs uppercase text-slate-700 whitespace-pre-line">{{ form.get('qualification')?.value }}</div>
+                    <div class="text-xs pt-1 flex items-center gap-1.5">
+                        <span class="font-bold whitespace-nowrap">Name:</span>
+                        <input pInputText formControlName="signatoryName" class="sa-line-input uppercase font-bold print-hide" placeholder="Enter Officer Name" />
+                        <span class="font-bold uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
+                    </div>
+                    <div class="text-xs flex items-center gap-1.5">
+                        <span class="font-bold whitespace-nowrap">Designation:</span>
+                        <input pInputText formControlName="designation" class="sa-line-input uppercase font-bold print-hide" placeholder="Enter Designation" />
+                        <span class="font-bold uppercase print-show">{{ form.get('designation')?.value }}</span>
+                    </div>
+                    <div class="text-3xs">
+                        <input pInputText formControlName="qualification" class="sa-line-input uppercase text-3xs print-hide" placeholder="Qualification (optional)" />
+                        <span *ngIf="form.get('qualification')?.value" class="uppercase text-slate-700 whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</span>
+                    </div>
                 </div>
             </div>
 
@@ -687,9 +709,20 @@
                                     <div class="sa-sig-box" style="min-height: 110px; border: 1px dashed #94a3b8; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
                                         <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                                     </div>
-                                    <div class="pt-1"><span class="font-bold">Official Inspector:</span> <span class="font-bold uppercase">{{ form.get('signatoryName')?.value || 'H.M.U. BANDARA' }}</span></div>
-                                    <div><span class="font-bold">Designation:</span> <span class="font-bold uppercase">{{ form.get('designation')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span></div>
-                                    <div *ngIf="form.get('qualification')?.value" class="text-3xs text-slate-600 whitespace-pre-line">{{ form.get('qualification')?.value }}</div>
+                                    <div class="pt-1 flex items-center gap-1.5">
+                                        <span class="font-bold whitespace-nowrap">Official Inspector:</span>
+                                        <input pInputText formControlName="signatoryName" class="sa-line-input uppercase font-bold print-hide" placeholder="Enter Officer Name" />
+                                        <span class="font-bold uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-bold whitespace-nowrap">Designation:</span>
+                                        <input pInputText formControlName="designation" class="sa-line-input uppercase font-bold print-hide" placeholder="Enter Designation" />
+                                        <span class="font-bold uppercase print-show">{{ form.get('designation')?.value }}</span>
+                                    </div>
+                                    <div>
+                                        <input pInputText formControlName="qualification" class="sa-line-input text-3xs print-hide" placeholder="Qualification (optional)" />
+                                        <span *ngIf="form.get('qualification')?.value" class="text-3xs text-slate-600 whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</span>
+                                    </div>
                                     <div class="flex items-center gap-2 pt-0.5">
                                         <span class="font-bold">Date:</span>
                                         <span class="font-bold">{{ form.get('date')?.value | date: 'dd/MM/yyyy' }}</span>
@@ -821,8 +854,16 @@
                     <div class="sa-sig-box" style="min-height: 110px; border: 1px dashed #94a3b8; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
                         <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                     </div>
-                    <div class="text-xs pt-1"><span class="font-bold">Name:</span> <span class="font-bold uppercase">{{ form.get('signatoryName')?.value || 'H.M.U. BANDARA' }}</span></div>
-                    <div class="text-xs"><span class="font-bold">Designation:</span> <span class="font-bold uppercase">{{ form.get('designation')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span></div>
+                    <div class="text-xs pt-1 flex items-center gap-1.5">
+                        <span class="font-bold whitespace-nowrap">Name:</span>
+                        <input pInputText formControlName="signatoryName" class="sa-line-input uppercase font-bold print-hide" placeholder="Enter Officer Name" />
+                        <span class="font-bold uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
+                    </div>
+                    <div class="text-xs flex items-center gap-1.5">
+                        <span class="font-bold whitespace-nowrap">Designation:</span>
+                        <input pInputText formControlName="designation" class="sa-line-input uppercase font-bold print-hide" placeholder="Enter Designation" />
+                        <span class="font-bold uppercase print-show">{{ form.get('designation')?.value }}</span>
+                    </div>
                     <div class="text-xs"><span class="font-bold">Date:</span> <span>{{ form.get('date')?.value | date: 'dd/MM/yyyy' }}</span></div>
                 </div>
             </div>

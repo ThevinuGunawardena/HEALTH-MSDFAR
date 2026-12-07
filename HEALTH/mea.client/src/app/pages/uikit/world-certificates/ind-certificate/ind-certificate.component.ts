@@ -181,7 +181,7 @@ export class IndCertificateComponent implements OnInit {
             attestationDate: [new Date()],
 
             signatoryName: [''],
-            qualification: ['QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY),M.Sc.(FOOD SCI & TEC)(SRI LANKA)\nPgDBM(BUSINESS MANAGEMENT)(SRI LANKA).'],
+            qualification: [''],
             authorizedOfficialDate: [new Date()],
             authorizedOfficialSignature: [''],
             officialStamp: [''],
@@ -491,7 +491,7 @@ export class IndCertificateComponent implements OnInit {
         if (selected) {
             this.pendingSignatoryUserId = selected.id;
             this.pendingSignatoryUserEmail = selected.email;
-            this.selectedUserQualification = selected.qualification || 'QUALITY CONTROL OFFICER (GRADE II)';
+            this.selectedUserQualification = selected.qualification || '';
             this.showPasswordDialog = true;
         }
     }
@@ -501,7 +501,7 @@ export class IndCertificateComponent implements OnInit {
             this.form.patchValue({
                 signatoryUserId: this.pendingSignatoryUserId,
                 signatoryName: officerName,
-                qualification: this.selectedUserQualification || 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY),M.Sc.(FOOD SCI & TEC)(SRI LANKA)\nPgDBM(BUSINESS MANAGEMENT)(SRI LANKA).'
+                qualification: this.selectedUserQualification || ''
             });
             this.previousSignatoryUserId = this.pendingSignatoryUserId;
         }

@@ -172,7 +172,7 @@ export class IdCertificateComponent implements OnInit {
             additionalInformation: [''],
 
             certifiedName: [''],
-            certifiedPosition: ['AUTHORIZED FISH INSPECTION OFFICER'],
+            certifiedPosition: [''],
             certifiedIssuedAt: ['COLOMBO, SRI LANKA'],
             certifiedDate: [new Date()],
             certifiedPhone: ['+94 (0) 11 2446183'],
@@ -181,7 +181,7 @@ export class IdCertificateComponent implements OnInit {
             certifiedAddress: ['NEW SECRETARIAT, MALIGAWATTA, COLOMBO 10, SRI LANKA.'],
 
             signatoryName: [''],
-            qualification: ['AUTHORIZED FISH INSPECTION OFFICER'],
+            qualification: [''],
             signatoryUserId: [null, Validators.required]
         });
     }
@@ -419,7 +419,7 @@ export class IdCertificateComponent implements OnInit {
                     attestClauseE: data.attestClauseE,
                     additionalInformation: data.additionalInformation,
                     certifiedName: data.signatoryName || '',
-                    certifiedPosition: data.certifiedPosition || data.qualification || 'AUTHORIZED FISH INSPECTION OFFICER',
+                    certifiedPosition: data.certifiedPosition || data.qualification || '',
                     certifiedIssuedAt: data.certifiedIssuedAt || 'COLOMBO, SRI LANKA',
                     certifiedDate: data.certifiedDate ? new Date(data.certifiedDate) : new Date(),
                     certifiedPhone: data.certifiedPhone || '+94 (0) 11 2446183',
@@ -428,7 +428,7 @@ export class IdCertificateComponent implements OnInit {
                     certifiedAddress: data.certifiedAddress || 'NEW SECRETARIAT, MALIGAWATTA, COLOMBO 10, SRI LANKA.',
                     signatoryUserId: data.signatoryUserId,
                     signatoryName: data.signatoryName,
-                    qualification: data.qualification || 'AUTHORIZED FISH INSPECTION OFFICER'
+                    qualification: data.qualification || ''
                 });
                 if (data.products && data.products.length > 0) {
                     const arr = this.form.get('products') as FormArray;
@@ -675,7 +675,7 @@ export class IdCertificateComponent implements OnInit {
             this.form.patchValue({
                 signatoryName: user.name,
                 certifiedName: user.name,
-                qualification: user.qualification || 'AUTHORIZED FISH INSPECTION OFFICER'
+                qualification: user.qualification || ''
             });
         } else {
             this.form.patchValue({

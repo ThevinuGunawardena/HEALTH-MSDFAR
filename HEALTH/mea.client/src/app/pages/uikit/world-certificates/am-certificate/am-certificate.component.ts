@@ -164,7 +164,7 @@ export class AmCertificateComponent implements OnInit {
             placeOfIssue: ['COLOMBO, SRI LANKA'],
             dateOfIssue: [new Date()],
             signatoryName: [''],
-            qualification: ['QUALITY CONTROL OFFICER (GRADE II)'],
+            qualification: [''],
 
             dateOfAttachment: [new Date()],
             identificationMarksAttachment: ['DFAR/FPE/98/07'],
@@ -220,7 +220,7 @@ export class AmCertificateComponent implements OnInit {
         if (user) {
             this.form.patchValue({
                 signatoryName: user.name,
-                qualification: user.qualification || 'QUALITY CONTROL OFFICER (GRADE II)'
+                qualification: user.qualification || ''
             });
         }
     }
@@ -256,7 +256,7 @@ export class AmCertificateComponent implements OnInit {
             this.selectedUserQualification = null;
             this.form.patchValue({
                 signatoryName: '',
-                qualification: 'QUALITY CONTROL OFFICER (GRADE II)'
+                qualification: ''
             });
         }
     }
@@ -269,12 +269,12 @@ export class AmCertificateComponent implements OnInit {
                     return;
                 }
                 const certNo = (this.refNumber && this.refNumber !== 'N/A' ? this.refNumber : '') ||
-                               (this.route.snapshot.queryParams['ref'] && this.route.snapshot.queryParams['ref'] !== 'N/A' ? this.route.snapshot.queryParams['ref'] : '') ||
-                               (data.referenceNumber && data.referenceNumber !== 'N/A' ? data.referenceNumber : '') ||
-                               (data.certificateNo?.startsWith('HC-') || data.certificateNo?.startsWith('*') ? data.certificateNo : '') ||
-                               (data.certRefNumber?.startsWith('HC-') || data.certRefNumber?.startsWith('*') ? data.certRefNumber : '') ||
-                               (data.certificateNo && !['ffff', 'FFFF', 'Draft', 'SX 2008'].includes(data.certificateNo.trim()) ? data.certificateNo : '') ||
-                               this.refNumber || '';
+                    (this.route.snapshot.queryParams['ref'] && this.route.snapshot.queryParams['ref'] !== 'N/A' ? this.route.snapshot.queryParams['ref'] : '') ||
+                    (data.referenceNumber && data.referenceNumber !== 'N/A' ? data.referenceNumber : '') ||
+                    (data.certificateNo?.startsWith('HC-') || data.certificateNo?.startsWith('*') ? data.certificateNo : '') ||
+                    (data.certRefNumber?.startsWith('HC-') || data.certRefNumber?.startsWith('*') ? data.certRefNumber : '') ||
+                    (data.certificateNo && !['ffff', 'FFFF', 'Draft', 'SX 2008'].includes(data.certificateNo.trim()) ? data.certificateNo : '') ||
+                    this.refNumber || '';
                 this.form.patchValue({
                     consignorName: data.consignorName,
                     consignorAddress: data.consignorAddress,
@@ -311,7 +311,7 @@ export class AmCertificateComponent implements OnInit {
                     dateOfIssue: data.dateOfIssue ? new Date(data.dateOfIssue) : new Date(),
                     signatoryUserId: data.signatoryUserId,
                     signatoryName: data.signatoryName,
-                    qualification: data.qualification || 'QUALITY CONTROL OFFICER (GRADE II)',
+                    qualification: data.qualification || '',
                     dateOfAttachment: data.dateOfAttachment ? new Date(data.dateOfAttachment) : new Date(),
                     identificationMarksAttachment: data.identificationMarksAttachment || data.identificationMarks || 'DFAR/FPE/98/07'
                 });
@@ -375,12 +375,12 @@ export class AmCertificateComponent implements OnInit {
 
         const defaultRegNo = data.approvalNo || 'DFAR/FPE/98/07';
         const certNo = (this.refNumber && this.refNumber !== 'N/A' ? this.refNumber : '') ||
-                       (this.route.snapshot.queryParams['ref'] && this.route.snapshot.queryParams['ref'] !== 'N/A' ? this.route.snapshot.queryParams['ref'] : '') ||
-                       (data.referenceNumber && data.referenceNumber !== 'N/A' ? data.referenceNumber : '') ||
-                       (data.healthCertNo?.startsWith('HC-') || data.healthCertNo?.startsWith('*') ? data.healthCertNo : '') ||
-                       (data.newHC?.startsWith('HC-') || data.newHC?.startsWith('*') ? data.newHC : '') ||
-                       (data.healthCertNo && !['ffff', 'FFFF', 'none', 'null'].includes(data.healthCertNo.trim()) ? data.healthCertNo : '') ||
-                       this.refNumber || '';
+            (this.route.snapshot.queryParams['ref'] && this.route.snapshot.queryParams['ref'] !== 'N/A' ? this.route.snapshot.queryParams['ref'] : '') ||
+            (data.referenceNumber && data.referenceNumber !== 'N/A' ? data.referenceNumber : '') ||
+            (data.healthCertNo?.startsWith('HC-') || data.healthCertNo?.startsWith('*') ? data.healthCertNo : '') ||
+            (data.newHC?.startsWith('HC-') || data.newHC?.startsWith('*') ? data.newHC : '') ||
+            (data.healthCertNo && !['ffff', 'FFFF', 'none', 'null'].includes(data.healthCertNo.trim()) ? data.healthCertNo : '') ||
+            this.refNumber || '';
 
         this.form.patchValue({
             consignorName: data.consignorName || '',
@@ -425,7 +425,7 @@ export class AmCertificateComponent implements OnInit {
             dateOfIssue: new Date(),
             dateOfAttachment: new Date(),
             identificationMarksAttachment: defaultRegNo,
-            qualification: 'QUALITY CONTROL OFFICER (GRADE II)'
+            qualification: ''
         });
 
         // Initialize default preExportCertificates row
@@ -447,13 +447,13 @@ export class AmCertificateComponent implements OnInit {
         const mappedProducts = Array.isArray(products) && products.length > 0
             ? products
             : [
-                  {
-                      descCommon: data.descCommon,
-                      descScientific: data.descScientific,
-                      numPackages: data.numPackages,
-                      netWeight: data.netWeight
-                  }
-              ];
+                {
+                    descCommon: data.descCommon,
+                    descScientific: data.descScientific,
+                    numPackages: data.numPackages,
+                    netWeight: data.netWeight
+                }
+            ];
 
         const attachmentArray = this.attachments;
         while (attachmentArray.length) {
@@ -672,7 +672,7 @@ export class AmCertificateComponent implements OnInit {
                                 submitted.push(this.requestId);
                                 localStorage.setItem('dfar_submitted_requests', JSON.stringify(submitted));
                             }
-                        } catch {}
+                        } catch { }
                     }
                     setTimeout(() => this.goBack(), 1500);
                 },
@@ -704,7 +704,7 @@ export class AmCertificateComponent implements OnInit {
                     }
                 }
             },
-            error: () => {}
+            error: () => { }
         });
     }
 

@@ -339,8 +339,9 @@
                             <div class="grid grid-cols-2 gap-3 mb-1">
                                 <div>
                                     <div class="flex items-center gap-1">
-                                        <span class="font-bold text-xs">Name:</span>
-                                        <span class="font-bold text-xs uppercase">{{ form.get('signatoryName')?.value || 'H.M.U. BANDARA' }}</span>
+                                        <span class="font-bold text-xs whitespace-nowrap">Name:</span>
+                                        <input pInputText formControlName="signatoryName" class="mv-input flex-1 font-bold text-xs uppercase print-hide" placeholder="Enter Officer Name" />
+                                        <span class="font-bold text-xs uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
                                     </div>
                                     <div *ngIf="!isCompany && !viewOnly" class="print-hide mt-1">
                                         <p-select
@@ -358,7 +359,8 @@
                                 <div>
                                     <div class="flex items-start gap-1">
                                         <span class="font-bold text-xs whitespace-nowrap">Official position:</span>
-                                        <div class="whitespace-pre-line text-3xs font-medium uppercase">{{ form.get('qualification')?.value || 'QUALITY CONTROL OFFICER (GRADE II)\nB.Sc.(BIOLOGY), M.Sc.(FOOD SCI & TEC)(SRI LANKA).' }}</div>
+                                        <textarea pTextarea formControlName="qualification" rows="2" class="mv-input flex-1 text-3xs font-medium uppercase print-hide" placeholder="Enter Official Position / Qualification"></textarea>
+                                        <div class="whitespace-pre-line text-3xs font-medium uppercase print-show">{{ form.get('qualification')?.value }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -564,15 +566,18 @@
                     <!-- Officer Credentials -->
                     <div class="mv-officer-info mt-1.5 space-y-0.5">
                         <div class="flex items-center gap-1">
-                            <span class="font-bold text-xs">Name:</span>
-                            <span class="font-bold text-xs uppercase">{{ form.get('signatoryName')?.value || 'H.M.U. BANDARA' }}</span>
+                            <span class="font-bold text-xs whitespace-nowrap">Name:</span>
+                            <input pInputText formControlName="signatoryName" class="mv-input flex-1 font-bold text-xs uppercase print-hide" placeholder="Enter Officer Name" />
+                            <span class="font-bold text-xs uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
                         </div>
-                        <div class="flex items-start gap-1">
+                        <div class="flex items-center gap-1">
                             <span class="font-bold text-xs whitespace-nowrap">Designation:</span>
-                            <span class="font-bold text-xs uppercase">{{ form.get('designation')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span>
+                            <input pInputText formControlName="designation" class="mv-input flex-1 font-bold text-xs uppercase print-hide" placeholder="Enter Designation" />
+                            <span class="font-bold text-xs uppercase print-show">{{ form.get('designation')?.value }}</span>
                         </div>
                         <div class="text-3xs uppercase font-medium leading-tight">
-                            {{ form.get('qualification')?.value || 'B.Sc.(BIOLOGY), M.Sc.(FOOD SCI & TEC)(SRI LANKA).' }}
+                            <input pInputText formControlName="qualification" class="mv-input w-full text-3xs uppercase print-hide" placeholder="Qualification (optional)" />
+                            <span *ngIf="form.get('qualification')?.value" class="print-show whitespace-pre-line">{{ form.get('qualification')?.value }}</span>
                         </div>
                     </div>
 

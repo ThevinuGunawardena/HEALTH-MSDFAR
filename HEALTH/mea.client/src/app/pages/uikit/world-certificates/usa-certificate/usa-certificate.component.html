@@ -253,15 +253,17 @@
                     <div class="usa-officer-info">
                         <div class="officer-row">
                             <span class="officer-label">Name:</span>
-                            <span class="officer-value uppercase-text">{{ form.get('signatoryName')?.value || 'P.I.LAKMINI FERNANDO' }}</span>
+                            <input pInputText formControlName="signatoryName" class="usa-line-input uppercase-text font-bold print-hide" placeholder="Enter Officer Name" />
+                            <span class="officer-value uppercase-text print-show">{{ form.get('signatoryName')?.value }}</span>
                         </div>
                         <div class="officer-row">
                             <span class="officer-label">Designation:</span>
-                            <input pInputText formControlName="designation" class="usa-line-input uppercase-text font-bold print-hide" placeholder="QUALITY CONTROL OFFICER (GRADE II)" />
-                            <span class="officer-value uppercase-text print-show">{{ form.get('designation')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span>
+                            <input pInputText formControlName="designation" class="usa-line-input uppercase-text font-bold print-hide" placeholder="Enter Designation" />
+                            <span class="officer-value uppercase-text print-show">{{ form.get('designation')?.value }}</span>
                         </div>
-                        <div class="officer-row" *ngIf="form.get('qualification')?.value">
-                            <span class="officer-value uppercase-text text-2xs">{{ form.get('qualification')?.value }}</span>
+                        <div class="officer-row">
+                            <input pInputText formControlName="qualification" class="usa-line-input uppercase-text text-2xs print-hide" placeholder="Qualification (optional)" />
+                            <span *ngIf="form.get('qualification')?.value" class="officer-value uppercase-text text-2xs print-show">{{ form.get('qualification')?.value }}</span>
                         </div>
                     </div>
                 </div>
@@ -495,15 +497,17 @@
                     <div class="usa-officer-info">
                         <div class="officer-row">
                             <span class="officer-label">Name:</span>
-                            <span class="officer-value uppercase-text">{{ form.get('signatoryName')?.value || 'OFFICIAL INSPECTOR' }}</span>
+                            <input pInputText formControlName="signatoryName" class="usa-line-input uppercase-text font-bold print-hide" placeholder="Enter Officer Name" />
+                            <span class="officer-value uppercase-text print-show">{{ form.get('signatoryName')?.value }}</span>
                         </div>
                         <div class="officer-row">
                             <span class="officer-label">Designation:</span>
-                            <input pInputText formControlName="designation" class="usa-line-input uppercase-text font-bold print-hide" placeholder="QUALITY CONTROL OFFICER (GRADE II)" />
-                            <span class="officer-value uppercase-text print-show">{{ form.get('designation')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span>
+                            <input pInputText formControlName="designation" class="usa-line-input uppercase-text font-bold print-hide" placeholder="Enter Designation" />
+                            <span class="officer-value uppercase-text print-show">{{ form.get('designation')?.value }}</span>
                         </div>
-                        <div class="officer-row" *ngIf="form.get('qualification')?.value">
-                            <span class="officer-value uppercase-text text-2xs">{{ form.get('qualification')?.value }}</span>
+                        <div class="officer-row">
+                            <input pInputText formControlName="qualification" class="usa-line-input uppercase-text text-2xs print-hide" placeholder="Qualification (optional)" />
+                            <span *ngIf="form.get('qualification')?.value" class="officer-value uppercase-text text-2xs print-show">{{ form.get('qualification')?.value }}</span>
                         </div>
                     </div>
                 </div>
@@ -646,8 +650,16 @@
                         <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                     </div>
 
-                    <div><span class="font-bold">Name:</span> <span class="font-bold uppercase">{{ form.get('signatoryName')?.value || 'P.I.LAKMINI FERNANDO' }}</span></div>
-                    <div><span class="font-bold">Designation:</span> <span class="font-bold uppercase">{{ form.get('designation')?.value || 'QUALITY CONTROL OFFICER (GRADE II)' }}</span></div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold whitespace-nowrap">Name:</span>
+                        <input pInputText formControlName="signatoryName" class="usa-line-input uppercase-text font-bold print-hide" placeholder="Enter Officer Name" />
+                        <span class="font-bold uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold whitespace-nowrap">Designation:</span>
+                        <input pInputText formControlName="designation" class="usa-line-input uppercase-text font-bold print-hide" placeholder="Enter Designation" />
+                        <span class="font-bold uppercase print-show">{{ form.get('designation')?.value }}</span>
+                    </div>
                     <div class="font-bold">Date: {{ form.get('date')?.value | date: 'dd/MM/yyyy' }}</div>
                 </div>
             </div>
@@ -777,13 +789,24 @@
                                 </div>
                             </div>
                             <div class="text-xs space-y-1">
-                                <div><span class="font-bold">Official Inspector:</span> <span class="font-bold uppercase">{{ form.get('signatoryName')?.value || 'OFFICIAL INSPECTOR' }}</span></div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold whitespace-nowrap">Official Inspector:</span>
+                                    <input pInputText formControlName="signatoryName" class="usa-line-input uppercase-text font-bold print-hide" placeholder="Enter Officer Name" />
+                                    <span class="font-bold uppercase print-show">{{ form.get('signatoryName')?.value }}</span>
+                                </div>
                                 <div><span class="font-bold">Signature:</span></div>
                                 <div class="usa-sig-box" style="min-height: 110px; border: 1px dashed #94a3b8; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
                                     <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                                 </div>
-                                <div><span class="font-bold">Designation:</span> <span class="font-bold uppercase">{{ form.get('designation')?.value }}</span></div>
-                                <div *ngIf="form.get('qualification')?.value" class="text-3xs">{{ form.get('qualification')?.value }}</div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold whitespace-nowrap">Designation:</span>
+                                    <input pInputText formControlName="designation" class="usa-line-input uppercase-text font-bold print-hide" placeholder="Enter Designation" />
+                                    <span class="font-bold uppercase print-show">{{ form.get('designation')?.value }}</span>
+                                </div>
+                                <div>
+                                    <input pInputText formControlName="qualification" class="usa-line-input text-3xs print-hide" placeholder="Qualification (optional)" />
+                                    <span *ngIf="form.get('qualification')?.value" class="text-3xs print-show">{{ form.get('qualification')?.value }}</span>
+                                </div>
                                 <div class="flex items-center gap-2 mt-1">
                                     <span class="font-bold">Date:</span>
                                     <span class="font-bold">{{ form.get('date')?.value | date: 'dd/MM/yyyy' }}</span>

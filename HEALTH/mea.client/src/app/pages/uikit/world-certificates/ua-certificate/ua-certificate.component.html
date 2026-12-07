@@ -703,8 +703,8 @@
                                     class="ua-rlbl">Дата/<br />Date:</span><span class="font-bold">{{
                                     form.get('certifiedDate')?.value | date: 'dd/MM/yyyy' }}</span></div>
                             <div class="ua-sub-row font-bold mt-1 text-xs"><span class="ua-rlbl">Прізвище (великими
-                                    літерами)/<br />Name (in capital letters):</span><span
-                                    class="font-bold uppercase">{{ form.get('signatoryName')?.value }}</span></div>
+                                    літерами)/<br />Name (in capital letters):</span><input pInputText formControlName="signatoryName" class="flex-1 text-xs font-bold uppercase print-hide" placeholder="Enter Officer Name" /><span
+                                    class="font-bold uppercase print-show">{{ form.get('signatoryName')?.value }}</span></div>
                             <div class="font-bold mt-2 text-xs mb-1">Печатка<sup>(5)</sup>/<br />Stamp<sup>(5)</sup>
                             </div>
                             <div class="ua-stamp-box"
@@ -720,8 +720,8 @@
                                     placeholder="Select Authorized Officer" (onChange)="onSignatoryChange($event.value)"
                                     styleClass="w-full text-xs" appendTo="body"></p-select>
                             </div>
-                            <div class="font-bold text-xs whitespace-pre-line mt-1">{{ form.get('qualification')?.value
-                                }}</div>
+                            <textarea formControlName="qualification" rows="2" class="w-full text-xs font-bold border border-slate-300 rounded px-1.5 py-0.5 mt-1 print-hide" placeholder="Enter Qualification and Title"></textarea>
+                            <div class="font-bold text-xs whitespace-pre-line mt-1 print-show">{{ form.get('qualification')?.value }}</div>
                             <div class="font-bold mt-2 text-xs mb-1">Підпис<sup>(5)</sup>/<br />Signature<sup>(5)</sup>
                             </div>
                             <div class="ua-sig-box"

@@ -404,24 +404,27 @@
                     <tr class="print-hide" *ngIf="!isCompany && !viewOnly">
                         <td class="br-td br-stamp-cell" style="width: 50%">
                             <div style="font-size: 9.5pt; font-weight: 600; width: 80px">Signatory:</div>
-                            <div style="flex: 1; margin-right: 20px">
+                            <div style="flex: 1; margin-right: 20px" class="space-y-1">
                                 <p-select
                                     [options]="userOptions"
                                     optionLabel="label"
                                     optionValue="value"
                                     formControlName="signatoryUserId"
                                     placeholder="Select User"
-                                    styleClass="signatory-select"
+                                    styleClass="signatory-select print-hide"
                                     [style]="{ width: '100%' }"
                                     (onChange)="onSignatoryChange($event.value)"
                                 >
                                 </p-select>
+                                <input pInputText formControlName="signatoryName" class="br-input font-bold print-hide" placeholder="Enter Officer Name" />
+                                <div class="font-bold print-show">{{ form.get('signatoryName')?.value }}</div>
                             </div>
                         </td>
                         <td class="br-td br-sig-cell">
                             <div style="font-size: 9.5pt; font-weight: 600; width: 100px">Qualification:</div>
-                            <div class="br-input" style="flex: 1; padding-top: 5px">
-                                {{ selectedUserQualification || '&nbsp;' }}
+                            <input pInputText formControlName="qualification" class="br-input print-hide" style="flex: 1;" placeholder="Enter Designation / Qualification" />
+                            <div class="br-input print-show" style="flex: 1; padding-top: 5px">
+                                {{ form.get('qualification')?.value || selectedUserQualification || '&nbsp;' }}
                             </div>
                         </td>
                     </tr>

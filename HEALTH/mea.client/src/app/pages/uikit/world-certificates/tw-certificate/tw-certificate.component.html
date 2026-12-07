@@ -386,8 +386,14 @@
                             <div class="tw-sig-box" style="min-height: 110px; border: 1px dashed #94a3b8; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
                                 <span class="text-3xs text-slate-400 italic print-hide">Official Signature Space</span>
                             </div>
-                            <div class="font-bold text-xs uppercase mt-2">{{ form.get('signatoryName')?.value }}</div>
-                            <div class="font-bold text-xs whitespace-pre-line mt-0.5">{{ form.get('qualification')?.value }}</div>
+                            <div class="font-bold text-xs uppercase mt-2">
+                                <input pInputText formControlName="signatoryName" class="w-full text-xs font-bold uppercase print-hide" placeholder="Enter Officer Name" />
+                                <span class="print-show">{{ form.get('signatoryName')?.value }}</span>
+                            </div>
+                            <div class="font-bold text-xs mt-1">
+                                <textarea formControlName="qualification" rows="2" class="w-full text-xs font-bold border border-slate-300 rounded px-1.5 py-0.5 print-hide" placeholder="Enter Designation / Qualification"></textarea>
+                                <span class="whitespace-pre-line print-show">{{ form.get('qualification')?.value }}</span>
+                            </div>
                         </td>
                     </tr>
                     <tr>
