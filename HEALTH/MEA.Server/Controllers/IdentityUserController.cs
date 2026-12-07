@@ -304,8 +304,8 @@ namespace MEA.Server.Controllers
                 }
                 catch (Exception)
                 {
-                    // Fallback when database is offline: proceed with validated SSO claims
-                    userId = isHealthAdmin ? "admin-1" : (principal.FindFirst("userId")?.Value ?? "sso-user");
+                    // Fallback when database is offline: keep company accounts strictly isolated per email
+                    userId = isHealthAdmin ? "admin-1" : (principal.FindFirst("userId")?.Value ?? $"sso-{email.Trim().ToLowerInvariant()}");
                 }
 
                 // Issue application session JWT

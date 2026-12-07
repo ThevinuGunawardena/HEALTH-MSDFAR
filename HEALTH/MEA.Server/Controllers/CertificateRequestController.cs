@@ -228,6 +228,9 @@ namespace MEA.Server.Controllers
             var req = await _certificateRequestRepository.GetByIdAsync(id);
             if (req == null) return NotFound(new { Message = "Certificate request not found." });
 
+            if (!IsOwnerOrPrivileged(req.CompanyUserId))
+                return Forbid();
+
             var euIso = CertificateRequestRepository.ResolveEuCountryIso(dto?.EuCountryCode);
             if (string.IsNullOrEmpty(euIso))
                 return BadRequest(new { Message = "Valid EU country code is required." });
@@ -287,6 +290,9 @@ namespace MEA.Server.Controllers
             var request = await _certificateRequestRepository.GetByIdAsync(id);
             if (request == null) return NotFound(new { Message = "Certificate request not found." });
 
+            if (!IsOwnerOrPrivileged(request.CompanyUserId))
+                return Forbid();
+
             var countryName = request.CountryId.HasValue ? (await _countryRepository.GetByIdAsync(request.CountryId.Value))?.Name : (request.CertificateType == CertificateType.EU ? CertificateRequestRepository.ResolveEuCountryDisplayName(request.ReferenceNumber) : null);
 
             var cancelsRef = request.CancelsAndReplacesRef;
@@ -333,7 +339,17 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetAllCertificateRequests()
         {
-            var requests = await _certificateRequestRepository.GetAllAsync();
+            IEnumerable<CertificateRequest> requests;
+            if (IsPrivilegedStaff())
+            {
+                requests = await _certificateRequestRepository.GetAllAsync();
+            }
+            else
+            {
+                var userId = GetUserId();
+                if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
+                requests = await _certificateRequestRepository.GetByUserIdAsync(userId);
+            }
             var requestIds = requests.Select(r => r.Id).ToList();
 
             var submittedIds = new HashSet<int>();
@@ -686,9 +702,15 @@ namespace MEA.Server.Controllers
             var requestIds = requests.Select(r => r.Id).ToList();
 
             var submittedIds = new HashSet<int>();
+            var vetSubmittedIds = new HashSet<int>();
             if (requestIds.Count > 0)
             {
-                var vetSubmitted = await _context.VetCertificateForms.AsNoTracking().Where(v => v.CertificateRequestId.HasValue && requestIds.Contains(v.CertificateRequestId.Value)).Select(v => v.CertificateRequestId!.Value).ToListAsync();
+                var vetSubmitted = await _context.VetCertificateForms
+                    .AsNoTracking()
+                    .Where(v => v.CertificateRequestId.HasValue && requestIds.Contains(v.CertificateRequestId.Value) && (string.IsNullOrEmpty(v.CompanyUserId) || v.CompanyUserId == userId))
+                    .Select(v => v.CertificateRequestId!.Value)
+                    .ToListAsync();
+                vetSubmittedIds.UnionWith(vetSubmitted);
                 submittedIds.UnionWith(vetSubmitted);
 
                 var amSubmitted = await _context.AmCertificates.AsNoTracking().Where(c => c.CertificateRequestId.HasValue && requestIds.Contains(c.CertificateRequestId.Value)).Select(c => c.CertificateRequestId!.Value).ToListAsync();
@@ -794,7 +816,8 @@ namespace MEA.Server.Controllers
                     r.ReplacedCertificateRequestId,
                     ExpiresAt = expiresAt,
                     IsExpired = isExpired,
-                    HasFormSubmitted = isSubmitted
+                    HasFormSubmitted = isSubmitted,
+                    HasVetForm = vetSubmittedIds.Contains(r.Id)
                 };
             }).ToList();
 
@@ -805,9 +828,27 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetVetCertificateFormByCertificateRequestId(int id)
         {
+            var userId = GetUserId();
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized();
+
+            var parentRequest = await _certificateRequestRepository.GetByIdAsync(id);
+            if (!IsPrivilegedStaff())
+            {
+                if (parentRequest == null || !string.Equals(parentRequest.CompanyUserId, userId, StringComparison.OrdinalIgnoreCase))
+                    return Forbid();
+            }
+
             var vetForm = await _vetCertificateFormRepository.GetByCertificateRequestIdAsync(id);
             if (vetForm == null)
                 return Ok(null);
+
+            if (!IsPrivilegedStaff() &&
+                !string.IsNullOrWhiteSpace(vetForm.CompanyUserId) &&
+                !string.Equals(vetForm.CompanyUserId, userId, StringComparison.OrdinalIgnoreCase))
+            {
+                return Forbid();
+            }
 
             var products = (vetForm.Products ?? new List<VetCertificateProduct>())
                 .OrderBy(p => p.ProductOrder)
@@ -1061,8 +1102,7 @@ namespace MEA.Server.Controllers
                 return NotFound(new { Message = "Attachment not found." });
             }
 
-            var isAdmin = User.IsInRole("Admin");
-            if (!isAdmin && !string.Equals(attachment.VetCertificateForm?.CompanyUserId, userId, StringComparison.OrdinalIgnoreCase))
+            if (!IsPrivilegedStaff() && !string.Equals(attachment.VetCertificateForm?.CompanyUserId, userId, StringComparison.OrdinalIgnoreCase))
             {
                 return Forbid();
             }
@@ -1093,8 +1133,7 @@ namespace MEA.Server.Controllers
                 return NotFound(new { Message = "Certificate request not found." });
             }
 
-            var isAdmin = User.IsInRole("Admin");
-            if (!isAdmin && !string.Equals(request.CompanyUserId, userId, StringComparison.OrdinalIgnoreCase))
+            if (!IsPrivilegedStaff() && !string.Equals(request.CompanyUserId, userId, StringComparison.OrdinalIgnoreCase))
             {
                 return Forbid();
             }
@@ -1146,6 +1185,9 @@ namespace MEA.Server.Controllers
             var originalReq = await _certificateRequestRepository.GetByIdAsync(id);
             if (originalReq == null)
                 return NotFound(new { Message = "Original certificate request not found." });
+
+            if (!IsOwnerOrPrivileged(originalReq.CompanyUserId))
+                return Forbid();
 
             var countryName = originalReq.CountryId.HasValue ? (await _countryRepository.GetByIdAsync(originalReq.CountryId.Value))?.Name : (originalReq.CertificateType == CertificateType.EU ? CertificateRequestRepository.ResolveEuCountryDisplayName(originalReq.ReferenceNumber) : null);
 
@@ -3417,6 +3459,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetAuCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.AuCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3428,6 +3471,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetAmCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.AmCertificates
                 .Include(c => c.PreExportCertificates)
                 .Include(c => c.Attachments)
@@ -3440,6 +3484,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetBrCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.BrCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3451,6 +3496,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetChCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.ChCertificates
                 .Include(c => c.Attachments)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3462,6 +3508,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetHkCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.HkCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3473,6 +3520,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetIdCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.IdCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3484,6 +3532,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetIndCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.IndCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3495,6 +3544,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetJpCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.JpCertificates
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
             if (cert == null) return Ok(null);
@@ -3505,6 +3555,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetKwCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.KwCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3516,6 +3567,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetMyCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.MyCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3527,6 +3579,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetNzCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.NzCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3538,6 +3591,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetRuCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.RuCertificates
                 .Include(c => c.PreExportCertificates)
                 .Include(c => c.Attachments)
@@ -3550,6 +3604,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetKzCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.KzCertificates
                 .Include(c => c.PreExportCertificates)
                 .Include(c => c.Attachments)
@@ -3562,6 +3617,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetMvCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.MvCertificates
                 .Include(c => c.Products)
                 .Include(c => c.ProductsSecond)
@@ -3575,6 +3631,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetTwCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.TwCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3586,6 +3643,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetUsaCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.UsaCertificates
                 .Include(c => c.ProductsAttachment)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3597,6 +3655,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetCaCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.CaCertificates
                 .Include(c => c.ProductsAttachment)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3608,6 +3667,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetSaCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.SaCertificates
                 .Include(c => c.ProductsAttachment)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3619,6 +3679,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetZaCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.ZaCertificates
                 .Include(c => c.ProductsAttachment)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3630,6 +3691,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetIlCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.IlCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3640,6 +3702,7 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetUaCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.UaCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
@@ -3651,11 +3714,32 @@ namespace MEA.Server.Controllers
         [Authorize(Roles = "Admin,User,Company")]
         public async Task<IActionResult> GetUkCertificateByRequestId(int requestId)
         {
+            if (!await CanAccessRequestAsync(requestId)) return Forbid();
             var cert = await _context.UkCertificates
                 .Include(c => c.Products)
                 .OrderByDescending(c => c.CreatedAt).FirstOrDefaultAsync(c => c.CertificateRequestId == requestId);
             if (cert == null) return Ok(null);
             return Ok(cert);
+        }
+
+        private bool IsPrivilegedStaff() =>
+            User.IsInRole("Admin") || User.IsInRole("User");
+
+        private bool IsOwnerOrPrivileged(string? ownerUserId)
+        {
+            if (IsPrivilegedStaff()) return true;
+            var userId = GetUserId();
+            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(ownerUserId))
+                return false;
+            return string.Equals(ownerUserId, userId, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private async Task<bool> CanAccessRequestAsync(int requestId)
+        {
+            if (IsPrivilegedStaff()) return true;
+            var userId = GetUserId();
+            if (string.IsNullOrWhiteSpace(userId)) return false;
+            return await _certificateRequestRepository.BelongsToUserAsync(requestId, userId);
         }
 
         private string? GetUserId() =>
