@@ -19,6 +19,9 @@ import { UserService, User } from '@/pages/service/user.service';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { CertificateRequestService, CreateMvCertificatePayload, MvCertificateView, VetFormFieldResponse } from 'src/app/pages/service/certificate-request.service';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-mv-certificate',
@@ -35,7 +38,7 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
         RadioButton,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './mv-certificate.component.html',
     styleUrls: ['./mv-certificate.component.css', '../certificate-print.css']
@@ -207,26 +210,28 @@ export class MvCertificateComponent implements OnInit {
     }
 
     get products(): FormArray {
-        return this.form.get('products') as FormArray;
+        return this.form?.get('products') as FormArray;
     }
 
     get productsSecond(): FormArray {
-        return this.form.get('productsSecond') as FormArray;
+        return this.form?.get('productsSecond') as FormArray;
     }
 
-    private createProductRow() {
+    private createProductRow(data?: { no?: string; natureOfCommodity?: string; species?: string }) {
+        const nextNo = data?.no ?? String((this.form ? this.products?.length ?? 0 : 0) + 1);
         return this.fb.group({
-            no: ['1'],
-            natureOfCommodity: [''],
-            species: [''],
+            no: [nextNo],
+            natureOfCommodity: [data?.natureOfCommodity || ''],
+            species: [data?.species || ''],
             purposeOfUse: ['FOR HUMAN CONSUMPTION']
         });
     }
 
-    private createProductRowSecond() {
+    private createProductRowSecond(data?: { no?: string; nameOfTheProduct?: string }) {
+        const nextNo = data?.no ?? String((this.form ? this.productsSecond?.length ?? 0 : 0) + 1);
         return this.fb.group({
-            no: ['1'],
-            nameOfTheProduct: [''],
+            no: [nextNo],
+            nameOfTheProduct: [data?.nameOfTheProduct || ''],
             lotIdentifier: [''],
             typeOfPackaging: [''],
             numberOfPackages: [''],
@@ -251,6 +256,38 @@ export class MvCertificateComponent implements OnInit {
     removeProductRowSecond(index: number): void {
         if (this.productsSecond.length > 1) {
             this.productsSecond.removeAt(index);
+        }
+    }
+
+    onSpeciesRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.products.at(index);
+        if (!row) return;
+        const patch: any = { species: species.scientificName };
+        if (!String(row.get('natureOfCommodity')?.value || '').trim()) {
+            patch.natureOfCommodity = species.hsCode ? `${species.commonName} (${species.hsCode})` : species.commonName;
+        }
+        row.patchValue(patch);
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const emptyRow = this.productsSecond.controls.find(
+            (ctrl) => !String(ctrl.get('nameOfTheProduct')?.value || '').trim()
+        );
+        if (emptyRow) {
+            emptyRow.patchValue({ nameOfTheProduct: formatted });
+        } else {
+            this.productsSecond.push(this.createProductRowSecond({ nameOfTheProduct: formatted }));
+        }
+
+        const emptySpecies = this.products.controls.find(
+            (ctrl) => !String(ctrl.get('species')?.value || '').trim()
+        );
+        if (emptySpecies) {
+            emptySpecies.patchValue({
+                species: species.scientificName,
+                natureOfCommodity: emptySpecies.get('natureOfCommodity')?.value || (species.hsCode ? `${species.commonName} (${species.hsCode})` : species.commonName)
+            });
         }
     }
 

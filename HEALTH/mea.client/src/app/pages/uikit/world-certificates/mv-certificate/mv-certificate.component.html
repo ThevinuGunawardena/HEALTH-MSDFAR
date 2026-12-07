@@ -246,25 +246,42 @@
                                         <th style="width: 45%;">Nature of the food, commodity code (HS code) where appropriate</th>
                                         <th style="width: 25%;">Species*</th>
                                         <th style="width: 25%;">Intended purpose</th>
-                                        <th class="print-hide" style="width: 24px;" *ngIf="!viewOnly"></th>
+                                        <th class="print-hide" style="width: 34px;" *ngIf="!viewOnly"></th>
                                     </tr>
                                 </thead>
                                 <tbody formArrayName="products">
                                     <tr *ngFor="let p of products.controls; let i = index" [formGroupName]="i">
                                         <td class="text-center font-bold">{{ i + 1 }}</td>
                                         <td><input pInputText formControlName="natureOfCommodity" class="mv-tinput font-bold" /></td>
-                                        <td><input pInputText formControlName="species" class="mv-tinput italic" /></td>
+                                        <td>
+                                            <app-fish-product-input
+                                                formControlName="species"
+                                                valueFormat="scientific"
+                                                inputClass="mv-tinput italic"
+                                                placeholder="Scientific name..."
+                                                (speciesSelected)="onSpeciesRowSelected(i, $event)"
+                                            ></app-fish-product-input>
+                                        </td>
                                         <td><input pInputText formControlName="purposeOfUse" class="mv-tinput font-bold uppercase" /></td>
                                         <td class="print-hide text-center" *ngIf="!viewOnly">
-                                            <button pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text" (click)="removeProductRow(i)" *ngIf="products.length > 1"></button>
+                                            <button pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text p-0 w-7 h-7" (click)="removeProductRow(i)" *ngIf="products.length > 1" title="Remove row"></button>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
 
-                            <div class="flex items-center justify-between mt-1 mb-1 px-1 print-hide" *ngIf="!viewOnly">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mt-1 mb-1 px-1 print-hide" *ngIf="!viewOnly">
                                 <span class="text-3xs font-bold text-slate-600">Product Packages Breakdown:</span>
-                                <p-button label="Add Product Item" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProductRowSecond()"></p-button>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <app-fish-species-picker
+                                        placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                        width="310px"
+                                        [compact]="true"
+                                        [resetOnSelect]="true"
+                                        (speciesSelected)="addFishFromCatalog($event)"
+                                    ></app-fish-species-picker>
+                                    <p-button label="Add Product Item" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProductRowSecond()"></p-button>
+                                </div>
                             </div>
 
                             <!-- Sub-table 2: Product Name, Lot, Packaging, Packages, Net weight -->
@@ -277,19 +294,25 @@
                                         <th style="width: 30%;">Type of packaging</th>
                                         <th style="width: 10%;">Number of packages</th>
                                         <th style="width: 10%;">Net weight</th>
-                                        <th class="print-hide" style="width: 24px;" *ngIf="!viewOnly"></th>
+                                        <th class="print-hide" style="width: 34px;" *ngIf="!viewOnly"></th>
                                     </tr>
                                 </thead>
                                 <tbody formArrayName="productsSecond">
                                     <tr *ngFor="let p of productsSecond.controls; let i = index" [formGroupName]="i">
                                         <td class="text-center font-bold">{{ i + 1 }}</td>
-                                        <td><textarea pInputTextarea formControlName="nameOfTheProduct" rows="2" [autoResize]="true" class="mv-tinput font-bold"></textarea></td>
+                                        <td>
+                                            <app-fish-product-input
+                                                formControlName="nameOfTheProduct"
+                                                inputClass="mv-tinput font-bold"
+                                                placeholder="Select or type fish product..."
+                                            ></app-fish-product-input>
+                                        </td>
                                         <td><textarea pInputTextarea formControlName="lotIdentifier" rows="2" [autoResize]="true" class="mv-tinput font-bold"></textarea></td>
                                         <td><textarea pInputTextarea formControlName="typeOfPackaging" rows="2" [autoResize]="true" class="mv-tinput font-bold uppercase"></textarea></td>
                                         <td><input pInputText formControlName="numberOfPackages" (keypress)="onlyDigits($event)" inputmode="numeric" class="mv-tinput text-center font-bold" /></td>
                                         <td><input pInputText formControlName="netWeight" (keypress)="onlyDecimals($event)" inputmode="decimal" class="mv-tinput text-right font-bold" /></td>
                                         <td class="print-hide text-center" *ngIf="!viewOnly">
-                                            <button pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text" (click)="removeProductRowSecond(i)" *ngIf="productsSecond.length > 1"></button>
+                                            <button pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text p-0 w-7 h-7" (click)="removeProductRowSecond(i)" *ngIf="productsSecond.length > 1" title="Remove row"></button>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -344,8 +367,8 @@
                             <div class="grid grid-cols-2 gap-3 mb-1">
                                 <div class="flex items-center gap-2">
                                     <span class="font-bold text-xs">Date:</span>
-                                    <span class="font-bold text-xs">
-                                        {{ form.get('certifyingOfficerDate')?.value ? (form.get('certifyingOfficerDate')?.value | date: 'dd/MM/yyyy') : '25/08/2026' }}
+                                    <span class="print-show font-bold text-xs">
+                                        {{ form.get('certifyingOfficerDate')?.value ? (form.get('certifyingOfficerDate')?.value | date: 'dd/MM/yyyy') : '' }}
                                     </span>
                                     <div class="print-hide ml-2">
                                         <p-datepicker formControlName="certifyingOfficerDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" styleClass="text-xs"></p-datepicker>
@@ -446,7 +469,7 @@
                     </div>
                     <div class="mv-ref-brace">&#125;</div>
                     <div class="print-show font-bold text-xs">
-                        {{ form.get('certifyingOfficerDate')?.value ? (form.get('certifyingOfficerDate')?.value | date: 'dd/MM/yyyy') : '23/08/2026' }}
+                        {{ form.get('certifyingOfficerDate')?.value ? (form.get('certifyingOfficerDate')?.value | date: 'dd/MM/yyyy') : '' }}
                     </div>
                     <div class="print-hide">
                         <p-datepicker formControlName="certifyingOfficerDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" styleClass="text-xs"></p-datepicker>
