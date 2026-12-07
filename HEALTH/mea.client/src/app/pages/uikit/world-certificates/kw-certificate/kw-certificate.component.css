@@ -187,6 +187,7 @@
 }
 .kw-prod-table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     font-size: 7.5pt;
 }
@@ -198,12 +199,14 @@
     vertical-align: middle;
     font-size: 7pt;
     line-height: 1.15;
+    word-break: break-word;
 }
 .kw-prod-table td {
     border: 1px solid #000;
-    padding: 1px 2px;
+    padding: 2px 3px;
     vertical-align: middle;
-    height: 22px;
+    height: 24px;
+    overflow: hidden;
 }
 .kw-prod-table tfoot td {
     padding: 2px 4px;
@@ -212,12 +215,43 @@
 .kw-cinp {
     display: block;
     width: 100%;
+    min-width: 0;
     font-size: 7.5pt;
     font-family: inherit;
     border: none !important;
+    border-radius: 0 !important;
     padding: 1px 2px !important;
     background: transparent !important;
+    box-shadow: none !important;
     outline: none;
+}
+
+:host ::ng-deep .kw-prod-table p-datepicker,
+:host ::ng-deep .kw-prod-table .p-datepicker {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+:host ::ng-deep .kw-prod-table .p-datepicker .p-inputtext,
+:host ::ng-deep .kw-prod-table p-datepicker input,
+:host ::ng-deep .kw-prod-table .p-inputtext {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 1px 2px !important;
+    font-size: 7.5pt !important;
+    line-height: 1.25 !important;
+    text-align: center;
 }
 
 .kw-total-row td {

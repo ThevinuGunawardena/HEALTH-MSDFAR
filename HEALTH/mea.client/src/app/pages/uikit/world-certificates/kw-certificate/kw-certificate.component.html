@@ -212,31 +212,38 @@
                     <table class="kw-prod-table">
                         <thead>
                             <tr>
-                                <th style="width: 22%;">Name &amp; Description<br />Of Food</th>
-                                <th style="width: 10%;">HS Codes</th>
-                                <th style="width: 14%;">Treatment Derived<br />From (Domestic fowl,<br />other birds)</th>
+                                <th style="width: 23%;">Name &amp; Description<br />Of Food</th>
+                                <th style="width: 9%;">HS Codes</th>
+                                <th style="width: 13%;">Treatment Derived<br />From (Domestic fowl,<br />other birds)</th>
                                 <th style="width: 9%;">Brand<br />Name</th>
-                                <th style="width: 9%;">Production<br />Date</th>
-                                <th style="width: 9%;">Expiry<br />Date</th>
-                                <th style="width: 7%;">No<br />Packages</th>
+                                <th style="width: 10%;">Production<br />Date</th>
+                                <th style="width: 10%;">Expiry<br />Date</th>
+                                <th style="width: 8%;">No<br />Packages</th>
                                 <th style="width: 9%;">Batch/Lot<br />No</th>
                                 <th style="width: 9%;">Total<br />Weight</th>
-                                <th class="print-hide" *ngIf="!viewOnly" style="width: 25px;"></th>
+                                <th class="print-hide" *ngIf="!viewOnly && products.length > 1" style="width: 26px;"></th>
                             </tr>
                         </thead>
                         <tbody formArrayName="products">
                             <tr *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
-                                <td><textarea pInputTextarea formControlName="nameDescription" rows="2" [autoResize]="true" class="kw-cinp font-bold"></textarea></td>
-                                <td><input pInputText formControlName="hsCodes" class="kw-cinp" /></td>
+                                <td>
+                                    <app-fish-product-input
+                                        formControlName="nameDescription"
+                                        inputClass="kw-cinp font-bold"
+                                        placeholder="Select or type product..."
+                                        (speciesSelected)="onFishRowSelected(i, $event)"
+                                    ></app-fish-product-input>
+                                </td>
+                                <td><input pInputText formControlName="hsCodes" class="kw-cinp text-center" /></td>
                                 <td><input pInputText formControlName="treatmentDerivedFrom" class="kw-cinp" /></td>
                                 <td><input pInputText formControlName="brandName" class="kw-cinp" /></td>
-                                <td><p-datepicker formControlName="productionDate" class="kw-cinp" appendTo="body" [showIcon]="false"></p-datepicker></td>
-                                <td><p-datepicker formControlName="expiryDate" class="kw-cinp" appendTo="body" [showIcon]="false"></p-datepicker></td>
+                                <td><p-datepicker formControlName="productionDate" class="kw-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy" placeholder="dd/mm/yy"></p-datepicker></td>
+                                <td><p-datepicker formControlName="expiryDate" class="kw-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy" placeholder="dd/mm/yy"></p-datepicker></td>
                                 <td><input pInputText type="number" formControlName="numberPackages" (keypress)="onlyDigits($event)" inputmode="numeric" class="kw-cinp text-right font-bold" /></td>
                                 <td><input pInputText formControlName="batchLotNo" class="kw-cinp" /></td>
                                 <td><input pInputText type="number" step="0.01" formControlName="totalWeight" (keypress)="onlyDecimals($event)" inputmode="decimal" class="kw-cinp text-right font-bold" /></td>
-                                <td class="print-hide text-center" *ngIf="!viewOnly">
-                                    <button pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text" (click)="removeProduct(i)" *ngIf="products.length > 1"></button>
+                                <td class="print-hide text-center" *ngIf="!viewOnly && products.length > 1">
+                                    <button pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text p-0" (click)="removeProduct(i)" title="Remove row"></button>
                                 </td>
                             </tr>
                         </tbody>
@@ -251,12 +258,19 @@
                                 <td class="font-bold text-right">{{ calculateTotalPackages() }}</td>
                                 <td></td>
                                 <td class="font-bold text-right">{{ calculateTotalWeight() | number: '1.2-2' }}</td>
-                                <td *ngIf="!viewOnly" class="print-hide"></td>
+                                <td *ngIf="!viewOnly && products.length > 1" class="print-hide"></td>
                             </tr>
                         </tfoot>
                     </table>
                 </div>
-                <div class="print-hide kw-mt2 flex justify-end" *ngIf="!viewOnly">
+                <div class="print-hide kw-mt2 flex flex-wrap items-center justify-end gap-2" *ngIf="!viewOnly">
+                    <app-fish-species-picker
+                        placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                        width="320px"
+                        [compact]="true"
+                        [resetOnSelect]="true"
+                        (speciesSelected)="addFishFromCatalog($event)"
+                    ></app-fish-species-picker>
                     <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProduct()"></p-button>
                 </div>
 

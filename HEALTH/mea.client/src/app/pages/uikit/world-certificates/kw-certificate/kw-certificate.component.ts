@@ -26,6 +26,9 @@ import {
     VetFormFieldResponse
 } from 'src/app/pages/service/certificate-request.service';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-kw-certificate',
@@ -43,7 +46,7 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './kw-certificate.component.html',
     styleUrls: ['./kw-certificate.component.css', '../certificate-print.css']
@@ -188,6 +191,35 @@ export class KwCertificateComponent implements OnInit {
 
     addProduct(): void {
         this.products.push(this.createProductRow());
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.products.at(index);
+        if (!row) return;
+        const patch: any = {
+            nameDescription: formatFishAttachmentName(species)
+        };
+        if (species.hsCode) {
+            patch.hsCodes = species.hsCode;
+        }
+        row.patchValue(patch);
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const emptyIdx = this.products.controls.findIndex(
+            (ctrl) => !String(ctrl.get('nameDescription')?.value || '').trim()
+        );
+        if (emptyIdx >= 0) {
+            this.onFishRowSelected(emptyIdx, species);
+        } else {
+            this.products.push(
+                this.createProductRow({
+                    nameDescription: formatted,
+                    hsCodes: species.hsCode || ''
+                })
+            );
+        }
     }
 
     removeProduct(index: number): void {
