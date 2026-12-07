@@ -292,17 +292,17 @@
                     <table class="il-prod-tbl">
                         <thead>
                             <tr>
-                                <th style="width: 16%;">Description of<br/>commodity</th>
-                                <th style="width: 13%;">Species<br/>(scientific name)</th>
-                                <th style="width: 8%;">Nature<br/>of commodity</th>
+                                <th style="width: 14%;">Description of<br/>commodity</th>
+                                <th style="width: 12%;">Species<br/>(scientific name)</th>
+                                <th style="width: 7%;">Nature<br/>of commodity</th>
                                 <th style="width: 11%;">Treatment type<br/>/ Storage temp.</th>
-                                <th style="width: 10%;">Approval No. of<br/>Manufacturing<br/>plant</th>
+                                <th style="width: 13%;">Approval No. of<br/>Manufacturing<br/>plant</th>
                                 <th style="width: 6%;">No. of<br/>pack</th>
-                                <th style="width: 7%;">Net<br/>weight (Kg.)</th>
-                                <th style="width: 9%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
-                                <th style="width: 9%;">Production<br/>date<br/>(dd/mm/yy)</th>
-                                <th style="width: 6%;">Best before<br/>(dd/mm/yy)</th>
-                                <th style="width: 5%;">Lot No.</th>
+                                <th style="width: 6%;">Net<br/>weight (Kg.)</th>
+                                <th style="width: 8%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 8%;">Production<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 8%;">Best before<br/>(dd/mm/yy)</th>
+                                <th style="width: 7%;">Lot No.</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -355,23 +355,40 @@
                     <table class="il-prod-tbl">
                         <thead>
                             <tr>
-                                <th style="width: 16%;">Description of<br/>commodity</th>
-                                <th style="width: 13%;">Species<br/>(scientific name)</th>
-                                <th style="width: 8%;">Nature<br/>of commodity</th>
+                                <th style="width: 14%;">Description of<br/>commodity</th>
+                                <th style="width: 12%;">Species<br/>(scientific name)</th>
+                                <th style="width: 7%;">Nature<br/>of commodity</th>
                                 <th style="width: 11%;">Treatment type<br/>/ Storage temp.</th>
-                                <th style="width: 10%;">Approval No. of<br/>Manufacturing<br/>plant</th>
+                                <th style="width: 13%;">Approval No. of<br/>Manufacturing<br/>plant</th>
                                 <th style="width: 6%;">No. of<br/>pack</th>
-                                <th style="width: 7%;">Net<br/>weight (Kg.)</th>
-                                <th style="width: 9%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
-                                <th style="width: 9%;">Production<br/>date<br/>(dd/mm/yy)</th>
-                                <th style="width: 6%;">Best before<br/>(dd/mm/yy)</th>
-                                <th style="width: 5%;">Lot No.</th>
+                                <th style="width: 6%;">Net<br/>weight (Kg.)</th>
+                                <th style="width: 8%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 8%;">Production<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 8%;">Best before<br/>(dd/mm/yy)</th>
+                                <th style="width: 7%;">Lot No.</th>
+                                <th *ngIf="!viewOnly" class="print-hide" style="width: 26px;"></th>
                             </tr>
                         </thead>
                         <tbody formArrayName="commodities">
                             <tr *ngFor="let item of commodities.controls; let i = index" [formGroupName]="i">
-                                <td><textarea pInputTextarea formControlName="descriptionOfCommodity" rows="2" [autoResize]="true" class="il-cinp font-bold uppercase"></textarea></td>
-                                <td><textarea pInputTextarea formControlName="speciesScientificName" rows="2" [autoResize]="true" class="il-cinp italic"></textarea></td>
+                                <td>
+                                    <app-fish-product-input
+                                        formControlName="descriptionOfCommodity"
+                                        valueFormat="common"
+                                        inputClass="il-cinp font-bold uppercase"
+                                        placeholder="Select fish..."
+                                        (speciesSelected)="onFishRowSelected(i, $event)"
+                                    ></app-fish-product-input>
+                                </td>
+                                <td>
+                                    <app-fish-product-input
+                                        formControlName="speciesScientificName"
+                                        valueFormat="scientific"
+                                        inputClass="il-cinp italic"
+                                        placeholder="Scientific name"
+                                        (speciesSelected)="onFishRowSelected(i, $event)"
+                                    ></app-fish-product-input>
+                                </td>
                                 <td><textarea pInputTextarea formControlName="natureOfCommodity" rows="2" [autoResize]="true" class="il-cinp uppercase"></textarea></td>
                                 <td><textarea pInputTextarea formControlName="treatmentType" rows="2" [autoResize]="true" class="il-cinp uppercase"></textarea></td>
                                 <td><input pInputText formControlName="approvalNo" class="il-cinp uppercase" /></td>
@@ -380,9 +397,9 @@
                                 <td><p-datepicker formControlName="harvestingDate" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
                                 <td><p-datepicker formControlName="productionDate" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
                                 <td><p-datepicker formControlName="bestBefore" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
-                                <td class="relative">
-                                    <input pInputText formControlName="lotNo" class="il-cinp" />
-                                    <button *ngIf="!viewOnly && commodities.length > 1" pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text print-hide absolute right-0 top-1/2 -translate-y-1/2 p-0 h-4 w-4" (click)="removeCommodity(i)" title="Remove item"></button>
+                                <td><input pInputText formControlName="lotNo" class="il-cinp" /></td>
+                                <td *ngIf="!viewOnly" class="print-hide text-center">
+                                    <button *ngIf="commodities.length > 1" pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text p-0 h-4 w-4" (click)="removeCommodity(i)" title="Remove item"></button>
                                 </td>
                             </tr>
                             <!-- Filler rows to match PDF height -->
@@ -398,6 +415,7 @@
                                 <td>&nbsp;</td>
                                 <td>&nbsp;</td>
                                 <td>&nbsp;</td>
+                                <td *ngIf="!viewOnly" class="print-hide"></td>
                             </tr>
                         </tbody>
                         <tfoot>
@@ -406,10 +424,11 @@
                                 <td class="font-bold text-right">{{ calculateTotalPackages() || '' }}</td>
                                 <td class="font-bold text-right">{{ calculateTotalNetWeight() ? (calculateTotalNetWeight() | number: '1.2-2') : '' }}</td>
                                 <td colspan="4"></td>
+                                <td *ngIf="!viewOnly" class="print-hide"></td>
                             </tr>
                         </tfoot>
                     </table>
-                    <div class="print-hide p-2 flex justify-end" *ngIf="!viewOnly">
+                    <div class="print-hide p-2 flex flex-wrap items-center justify-end gap-2" *ngIf="!viewOnly">
                         <app-fish-species-picker
                             placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
                             width="300px"
@@ -423,7 +442,7 @@
 
                 <!-- Bottom part of Page 2 -->
                 <div class="p-3 border-t border-black text-xs space-y-3">
-                    <div class="font-bold">The above mentioned commodities are certified forhuman consumption as :</div>
+                    <div class="font-bold">The above mentioned commodities are certified for human consumption as :</div>
                     <div class="flex items-center gap-8 pl-4">
                         <label class="il-cbl font-bold"><p-checkbox formControlName="nonReadyToEat" binary="true"></p-checkbox><span class="ml-2">Non Ready to eat</span></label>
                         <label class="il-cbl font-bold"><p-checkbox formControlName="readyToEat" binary="true"></p-checkbox><span class="ml-2">Ready to eat</span></label>
@@ -515,7 +534,7 @@
                             <li class="flex items-start gap-1.5" [class.line-through]="form.get('strike2_6')?.value || form.get('strikeSection2')?.value">
                                 <p-checkbox *ngIf="!viewOnly" formControlName="strike2_6" binary="true" (onChange)="onToggleSection2Bullet()" class="print-hide mt-0.5 flex-shrink-0" title="Strike through this bullet"></p-checkbox>
                                 <span class="mr-1 font-bold">–</span>
-                                <div class="flex-1">The guarantees covering live animals and products thereof, if from aquaculture origin, provided by the residue plans submitted in accordance with Regulation (EU) 2022/1644, and regulation (EU)2022/1646 are fullfied.</div>
+                                <div class="flex-1">The guarantees covering live animals and products thereof, if from aquaculture origin, provided by the residue plans submitted in accordance with Regulation (EU) 2022/1644, and Regulation (EU) 2022/1646 are fulfilled.</div>
                             </li>
                             <li class="flex items-start gap-1.5" [class.line-through]="form.get('strike2_7')?.value || form.get('strikeSection2')?.value">
                                 <p-checkbox *ngIf="!viewOnly" formControlName="strike2_7" binary="true" (onChange)="onToggleSection2Bullet()" class="print-hide mt-0.5 flex-shrink-0" title="Strike through this bullet"></p-checkbox>
@@ -719,7 +738,7 @@
                 <div class="il-box-border">
                     <div class="flex justify-between items-center text-xs font-bold px-3 py-1 border-b border-black">
                         <div>Certification No: {{ form.get('certificationNo')?.value }}</div>
-                        <div>Date:{{ form.get('signatureDate')?.value | date: 'yyyy.MM.dd' }}</div>
+                        <div>Date: {{ form.get('signatureDate')?.value | date: 'yyyy.MM.dd' }}</div>
                     </div>
 
                     <div class="font-bold text-xs text-center border-b border-black py-1">Identification of the commodities</div>
@@ -727,34 +746,51 @@
                     <table class="il-prod-tbl il-att-tbl">
                         <thead>
                             <tr>
-                                <th style="width: 16%;">Description of<br/>commodity</th>
-                                <th style="width: 13%;">Species<br/>(scientific<br/>name)</th>
-                                <th style="width: 8%;">Nature<br/>of<br/>commodity</th>
+                                <th style="width: 14%;">Description of<br/>commodity</th>
+                                <th style="width: 12%;">Species<br/>(scientific<br/>name)</th>
+                                <th style="width: 7%;">Nature<br/>of<br/>commodity</th>
                                 <th style="width: 11%;">Treatment type<br/>/ Storage temp.</th>
-                                <th style="width: 10%;">Approval<br/>No. of<br/>Manufactur<br/>-ing plant</th>
+                                <th style="width: 13%;">Approval No. of<br/>Manufacturing<br/>plant</th>
                                 <th style="width: 6%;">No. of<br/>pack</th>
-                                <th style="width: 7%;">Net<br/>weight<br/>(Kg.)</th>
-                                <th style="width: 9%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
-                                <th style="width: 9%;">Production<br/>date<br/>(dd/mm/yy)</th>
-                                <th style="width: 6%;">Best before<br/>(dd/mm/yy)</th>
-                                <th style="width: 5%;">Lot No</th>
+                                <th style="width: 6%;">Net<br/>weight<br/>(Kg.)</th>
+                                <th style="width: 8%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 8%;">Production<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 8%;">Best before<br/>(dd/mm/yy)</th>
+                                <th style="width: 7%;">Lot No</th>
+                                <th *ngIf="!viewOnly" class="print-hide" style="width: 26px;"></th>
                             </tr>
                         </thead>
                         <tbody formArrayName="commodities">
                             <tr *ngFor="let item of commodities.controls | slice: 0 : attachment1Limit; let i = index" [formGroupName]="i">
-                                <td><textarea pInputTextarea formControlName="descriptionOfCommodity" rows="2" [autoResize]="true" class="il-cinp font-bold uppercase"></textarea></td>
-                                <td><textarea pInputTextarea formControlName="speciesScientificName" rows="2" [autoResize]="true" class="il-cinp italic"></textarea></td>
+                                <td>
+                                    <app-fish-product-input
+                                        formControlName="descriptionOfCommodity"
+                                        valueFormat="common"
+                                        inputClass="il-cinp font-bold uppercase"
+                                        placeholder="Select fish..."
+                                        (speciesSelected)="onFishRowSelected(i, $event)"
+                                    ></app-fish-product-input>
+                                </td>
+                                <td>
+                                    <app-fish-product-input
+                                        formControlName="speciesScientificName"
+                                        valueFormat="scientific"
+                                        inputClass="il-cinp italic"
+                                        placeholder="Scientific name"
+                                        (speciesSelected)="onFishRowSelected(i, $event)"
+                                    ></app-fish-product-input>
+                                </td>
                                 <td><textarea pInputTextarea formControlName="natureOfCommodity" rows="2" [autoResize]="true" class="il-cinp uppercase"></textarea></td>
                                 <td><textarea pInputTextarea formControlName="treatmentType" rows="2" [autoResize]="true" class="il-cinp uppercase"></textarea></td>
-                                <td><textarea pInputTextarea formControlName="approvalNo" rows="2" [autoResize]="true" class="il-cinp uppercase"></textarea></td>
+                                <td><input pInputText formControlName="approvalNo" class="il-cinp uppercase" /></td>
                                 <td><input pInputText type="number" formControlName="numberOfPackages" (keypress)="onlyDigits($event)" inputmode="numeric" class="il-cinp font-bold" /></td>
                                 <td><input pInputText type="number" formControlName="netWeight" (keypress)="onlyDecimals($event)" inputmode="decimal" step="0.01" class="il-cinp font-bold" /></td>
                                 <td><p-datepicker formControlName="harvestingDate" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
                                 <td><p-datepicker formControlName="productionDate" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
                                 <td><p-datepicker formControlName="bestBefore" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
-                                <td class="relative">
-                                    <input pInputText formControlName="lotNo" class="il-cinp" />
-                                    <button *ngIf="!viewOnly && commodities.length > 1" pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text print-hide absolute right-0 top-1/2 -translate-y-1/2 p-0 h-4 w-4" (click)="removeCommodity(i)" title="Remove item"></button>
+                                <td><input pInputText formControlName="lotNo" class="il-cinp" /></td>
+                                <td *ngIf="!viewOnly" class="print-hide text-center">
+                                    <button *ngIf="commodities.length > 1" pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text p-0 h-4 w-4" (click)="removeCommodity(i)" title="Remove item"></button>
                                 </td>
                             </tr>
                         </tbody>
@@ -764,10 +800,11 @@
                                 <td class="font-bold text-right">{{ calculateTotalPackages() || '' }}</td>
                                 <td class="font-bold text-right">{{ calculateTotalNetWeight() ? (calculateTotalNetWeight() | number: '1.2-2') : '' }}</td>
                                 <td colspan="4"></td>
+                                <td *ngIf="!viewOnly" class="print-hide"></td>
                             </tr>
                         </tfoot>
                     </table>
-                    <div class="print-hide p-2 flex justify-end" *ngIf="!viewOnly">
+                    <div class="print-hide p-2 flex flex-wrap items-center justify-end gap-2" *ngIf="!viewOnly">
                         <app-fish-species-picker
                             placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
                             width="300px"
@@ -792,7 +829,7 @@
                 <div class="il-box-border">
                     <div class="flex justify-between items-center text-xs font-bold px-3 py-1 border-b border-black">
                         <div>Certification No: {{ form.get('certificationNo')?.value }}</div>
-                        <div>Date:{{ form.get('signatureDate')?.value | date: 'yyyy.MM.dd' }}</div>
+                        <div>Date: {{ form.get('signatureDate')?.value | date: 'yyyy.MM.dd' }}</div>
                     </div>
 
                     <div class="font-bold text-xs text-center border-b border-black py-1">Identification of the commodities</div>
@@ -800,34 +837,51 @@
                     <table class="il-prod-tbl il-att-tbl">
                         <thead>
                             <tr>
-                                <th style="width: 16%;">Description of<br/>commodity</th>
-                                <th style="width: 13%;">Species<br/>(scientific<br/>name)</th>
-                                <th style="width: 8%;">Nature<br/>of<br/>commodity</th>
+                                <th style="width: 14%;">Description of<br/>commodity</th>
+                                <th style="width: 12%;">Species<br/>(scientific<br/>name)</th>
+                                <th style="width: 7%;">Nature<br/>of<br/>commodity</th>
                                 <th style="width: 11%;">Treatment type<br/>/ Storage temp.</th>
-                                <th style="width: 10%;">Approval<br/>No. of<br/>Manufactur<br/>-ing plant</th>
+                                <th style="width: 13%;">Approval No. of<br/>Manufacturing<br/>plant</th>
                                 <th style="width: 6%;">No. of<br/>pack</th>
-                                <th style="width: 7%;">Net<br/>weight<br/>(Kg.)</th>
-                                <th style="width: 9%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
-                                <th style="width: 9%;">Production<br/>date<br/>(dd/mm/yy)</th>
-                                <th style="width: 6%;">Best before<br/>(dd/mm/yy)</th>
-                                <th style="width: 5%;">Lot No</th>
+                                <th style="width: 6%;">Net<br/>weight<br/>(Kg.)</th>
+                                <th style="width: 8%;">Harvesting<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 8%;">Production<br/>date<br/>(dd/mm/yy)</th>
+                                <th style="width: 8%;">Best before<br/>(dd/mm/yy)</th>
+                                <th style="width: 7%;">Lot No</th>
+                                <th *ngIf="!viewOnly" class="print-hide" style="width: 26px;"></th>
                             </tr>
                         </thead>
                         <tbody formArrayName="commodities">
                             <tr *ngFor="let item of commodities.controls | slice: attachment1Limit; let i = index" [formGroupName]="attachment1Limit + i">
-                                <td><textarea pInputTextarea formControlName="descriptionOfCommodity" rows="2" [autoResize]="true" class="il-cinp font-bold uppercase"></textarea></td>
-                                <td><textarea pInputTextarea formControlName="speciesScientificName" rows="2" [autoResize]="true" class="il-cinp italic"></textarea></td>
+                                <td>
+                                    <app-fish-product-input
+                                        formControlName="descriptionOfCommodity"
+                                        valueFormat="common"
+                                        inputClass="il-cinp font-bold uppercase"
+                                        placeholder="Select fish..."
+                                        (speciesSelected)="onFishRowSelected(attachment1Limit + i, $event)"
+                                    ></app-fish-product-input>
+                                </td>
+                                <td>
+                                    <app-fish-product-input
+                                        formControlName="speciesScientificName"
+                                        valueFormat="scientific"
+                                        inputClass="il-cinp italic"
+                                        placeholder="Scientific name"
+                                        (speciesSelected)="onFishRowSelected(attachment1Limit + i, $event)"
+                                    ></app-fish-product-input>
+                                </td>
                                 <td><textarea pInputTextarea formControlName="natureOfCommodity" rows="2" [autoResize]="true" class="il-cinp uppercase"></textarea></td>
                                 <td><textarea pInputTextarea formControlName="treatmentType" rows="2" [autoResize]="true" class="il-cinp uppercase"></textarea></td>
-                                <td><textarea pInputTextarea formControlName="approvalNo" rows="2" [autoResize]="true" class="il-cinp uppercase"></textarea></td>
+                                <td><input pInputText formControlName="approvalNo" class="il-cinp uppercase" /></td>
                                 <td><input pInputText type="number" formControlName="numberOfPackages" (keypress)="onlyDigits($event)" inputmode="numeric" class="il-cinp font-bold" /></td>
                                 <td><input pInputText type="number" formControlName="netWeight" (keypress)="onlyDecimals($event)" inputmode="decimal" step="0.01" class="il-cinp font-bold" /></td>
                                 <td><p-datepicker formControlName="harvestingDate" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
                                 <td><p-datepicker formControlName="productionDate" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
                                 <td><p-datepicker formControlName="bestBefore" class="il-cinp" appendTo="body" [showIcon]="false" dateFormat="dd/mm/yy"></p-datepicker></td>
-                                <td class="relative">
-                                    <input pInputText formControlName="lotNo" class="il-cinp" />
-                                    <button *ngIf="!viewOnly" pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text print-hide absolute right-0 top-1/2 -translate-y-1/2 p-0 h-4 w-4" (click)="removeCommodity(attachment1Limit + i)" title="Remove item"></button>
+                                <td><input pInputText formControlName="lotNo" class="il-cinp" /></td>
+                                <td *ngIf="!viewOnly" class="print-hide text-center">
+                                    <button pButton icon="pi pi-trash" class="p-button-danger p-button-xs p-button-text p-0 h-4 w-4" (click)="removeCommodity(attachment1Limit + i)" title="Remove item"></button>
                                 </td>
                             </tr>
                         </tbody>
@@ -837,10 +891,11 @@
                                 <td class="font-bold text-right">{{ calculateTotalPackages() || '' }}</td>
                                 <td class="font-bold text-right">{{ calculateTotalNetWeight() ? (calculateTotalNetWeight() | number: '1.2-2') : '' }}</td>
                                 <td colspan="4"></td>
+                                <td *ngIf="!viewOnly" class="print-hide"></td>
                             </tr>
                         </tfoot>
                     </table>
-                    <div class="print-hide p-2 flex justify-end" *ngIf="!viewOnly">
+                    <div class="print-hide p-2 flex flex-wrap items-center justify-end gap-2" *ngIf="!viewOnly">
                         <app-fish-species-picker
                             placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
                             width="300px"

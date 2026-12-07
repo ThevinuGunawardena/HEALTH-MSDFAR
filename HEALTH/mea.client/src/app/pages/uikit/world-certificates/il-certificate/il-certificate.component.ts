@@ -29,15 +29,16 @@ import {
 import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
 import { FishSpeciesItem } from '@/shared/fish-species-catalog';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 
 export const DEFAULT_ISRAEL_SINGLE_PRODUCTS = [
     {
-        descriptionOfCommodity: 'YELLOW FIN TUNA WHOLE, H&G',
+        descriptionOfCommodity: 'YELLOWFIN TUNA WHOLE, H&G',
         speciesScientificName: 'Thunnus albacares',
         natureOfCommodity: 'WILD SEA CAUGHT',
-        treatmentType: 'CHILL ED (0 – 2 CENTR IGRAD E)',
+        treatmentType: 'CHILLED (0–2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/107',
         numberOfPackages: null,
         netWeight: null,
@@ -47,10 +48,10 @@ export const DEFAULT_ISRAEL_SINGLE_PRODUCTS = [
         lotNo: ''
     },
     {
-        descriptionOfCommodity: 'YELLOW FIN TUNA FILLET, LOIN',
+        descriptionOfCommodity: 'YELLOWFIN TUNA FILLET, LOIN',
         speciesScientificName: 'Thunnus albacares',
         natureOfCommodity: 'WILD SEA CAUGHT',
-        treatmentType: 'CHILL ED (0 – 2 CENTR IGRAD E)',
+        treatmentType: 'CHILLED (0–2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/107',
         numberOfPackages: null,
         netWeight: null,
@@ -63,10 +64,10 @@ export const DEFAULT_ISRAEL_SINGLE_PRODUCTS = [
 
 export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
     {
-        descriptionOfCommodity: 'FRESH YELLOW FIN TUNA HEAD LESS & GUTTED',
+        descriptionOfCommodity: 'FRESH YELLOWFIN TUNA HEADLESS & GUTTED',
         speciesScientificName: 'Thunnus albacares',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -76,10 +77,10 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         lotNo: ''
     },
     {
-        descriptionOfCommodity: 'FRESH YELLOW FIN TUNA HEAD LESS & GUTTED',
+        descriptionOfCommodity: 'FRESH YELLOWFIN TUNA HEADLESS & GUTTED',
         speciesScientificName: 'Thunnus albacares',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -89,10 +90,10 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         lotNo: ''
     },
     {
-        descriptionOfCommodity: 'FRESH YELLOW FIN TUNA LOINS',
+        descriptionOfCommodity: 'FRESH YELLOWFIN TUNA LOINS',
         speciesScientificName: 'Thunnus albacares',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -102,10 +103,10 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         lotNo: ''
     },
     {
-        descriptionOfCommodity: 'FRESH YELLOW FIN TUNA LOINS',
+        descriptionOfCommodity: 'FRESH YELLOWFIN TUNA LOINS',
         speciesScientificName: 'Thunnus albacares',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -115,10 +116,10 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         lotNo: ''
     },
     {
-        descriptionOfCommodity: 'FRESH YELLOW FIN TUNA LOINS',
+        descriptionOfCommodity: 'FRESH YELLOWFIN TUNA LOINS',
         speciesScientificName: 'Thunnus albacares',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -131,7 +132,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'RABBIT FISH WHOLE',
         speciesScientificName: 'Siganus canaliculatus',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -144,7 +145,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'WHITE JOB FISH WHOLE',
         speciesScientificName: 'Pristipomoides typus',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -154,10 +155,10 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         lotNo: ''
     },
     {
-        descriptionOfCommodity: 'DELAGOA THREADFIN BEAM WHOLE',
+        descriptionOfCommodity: 'DELAGOA THREADFIN BREAM WHOLE',
         speciesScientificName: 'Nemipterus bipunctatus',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -170,7 +171,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'BARRACUDA WHOLE',
         speciesScientificName: 'Sphyraena jello',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -183,7 +184,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'WAVYLINED GROUPER WHOLE',
         speciesScientificName: 'Epinephelus undulosus',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -196,7 +197,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'MALABAR GROUPER WHOLE',
         speciesScientificName: 'Epinephelus malabaricus',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -209,7 +210,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'BARRAMUNDI WHOLE',
         speciesScientificName: 'Lates calcarifer',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -222,7 +223,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'BROWN BACK TREVALLY WHOLE',
         speciesScientificName: 'Carangoides praeustus',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -232,10 +233,10 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         lotNo: ''
     },
     {
-        descriptionOfCommodity: 'BLACK POMPFRET WHOLE',
+        descriptionOfCommodity: 'BLACK POMFRET WHOLE',
         speciesScientificName: 'Parastromateus niger',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -248,7 +249,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'MANGROVE RED SNAPPER WHOLE',
         speciesScientificName: 'Lutjanus argentimaculatus',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -261,7 +262,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'PINJALO SNAPPER WHOLE',
         speciesScientificName: 'Pinjalo pinjalo',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -274,7 +275,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'ALMACO JACK WHOLE',
         speciesScientificName: 'Seriola rivoliana',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -287,7 +288,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'WAVYLINED GROUPER FILLETS',
         speciesScientificName: 'Epinephelus undulosus',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -300,7 +301,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'BARRAMUNDI FILLETS',
         speciesScientificName: 'Lates calcarifer',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -313,7 +314,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         descriptionOfCommodity: 'BARRAMUNDI G&G',
         speciesScientificName: 'Lates calcarifer',
         natureOfCommodity: 'WILD ORIGIN',
-        treatmentType: 'CHILLED(0-2 CENTRIGRADE)',
+        treatmentType: 'CHILLED (0-2 CENTIGRADE)',
         approvalNo: 'DFAR/FPE/98/15',
         numberOfPackages: null,
         netWeight: null,
@@ -341,7 +342,7 @@ export const DEFAULT_ISRAEL_ATTACHMENT_PRODUCTS = [
         RadioButton,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './il-certificate.component.html',
     styleUrls: ['./il-certificate.component.css', '../certificate-print.css']
@@ -541,7 +542,7 @@ export class IlCertificateComponent implements OnInit {
         desc: string = '',
         species: string = '',
         nature: string = 'WILD SEA CAUGHT',
-        treatment: string = 'CHILLED(0-2 CENTRIGRADE)',
+        treatment: string = 'CHILLED (0-2 CENTIGRADE)',
         approval: string = 'DFAR/FPE/98/15',
         packages: number | null = null,
         weight: number | null = null,
@@ -569,7 +570,7 @@ export class IlCertificateComponent implements OnInit {
         desc: string = '',
         species: string = '',
         nature: string = 'WILD SEA CAUGHT',
-        treatment: string = 'CHILLED(0-2 CENTRIGRADE)',
+        treatment: string = 'CHILLED (0-2 CENTIGRADE)',
         approval: string = 'DFAR/FPE/98/15',
         packages: number | null = null,
         weight: number | null = null,
@@ -581,6 +582,15 @@ export class IlCertificateComponent implements OnInit {
         this.commodities.push(
             this.createCommodityRow(desc, species, nature, treatment, approval, packages, weight, harvestDate, prodDate, bestBeforeDate, lot)
         );
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.commodities.at(index);
+        if (!row) return;
+        row.patchValue({
+            descriptionOfCommodity: (species.commonName || species.scientificName || '').toUpperCase(),
+            speciesScientificName: species.scientificName || ''
+        });
     }
 
     addFishFromCatalog(species: FishSpeciesItem): void {
@@ -912,7 +922,7 @@ export class IlCertificateComponent implements OnInit {
                             p.descriptionOfCommodity || '',
                             p.speciesScientificName || '',
                             p.natureOfCommodity || 'WILD ORIGIN',
-                            p.treatmentType || 'CHILLED(0-2 CENTRIGRADE)',
+                            p.treatmentType || 'CHILLED (0-2 CENTIGRADE)',
                             p.approvalNo || 'DFAR/FPE/98/15',
                             p.numberOfPackages,
                             p.netWeight,
@@ -1012,10 +1022,10 @@ export class IlCertificateComponent implements OnInit {
                     data.products.forEach((p: VetProductFieldResponse) => {
                         const nature = data.productTypeAquaculture ? 'AQUACULTURE' : 'WILD ORIGIN';
                         const treat = data.temperatureFrozen
-                            ? 'FROZEN (-20 CENTRIGRADE)'
+                            ? 'FROZEN (-20 CENTIGRADE)'
                             : data.temperatureChilled
-                            ? 'CHILLED(0-2 CENTRIGRADE)'
-                            : 'CHILLED(0-2 CENTRIGRADE)';
+                            ? 'CHILLED (0-2 CENTIGRADE)'
+                            : 'CHILLED (0-2 CENTIGRADE)';
                         const nw = p.netWeight ? parseFloat(p.netWeight) || null : null;
                         const pkgs = p.numPackages ? parseInt(p.numPackages, 10) || null : null;
 
