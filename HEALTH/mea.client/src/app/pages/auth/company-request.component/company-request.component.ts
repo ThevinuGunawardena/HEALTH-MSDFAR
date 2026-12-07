@@ -9,6 +9,7 @@ import { MessageService } from 'primeng/api';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CertificateRequestResponse, CertificateRequestService, CountryDto } from '../../service/certificate-request.service';
+import { AuthService } from '../../service/auth.service';
 
 interface CertificateType {
     label: string;
@@ -71,6 +72,7 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
     private router = inject(Router);
     private certificateRequestService = inject(CertificateRequestService);
     private messageService = inject(MessageService);
+    private authService = inject(AuthService);
 
     showDropdown = false;
     selectedCertificateType: string | null = null;
@@ -197,8 +199,9 @@ export class CompanyRequestComponent implements OnInit, OnDestroy {
             next: ({ countries, requests }) => {
                 const countryMap = new Map<number, string>(countries.map((c) => [c.id, c.name]));
 
+                const storageKey = this.authService.getSubmittedRequestsStorageKey();
                 const locallySubmittedIds = new Set<number>(
-                    JSON.parse(localStorage.getItem('dfar_submitted_requests') || '[]')
+                    storageKey ? JSON.parse(localStorage.getItem(storageKey) || '[]') : []
                 );
 
                 this.allForms = (requests || []).map((req) => {

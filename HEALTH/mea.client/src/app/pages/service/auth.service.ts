@@ -57,6 +57,15 @@ export class AuthService {
     }
 
     saveUserInfo(email: string, userId: string, role: string, name: string) {
+        const previousUserId = localStorage.getItem(USER_ID_KEY) || '';
+        if (previousUserId && previousUserId !== userId) {
+            this.clearCompanySessionCaches(userId);
+        }
+        // Always purge legacy unscoped key so shared browsers never leak submission IDs across companies
+        try {
+            localStorage.removeItem('dfar_submitted_requests');
+        } catch {}
+
         localStorage.setItem(USER_EMAIL_KEY, email);
         localStorage.setItem(USER_ID_KEY, userId);
         localStorage.setItem(USER_ROLE_KEY, role);
@@ -78,7 +87,37 @@ export class AuthService {
     }
 
     getUserId(): string {
-        return localStorage.getItem(USER_ID_KEY) || '';
+        const stored = localStorage.getItem(USER_ID_KEY);
+        if (stored) return stored;
+
+        const token = this.getToken();
+        if (!token) return '';
+        try {
+            const payload = JSON.parse(atob(token.split('.')[1]));
+            return payload.UserId || payload.UserID || payload.nameid || payload.sub || '';
+        } catch {
+            return '';
+        }
+    }
+
+    getSubmittedRequestsStorageKey(): string | null {
+        const uid = this.getUserId().trim();
+        return uid ? `dfar_submitted_requests_${uid}` : null;
+    }
+
+    clearCompanySessionCaches(keepUserId?: string) {
+        try {
+            localStorage.removeItem('dfar_submitted_requests');
+            const keepKey = keepUserId ? `dfar_submitted_requests_${keepUserId}` : null;
+            const keysToRemove: string[] = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('dfar_submitted_requests_') && k !== keepKey) {
+                    keysToRemove.push(k);
+                }
+            }
+            keysToRemove.forEach((k) => localStorage.removeItem(k));
+        } catch {}
     }
 
     getUserRole(): string {
@@ -102,6 +141,7 @@ export class AuthService {
     }
 
     deleteToken() {
+        this.clearCompanySessionCaches();
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_EMAIL_KEY);
         localStorage.removeItem(USER_ID_KEY);

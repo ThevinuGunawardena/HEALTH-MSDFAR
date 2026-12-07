@@ -64,6 +64,99 @@
         </div>
     </div>
 
+    <!-- Smart Autofill from Previous Submission (Company Only, New Forms) -->
+    <section
+        *ngIf="!viewOnly && !isExpired && !isEmbedded && previousSubmissions.length > 0 && step === 1"
+        class="smart-autofill-card print-hide mb-4"
+    >
+        <div class="smart-autofill-top">
+            <div class="smart-autofill-heading">
+                <span class="smart-autofill-icon">
+                    <i class="pi pi-history"></i>
+                </span>
+                <div>
+                    <div class="smart-autofill-title-row">
+                        <span class="smart-autofill-title">Quick Fill from Previous Submission</span>
+                        <span class="smart-autofill-private-badge">
+                            <i class="pi pi-shield"></i> Private to your company
+                        </span>
+                    </div>
+                    <p class="smart-autofill-sub">
+                        Load your company's own previous application and edit only what changed. Reference No., destination country, dates, and payment slip always stay fresh.
+                    </p>
+                </div>
+            </div>
+
+            <div class="smart-autofill-primary">
+                <p-button
+                    *ngIf="recommendedPreviousSubmission"
+                    [label]="'Load Last (' + recommendedPreviousSubmission.referenceNumber + ')'"
+                    icon="pi pi-bolt"
+                    severity="info"
+                    size="small"
+                    [loading]="isApplyingPrevious"
+                    (onClick)="applyPreviousSubmission(recommendedPreviousSubmission.id)"
+                ></p-button>
+            </div>
+        </div>
+
+        <div class="smart-autofill-controls">
+            <div class="smart-autofill-picker">
+                <p-select
+                    [options]="previousSubmissions"
+                    [(ngModel)]="selectedPreviousRequestId"
+                    [ngModelOptions]="{ standalone: true }"
+                    (onChange)="onPreviousSubmissionChange($event.value)"
+                    optionLabel="label"
+                    optionValue="id"
+                    [filter]="true"
+                    filterBy="label,referenceNumber,countryName"
+                    placeholder="Choose another previous submission..."
+                    styleClass="w-full text-xs"
+                    appendTo="body"
+                ></p-select>
+                <p-button
+                    label="Load Selected"
+                    icon="pi pi-download"
+                    severity="secondary"
+                    [outlined]="true"
+                    size="small"
+                    [loading]="isApplyingPrevious"
+                    [disabled]="!selectedPreviousRequestId"
+                    (onClick)="applyPreviousSubmission(selectedPreviousRequestId)"
+                ></p-button>
+            </div>
+
+            <label class="smart-autofill-toggle">
+                <p-checkbox
+                    [(ngModel)]="includeConsigneeAndTransport"
+                    [ngModelOptions]="{ standalone: true }"
+                    [binary]="true"
+                ></p-checkbox>
+                <span>Include Consignee &amp; Transport details</span>
+            </label>
+        </div>
+
+        <div *ngIf="autofilledFromRef" class="smart-autofill-status">
+            <div class="smart-autofill-status-text">
+                <i class="pi pi-check-circle"></i>
+                <span>
+                    Prefilled from <strong>{{ autofilledFromRef }}</strong>
+                    <ng-container *ngIf="autofilledFromCountry"> ({{ autofilledFromCountry }})</ng-container>.
+                    Please review shipment quantities, transport details, and attach your new Payment Slip before submitting.
+                </span>
+            </div>
+            <p-button
+                label="Reset Form"
+                icon="pi pi-undo"
+                severity="secondary"
+                [text]="true"
+                size="small"
+                (onClick)="clearAutofilledForm()"
+            ></p-button>
+        </div>
+    </section>
+
     <!-- Step 1: Details Identifying the Fishery Products & Raw Material -->
     <form *ngIf="step === 1" [formGroup]="form">
         <app-replacement-banner [refNumber]="cancelsAndReplacesRef" [date]="cancelsAndReplacesDate"></app-replacement-banner>

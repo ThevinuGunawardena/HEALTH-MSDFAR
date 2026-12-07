@@ -35,6 +35,7 @@ export interface CertificateRequestResponse {
     expiresAt?: string;
     isExpired?: boolean;
     hasFormSubmitted?: boolean;
+    hasVetForm?: boolean;
     paymentSlip?: PaymentSlipPreview | null;
     cancelsAndReplacesRef?: string | null;
     cancelsAndReplacesDate?: string | null;

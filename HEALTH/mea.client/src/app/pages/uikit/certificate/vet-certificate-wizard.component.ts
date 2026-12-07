@@ -33,6 +33,16 @@ interface AttachmentThumbnail {
     previewUrl: string | null;
 }
 
+interface PreviousSubmissionOption {
+    id: number;
+    referenceNumber: string;
+    countryName: string;
+    certificateType: string;
+    createdAt: Date;
+    isSameDestination: boolean;
+    label: string;
+}
+
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
 import { FishSpeciesItem } from '@/shared/fish-species-catalog';
@@ -267,6 +277,17 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
 
     isExpired = false;
 
+    // Smart Autofill from Company's Previous Submissions
+    previousSubmissions: PreviousSubmissionOption[] = [];
+    recommendedPreviousSubmission: PreviousSubmissionOption | null = null;
+    selectedPreviousRequestId: number | null = null;
+    isLoadingPreviousList = false;
+    isApplyingPrevious = false;
+    autofilledFromRef: string | null = null;
+    autofilledFromCountry: string | null = null;
+    includeConsigneeAndTransport = true;
+    private initialFormSnapshot: Record<string, any> | null = null;
+
     ngOnInit() {
         this.route.queryParams.subscribe((params) => {
             if (params['cancelsAndReplacesRef']) this.cancelsAndReplacesRef = params['cancelsAndReplacesRef'];
@@ -385,10 +406,13 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
                     this.loadViewModePaymentSlip(requestId);
                     if (!this.viewOnly) {
                         this.checkFormStatus(requestId);
+                        this.loadCompanyPreviousSubmissions(requestId);
                     }
                 }
             } else if (this.viewOnly) {
                 this.form.disable({ emitEvent: false });
+            } else {
+                this.loadCompanyPreviousSubmissions();
             }
         });
     }
@@ -412,8 +436,9 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
         }
 
         try {
+            const storageKey = this.authService.getSubmittedRequestsStorageKey();
             const locallySubmittedIds = new Set<number>(
-                JSON.parse(localStorage.getItem('dfar_submitted_requests') || '[]')
+                storageKey ? JSON.parse(localStorage.getItem(storageKey) || '[]') : []
             );
             if (locallySubmittedIds.has(requestId)) {
                 this.viewOnly = true;
@@ -462,6 +487,253 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
                     });
                 }
             }
+        });
+    }
+
+    private loadCompanyPreviousSubmissions(currentRequestId?: number) {
+        const userRole = (this.authService.getUserRole() || '').toLowerCase();
+        const currentUserId = this.authService.getUserId().trim();
+
+        // Always reset autofill state first so nothing carries over across sessions/routes
+        this.previousSubmissions = [];
+        this.recommendedPreviousSubmission = null;
+        this.selectedPreviousRequestId = null;
+        this.autofilledFromRef = null;
+        this.autofilledFromCountry = null;
+        this.initialFormSnapshot = null;
+
+        if (userRole !== 'company' || !currentUserId || this.viewOnly || this.isEmbedded) {
+            return;
+        }
+
+        this.isLoadingPreviousList = true;
+        // Strictly queries /api/certificaterequest/certificate-requests/my (server-scoped to this company's JWT UserId)
+        this.certificateRequestService.getMyRequests().subscribe({
+            next: (requests) => {
+                const currentDest = String(this.form.get('countryDestinationName')?.value || '').trim().toLowerCase();
+                const currentIso = String(this.form.get('countryDestinationISO')?.value || '').trim().toLowerCase();
+
+                const submitted = (requests || [])
+                    .filter((r) => {
+                        if (currentRequestId != null && r.id === currentRequestId) return false;
+                        // Only offer this company's own server-verified submitted Vet Certificate forms
+                        if (r.hasVetForm === true) return true;
+                        if (r.hasVetForm === false) return false;
+                        return r.hasFormSubmitted === true;
+                    })
+                    .map((r): PreviousSubmissionOption => {
+                        const createdAt = this.parseUtcDate(r.createdAt);
+                        const typeStr = r.certificateType === 0 || String(r.certificateType).toUpperCase() === 'EU' ? 'EU' : 'Non-EU';
+                        const countryName = (r.countryName || (typeStr === 'EU' ? 'European Union' : 'N/A')).trim();
+                        const destLower = countryName.toLowerCase();
+                        const refLower = String(r.referenceNumber || '').toLowerCase();
+                        const isSameDestination =
+                            (!!currentDest && destLower === currentDest) ||
+                            (!!currentIso && refLower.includes(`-${currentIso}-`)) ||
+                            (this.certificateType === 'EU' && typeStr === 'EU' && !currentIso);
+
+                        const dateLabel = createdAt.toLocaleString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: '2-digit'
+                        });
+                        const matchTag = isSameDestination ? ' ★ Same Country' : '';
+                        return {
+                            id: r.id,
+                            referenceNumber: r.referenceNumber || `REQ-${r.id}`,
+                            countryName,
+                            certificateType: typeStr,
+                            createdAt,
+                            isSameDestination,
+                            label: `${r.referenceNumber || `REQ-${r.id}`} · ${countryName} · ${dateLabel}${matchTag}`
+                        };
+                    })
+                    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+                // Prioritize matching destination submissions first, then latest overall (cap at 15)
+                const sameDest = submitted.filter((s) => s.isSameDestination);
+                const otherDest = submitted.filter((s) => !s.isSameDestination);
+                this.previousSubmissions = [...sameDest, ...otherDest].slice(0, 15);
+                this.recommendedPreviousSubmission = this.previousSubmissions[0] || null;
+                this.selectedPreviousRequestId = this.recommendedPreviousSubmission?.id ?? null;
+                this.includeConsigneeAndTransport = this.recommendedPreviousSubmission?.isSameDestination ?? true;
+                this.isLoadingPreviousList = false;
+            },
+            error: () => {
+                this.previousSubmissions = [];
+                this.recommendedPreviousSubmission = null;
+                this.isLoadingPreviousList = false;
+            }
+        });
+    }
+
+    onPreviousSubmissionChange(requestId: number | null) {
+        this.selectedPreviousRequestId = requestId;
+        const opt = this.previousSubmissions.find((s) => s.id === requestId);
+        if (opt) {
+            this.includeConsigneeAndTransport = opt.isSameDestination;
+        }
+    }
+
+    applyPreviousSubmission(requestId?: number | null) {
+        const targetId = requestId ?? this.selectedPreviousRequestId ?? this.recommendedPreviousSubmission?.id;
+        if (!targetId || this.viewOnly || this.isExpired || this.isApplyingPrevious) {
+            return;
+        }
+
+        const sourceMeta = this.previousSubmissions.find((s) => s.id === targetId);
+        // Confidentiality guard: only allow loading from this company's own verified previousSubmissions list
+        if (!sourceMeta) {
+            this.messageService.add({
+                severity: 'warn',
+                summary: 'Access Restricted',
+                detail: 'You can only autofill from your own company\'s previous submissions.'
+            });
+            return;
+        }
+
+        this.isApplyingPrevious = true;
+
+        this.certificateRequestService.getVetFormByRequestId(targetId).subscribe({
+            next: (savedForm) => {
+                this.isApplyingPrevious = false;
+                if (!savedForm) {
+                    this.messageService.add({
+                        severity: 'warn',
+                        summary: 'No Saved Form Found',
+                        detail: 'That previous request does not have saved form details to copy.'
+                    });
+                    return;
+                }
+
+                // Capture clean initial state once so user can reset back to a blank form anytime
+                if (!this.initialFormSnapshot) {
+                    this.initialFormSnapshot = this.form.getRawValue();
+                }
+
+                // Preserve current request identity, destination, dates, and attachments
+                const preserved = {
+                    certificateRequestId: this.form.get('certificateRequestId')?.value,
+                    newHC: this.referenceNumber || this.form.get('newHC')?.value || '',
+                    oldHC: '',
+                    countryDestinationName: this.form.get('countryDestinationName')?.value,
+                    countryDestinationISO: this.form.get('countryDestinationISO')?.value,
+                    forImportEU: this.form.get('forImportEU')?.value,
+                    hcReferenceDate: new Date(),
+                    signatureDate: new Date(),
+                    signatureTime: '',
+                    paymentSlip: '',
+                    paymentSlipFile: null,
+                    uploadedCertificateFile: []
+                };
+
+                const mapped = this.mapSavedFormToViewModel(savedForm);
+
+                // Strictly strip per-shipment protected fields
+                const alwaysStrip = [
+                    'id',
+                    'certificateRequestId',
+                    'referenceNumber',
+                    'newHC',
+                    'oldHC',
+                    'countryDestinationName',
+                    'countryDestinationISO',
+                    'forImportEU',
+                    'hcReferenceDate',
+                    'signatureDate',
+                    'signatureTime',
+                    'paymentSlip',
+                    'paymentSlipFile',
+                    'uploadedCertificateFile',
+                    'uploadedCertificateFiles'
+                ];
+                alwaysStrip.forEach((k) => delete mapped[k]);
+
+                // Optionally strip Consignee & Transport details if user unchecked it
+                if (!this.includeConsigneeAndTransport) {
+                    const consigneeAndTransportFields = [
+                        'consigneeName',
+                        'consigneeAddress',
+                        'consigneePostal',
+                        'consigneeTel',
+                        'operatorName',
+                        'operatorAddress',
+                        'operatorPostal',
+                        'operatorTel',
+                        'placeOfDestinationName',
+                        'placeOfDestinationAddress',
+                        'placeOfDestinationPostal',
+                        'placeOfDestinationTel',
+                        'entryBIP',
+                        'dateOfDeparture',
+                        'transportAeroPlane',
+                        'transportShip',
+                        'transportRailwayWagon',
+                        'transportRoadVehicle',
+                        'transportOther',
+                        'transportId',
+                        'sealNumber',
+                        'awbNo',
+                        'billOfLadingNo',
+                        'invoiceNo',
+                        'catchCertificateNo',
+                        'iccatNo',
+                        'docReferences',
+                        'containerId'
+                    ];
+                    consigneeAndTransportFields.forEach((k) => delete mapped[k]);
+                }
+
+                this.form.patchValue({ ...mapped, ...preserved }, { emitEvent: false });
+                this.initializeProductsFromSavedForm(savedForm);
+
+                // Keep every product row's destination tag aligned with the current request
+                const currentForImport = preserved.forImportEU;
+                if (currentForImport) {
+                    this.products.controls.forEach((ctrl) => {
+                        ctrl.patchValue({ forImportEU: currentForImport }, { emitEvent: false });
+                    });
+                }
+
+                this.autofilledFromRef = sourceMeta?.referenceNumber || savedForm.referenceNumber || `REQ-${targetId}`;
+                this.autofilledFromCountry = sourceMeta?.countryName || '';
+
+                this.messageService.add({
+                    severity: 'success',
+                    summary: 'Previous Submission Loaded',
+                    detail: `Loaded details from ${this.autofilledFromRef}. Reference No., Destination, Dates, and Payment Slip were kept fresh — please verify quantities and attach your new Payment Slip.`,
+                    life: 6500
+                });
+            },
+            error: (err) => {
+                this.isApplyingPrevious = false;
+                const isForbidden = err?.status === 403 || err?.status === 401;
+                this.messageService.add({
+                    severity: isForbidden ? 'error' : 'warn',
+                    summary: isForbidden ? 'Confidentiality Protected' : 'Could Not Load Form',
+                    detail: isForbidden
+                        ? 'Access denied. You can only load your own company\'s previous submissions.'
+                        : 'No saved form data was found for that submission. Please choose another previous request.'
+                });
+            }
+        });
+    }
+
+    clearAutofilledForm() {
+        if (!this.initialFormSnapshot) return;
+        const { products: _ignoredProducts, ...rest } = this.initialFormSnapshot;
+        this.form.reset(rest, { emitEvent: false });
+        this.products.clear();
+        this.products.push(this.createProductGroup({ forImportEU: rest['forImportEU'] || this.certificateType }));
+        this.autofilledFromRef = null;
+        this.autofilledFromCountry = null;
+
+        this.messageService.add({
+            severity: 'info',
+            summary: 'Form Reset',
+            detail: 'Cleared autofilled values back to a fresh blank form.',
+            life: 3500
         });
     }
 
@@ -540,6 +812,11 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
     }
 
     private loadViewModePaymentSlip(requestId: number) {
+        const userRole = (this.authService.getUserRole() || '').toLowerCase();
+        // Company users receive their own payment slip directly from loadSavedForm(requestId)
+        if (userRole === 'company') {
+            return;
+        }
         this.certificateRequestService.getRequests().subscribe({
             next: (requests) => {
                 const request = requests.find((item) => item.id === requestId);
@@ -889,10 +1166,13 @@ export class VetCertificateWizardComponent implements OnInit, OnDestroy {
                 this.isLoading = false;
 
                 try {
-                    const localList: number[] = JSON.parse(localStorage.getItem('dfar_submitted_requests') || '[]');
-                    if (!localList.includes(certificateRequestId)) {
-                        localList.push(certificateRequestId);
-                        localStorage.setItem('dfar_submitted_requests', JSON.stringify(localList));
+                    const storageKey = this.authService.getSubmittedRequestsStorageKey();
+                    if (storageKey) {
+                        const localList: number[] = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                        if (!localList.includes(certificateRequestId)) {
+                            localList.push(certificateRequestId);
+                            localStorage.setItem(storageKey, JSON.stringify(localList));
+                        }
                     }
                 } catch {}
 
