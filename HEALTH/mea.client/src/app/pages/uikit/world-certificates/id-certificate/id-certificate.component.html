@@ -110,8 +110,24 @@
                     <tbody formArrayName="products">
                         <tr *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
                             <td><input pInputText formControlName="no" class="id-tinput text-center" /></td>
-                            <td><textarea pInputTextarea formControlName="commonName" rows="1" [autoResize]="true" class="id-tinput"></textarea></td>
-                            <td><textarea pInputTextarea formControlName="scientificName" rows="1" [autoResize]="true" class="id-tinput italic"></textarea></td>
+                            <td>
+                                <app-fish-product-input
+                                    formControlName="commonName"
+                                    valueFormat="common"
+                                    inputClass="id-tinput"
+                                    placeholder="Select or type common name..."
+                                    (speciesSelected)="onFishRowSelected(i, $event)"
+                                ></app-fish-product-input>
+                            </td>
+                            <td>
+                                <app-fish-product-input
+                                    formControlName="scientificName"
+                                    valueFormat="scientific"
+                                    inputClass="id-tinput italic"
+                                    placeholder="Scientific name..."
+                                    (speciesSelected)="onFishRowSelected(i, $event)"
+                                ></app-fish-product-input>
+                            </td>
                             <td><textarea pInputTextarea formControlName="hsCode" rows="1" [autoResize]="true" class="id-tinput"></textarea></td>
                             <td><input pInputText formControlName="quantity" (keypress)="onlyDecimals($event)" inputmode="decimal" type="number" class="id-tinput" /></td>
                             <td><input pInputText formControlName="unit" class="id-tinput" /></td>
@@ -162,7 +178,14 @@
                     </tfoot>
                 </table>
 
-                <div class="print-hide id-mt4" *ngIf="!viewOnly">
+                <div class="print-hide id-mt4 flex flex-wrap items-center gap-2" *ngIf="!viewOnly">
+                    <app-fish-species-picker
+                        placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                        width="320px"
+                        [compact]="true"
+                        [resetOnSelect]="true"
+                        (speciesSelected)="addFishFromCatalog($event)"
+                    ></app-fish-species-picker>
                     <button pButton label="Add Product Row" icon="pi pi-plus" class="p-button-secondary p-button-sm" (click)="addProduct()"></button>
                 </div>
 

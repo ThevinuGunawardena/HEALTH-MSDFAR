@@ -19,11 +19,14 @@ import { TooltipModule } from 'primeng/tooltip';
 import { TableModule } from 'primeng/table';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-id-certificate',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, InputTextModule, TextareaModule, ButtonModule, DatePicker, ToastModule, CheckboxModule, TableModule, Select, TooltipModule, ConfirmPasswordDialogComponent, CertificateQrComponent, ReplacementBannerComponent],
+    imports: [CommonModule, ReactiveFormsModule, InputTextModule, TextareaModule, ButtonModule, DatePicker, ToastModule, CheckboxModule, TableModule, Select, TooltipModule, ConfirmPasswordDialogComponent, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './id-certificate.component.html',
     styleUrls: ['./id-certificate.component.css', '../certificate-print.css']
@@ -547,19 +550,53 @@ export class IdCertificateComponent implements OnInit {
         return (this.authService.getUserRole() || '').toLowerCase() === 'admin';
     }
 
-    createProductRow(): FormGroup {
+    createProductRow(data?: { no?: string; commonName?: string; scientificName?: string; hsCode?: string; quantity?: number; unit?: string }): FormGroup {
         return this.fb.group({
-            no: [''],
-            commonName: [''],
-            scientificName: [''],
-            hsCode: [''],
-            quantity: [0],
-            unit: ['']
+            no: [data?.no || ''],
+            commonName: [data?.commonName || ''],
+            scientificName: [data?.scientificName || ''],
+            hsCode: [data?.hsCode || ''],
+            quantity: [data?.quantity ?? 0],
+            unit: [data?.unit || '']
         });
     }
 
     addProduct(): void {
-        this.products.push(this.createProductRow());
+        this.products.push(this.createProductRow({ no: String(this.products.length + 1) }));
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.products.at(index);
+        if (!row) return;
+        const patch: any = {
+            commonName: species.commonName,
+            scientificName: species.scientificName
+        };
+        if (!String(row.get('no')?.value || '').trim()) {
+            patch.no = String(index + 1);
+        }
+        if (species.hsCode) {
+            patch.hsCode = species.hsCode;
+        }
+        row.patchValue(patch);
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const emptyIdx = this.products.controls.findIndex(
+            (ctrl) => !String(ctrl.get('commonName')?.value || '').trim() && !String(ctrl.get('scientificName')?.value || '').trim()
+        );
+        if (emptyIdx >= 0) {
+            this.onFishRowSelected(emptyIdx, species);
+        } else {
+            this.products.push(
+                this.createProductRow({
+                    no: String(this.products.length + 1),
+                    commonName: species.commonName,
+                    scientificName: species.scientificName,
+                    hsCode: species.hsCode || ''
+                })
+            );
+        }
     }
 
     removeProduct(index: number): void {
