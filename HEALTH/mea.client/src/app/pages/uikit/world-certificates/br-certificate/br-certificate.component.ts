@@ -20,11 +20,14 @@ import { TooltipModule } from 'primeng/tooltip';
 import { TableModule } from 'primeng/table';
 import { toLocalISOString } from '@/shared/utils/date-utils';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-br-certificate',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonModule, InputTextModule, TextareaModule, DatePicker, ToastModule, Checkbox, TableModule, Select, TooltipModule, ConfirmPasswordDialogComponent, CertificateQrComponent, ReplacementBannerComponent],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, ButtonModule, InputTextModule, TextareaModule, DatePicker, ToastModule, Checkbox, TableModule, Select, TooltipModule, ConfirmPasswordDialogComponent, CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './br-certificate.component.html',
     styleUrls: ['./br-certificate.component.css', '../certificate-print.css']
@@ -404,13 +407,13 @@ export class BrCertificateComponent implements OnInit {
         });
     }
 
-    createProductRow(): FormGroup {
+    createProductRow(data?: { nameOfTheProduct?: string; scientificName?: string; typeOfPackaging?: string; numberOfPackages?: string | number; netWeight?: number }): FormGroup {
         return this.fb.group({
-            nameOfTheProduct: [''],
-            scientificName: [''],
-            typeOfPackaging: [''],
-            numberOfPackages: [''],
-            netWeight: [0]
+            nameOfTheProduct: [data?.nameOfTheProduct || ''],
+            scientificName: [data?.scientificName || ''],
+            typeOfPackaging: [data?.typeOfPackaging || ''],
+            numberOfPackages: [data?.numberOfPackages ?? ''],
+            netWeight: [data?.netWeight ?? 0]
         });
     }
 
@@ -424,6 +427,40 @@ export class BrCertificateComponent implements OnInit {
 
     addProduct() {
         this.products.push(this.createProductRow());
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.products.at(index);
+        if (!row) return;
+        row.patchValue({
+            nameOfTheProduct: species.commonName,
+            scientificName: species.scientificName
+        });
+        if (!this.form.get('hsCode')?.value && species.hsCode) {
+            this.form.patchValue({ hsCode: species.hsCode });
+        }
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const emptyRow = this.products.controls.find(
+            (ctrl) => !String(ctrl.get('nameOfTheProduct')?.value || '').trim() && !String(ctrl.get('scientificName')?.value || '').trim()
+        );
+        if (emptyRow) {
+            emptyRow.patchValue({
+                nameOfTheProduct: species.commonName,
+                scientificName: species.scientificName
+            });
+        } else {
+            this.products.push(
+                this.createProductRow({
+                    nameOfTheProduct: species.commonName,
+                    scientificName: species.scientificName
+                })
+            );
+        }
+        if (!this.form.get('hsCode')?.value && species.hsCode) {
+            this.form.patchValue({ hsCode: species.hsCode });
+        }
     }
 
     removeProduct(index: number) {

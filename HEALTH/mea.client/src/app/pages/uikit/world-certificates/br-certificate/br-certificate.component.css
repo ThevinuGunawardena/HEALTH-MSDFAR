@@ -145,28 +145,35 @@
 
 .br-td-inner-split {
     padding: 0;
-    min-height: 96px;
+    vertical-align: top;
+}
+.br-inner-split-stack {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
 }
 .br-inner-split-row {
     display: flex;
     width: 100%;
-    height: 100%;
-    min-height: 96px;
+    flex: 1;
     align-items: stretch;
+}
+.br-inner-split-top {
+    border-bottom: 1px solid #000;
 }
 .br-inner-cell {
     flex: 1;
+    min-width: 0;
     padding: 5px 7px;
     vertical-align: top;
-    min-height: 96px;
+}
+.br-inner-cell-main {
+    flex: 1 1 72%;
+    border-right: 1px solid #000;
 }
 .br-inner-cell-sm {
-    flex: 0 0 26%;
-}
-
-.br-inner-sep {
-    border-left: 1px solid #000;
-    border-right: 1px solid #000;
+    flex: 0 0 28%;
 }
 
 .grid-row {
@@ -712,30 +719,36 @@ body {
     /* Inner split */
     .br-td-inner-split {
         padding: 0 !important;
-        min-height: 96px !important;
+        vertical-align: top !important;
+    }
+    .br-inner-split-stack {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        height: 100% !important;
     }
     .br-inner-split-row {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         width: 100% !important;
-        height: 100% !important;
-        min-height: 96px !important;
+        flex: 1 !important;
         align-items: stretch !important;
+    }
+    .br-inner-split-top {
+        border-bottom: 1px solid #000 !important;
     }
     .br-inner-cell {
         flex: 1 !important;
+        min-width: 0 !important;
         padding: 5px 7px !important;
-        min-height: 96px !important;
+    }
+    .br-inner-cell-main {
+        flex: 1 1 72% !important;
+        border-right: 1px solid #000 !important;
     }
     .br-inner-cell-sm {
-        flex: 0 0 26% !important;
-    }
-    .br-inner-sep {
-        border-left: 1px solid #000 !important;
-        border-right: 1px solid #000 !important;
-        border-top: none !important;
-        border-bottom: none !important;
+        flex: 0 0 28% !important;
     }
 
     /* Field elements */

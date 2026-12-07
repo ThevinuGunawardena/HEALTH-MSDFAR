@@ -121,22 +121,26 @@
                             <textarea pInputTextarea formControlName="importerAddress" rows="2" [autoResize]="true" class="br-input br-mt4" placeholder="Address"></textarea>
                         </td>
                         <td class="br-td br-td-right br-td-inner-split" colspan="2">
-                            <div class="br-inner-split-row">
-                                <div class="br-inner-cell br-inner-sep">
-                                    <div class="br-flabel">6. Country of origin:</div>
-                                    <input pInputText formControlName="countryOrigin" class="br-input" />
+                            <div class="br-inner-split-stack">
+                                <div class="br-inner-split-row br-inner-split-top">
+                                    <div class="br-inner-cell br-inner-cell-main">
+                                        <div class="br-flabel">6. Country of origin:</div>
+                                        <input pInputText formControlName="countryOrigin" class="br-input" />
+                                    </div>
+                                    <div class="br-inner-cell br-inner-cell-sm">
+                                        <div class="br-flabel">ISO Code:</div>
+                                        <input pInputText formControlName="countryOriginISO" class="br-input" />
+                                    </div>
                                 </div>
-                                <div class="br-inner-cell br-inner-cell-sm">
-                                    <div class="br-flabel">ISO Code:</div>
-                                    <input pInputText formControlName="countryOriginISO" class="br-input" />
-                                </div>
-                                <div class="br-inner-cell br-inner-sep">
-                                    <div class="br-flabel">7. Country of destination:</div>
-                                    <input pInputText formControlName="countryOfDestination" class="br-input" />
-                                </div>
-                                <div class="br-inner-cell br-inner-cell-sm">
-                                    <div class="br-flabel">ISO Code:</div>
-                                    <input pInputText formControlName="countryDestinationISO" class="br-input" />
+                                <div class="br-inner-split-row">
+                                    <div class="br-inner-cell br-inner-cell-main">
+                                        <div class="br-flabel">7. Country of destination:</div>
+                                        <input pInputText formControlName="countryOfDestination" class="br-input" />
+                                    </div>
+                                    <div class="br-inner-cell br-inner-cell-sm">
+                                        <div class="br-flabel">ISO Code:</div>
+                                        <input pInputText formControlName="countryDestinationISO" class="br-input" />
+                                    </div>
                                 </div>
                             </div>
                         </td>
@@ -145,11 +149,11 @@
                     <!-- Row 6: Field 8 Place of loading | Field 9 Means of transport | Field 10 Declared point of entry -->
                     <tr>
                         <td class="br-td br-td-third">
-                            <div class="br-flabel">8. Place of loading;</div>
+                            <div class="br-flabel">8. Place of loading:</div>
                             <input pInputText formControlName="placeOfLoading" class="br-input" />
                         </td>
                         <td class="br-td br-td-third">
-                            <div class="br-flabel">9. Means of transports:</div>
+                            <div class="br-flabel">9. Means of transport:</div>
                             <div class="br-cb-row br-mt4">
                                 <label class="br-cb"><p-checkbox formControlName="transportAeroPlane" binary="true"></p-checkbox><span>Aeroplane</span></label>
                                 <label class="br-cb"><p-checkbox formControlName="transportShip" binary="true"></p-checkbox><span>Ship</span></label>
@@ -160,7 +164,7 @@
                         </td>
                         <td class="br-td br-td-third">
                             <div class="br-flabel">10. Declared point of entry:</div>
-                            <input pInputText formControlName="declaredPointOfEntry" class="br-input" />
+                            <textarea pInputTextarea formControlName="declaredPointOfEntry" rows="1" [autoResize]="true" class="br-input"></textarea>
                         </td>
                     </tr>
 
@@ -239,8 +243,24 @@
                                 </thead>
                                 <tbody formArrayName="products">
                                     <tr *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
-                                        <td><textarea pInputTextarea formControlName="nameOfTheProduct" rows="1" [autoResize]="true" class="br-tinput br-tinput-wrap"></textarea></td>
-                                        <td><textarea pInputTextarea formControlName="scientificName" rows="1" [autoResize]="true" class="br-tinput br-tinput-wrap italic"></textarea></td>
+                                        <td>
+                                            <app-fish-product-input
+                                                formControlName="nameOfTheProduct"
+                                                valueFormat="common"
+                                                inputClass="br-tinput br-tinput-wrap"
+                                                placeholder="Select or type product..."
+                                                (speciesSelected)="onFishRowSelected(i, $event)"
+                                            ></app-fish-product-input>
+                                        </td>
+                                        <td>
+                                            <app-fish-product-input
+                                                formControlName="scientificName"
+                                                valueFormat="scientific"
+                                                inputClass="br-tinput br-tinput-wrap italic"
+                                                placeholder="Scientific name..."
+                                                (speciesSelected)="onFishRowSelected(i, $event)"
+                                            ></app-fish-product-input>
+                                        </td>
                                         <td><textarea pInputTextarea formControlName="typeOfPackaging" rows="1" [autoResize]="true" class="br-tinput br-tinput-wrap"></textarea></td>
                                         <td><input pInputText formControlName="numberOfPackages" (keypress)="onlyDigits($event)" inputmode="numeric" class="br-tinput" /></td>
                                         <td><input pInputText formControlName="netWeight" (keypress)="onlyDecimals($event)" inputmode="decimal" type="number" class="br-tinput" /></td>
@@ -257,7 +277,14 @@
                                     </tr>
                                 </tfoot>
                             </table>
-                            <div class="print-hide br-mt4">
+                            <div class="print-hide br-mt4 flex flex-wrap items-center gap-2 p-2" *ngIf="!viewOnly">
+                                <app-fish-species-picker
+                                    placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                    width="320px"
+                                    [compact]="true"
+                                    [resetOnSelect]="true"
+                                    (speciesSelected)="addFishFromCatalog($event)"
+                                ></app-fish-species-picker>
                                 <button pButton label="Add Product Row" icon="pi pi-plus" class="p-button-secondary p-button-sm" (click)="addProduct()"></button>
                             </div>
                         </td>
