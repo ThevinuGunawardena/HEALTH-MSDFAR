@@ -207,7 +207,11 @@
                             <tr>
                                 <td class="ind-td ind-td-left">
                                     <span class="ind-field-lbl">a) Description of the food including HS code and Species (scientific name):</span>
-                                    <textarea pInputTextarea formControlName="foodDescription" rows="2" [autoResize]="true" class="ind-input ind-mt4"></textarea>
+                                    <app-fish-product-input
+                                        formControlName="foodDescription"
+                                        inputClass="ind-input ind-mt4"
+                                        placeholder="Select or type food description & species..."
+                                    ></app-fish-product-input>
                                 </td>
                                 <td class="ind-td ind-td-right">
                                     <span class="ind-field-lbl">Intended purpose:</span>
@@ -236,12 +240,19 @@
                                                 <th style="width: 30%;">Type of packaging</th>
                                                 <th style="width: 15%;">Number of packages</th>
                                                 <th style="width: 15%;">Net weight:</th>
-                                                <th *ngIf="!viewOnly" class="print-hide" style="width: 30px;"></th>
+                                                <th *ngIf="!viewOnly" class="print-hide" style="width: 34px;"></th>
                                             </tr>
                                         </thead>
                                         <tbody formArrayName="products">
                                             <tr *ngFor="let product of products.controls; let i = index" [formGroupName]="i">
-                                                <td><textarea pInputTextarea formControlName="nameOfProduct" rows="2" [autoResize]="true" class="ind-tinput font-bold"></textarea></td>
+                                                <td>
+                                                    <app-fish-product-input
+                                                        formControlName="nameOfProduct"
+                                                        inputClass="ind-tinput font-bold"
+                                                        placeholder="Select or type fish product..."
+                                                        (speciesSelected)="onFishRowSelected(i, $event)"
+                                                    ></app-fish-product-input>
+                                                </td>
                                                 <td><input pInputText formControlName="lotNo" class="ind-tinput" /></td>
                                                 <td><textarea pInputTextarea formControlName="typeOfPackaging" rows="2" [autoResize]="true" class="ind-tinput"></textarea></td>
                                                 <td><input pInputText formControlName="numberOfPackages" (keypress)="onlyDigits($event)" inputmode="numeric" type="number" class="ind-tinput text-right" /></td>
@@ -252,7 +263,14 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <div class="print-hide p-2 flex justify-end" *ngIf="!viewOnly">
+                                    <div class="print-hide p-2 flex flex-wrap items-center justify-end gap-2" *ngIf="!viewOnly">
+                                        <app-fish-species-picker
+                                            placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                            width="320px"
+                                            [compact]="true"
+                                            [resetOnSelect]="true"
+                                            (speciesSelected)="addFishFromCatalog($event)"
+                                        ></app-fish-species-picker>
                                         <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProduct()"></p-button>
                                     </div>
                                 </td>
@@ -304,7 +322,7 @@
                             </p>
                             <p class="ind-attest-p"><span class="ind-alpha">b)</span> complies with the standards of fish and fish products as specified under the Food Safety and Standards (Food Product Standards and Food Additives) Regulations, 2011</p>
                             <p class="ind-attest-p">
-                                <span class="ind-alpha">c)</span> prepared, packed, held and transported prior to export under good hygienic conditions and an effective food safety control system, implemented within the context of HACCP systems where appropriate and in accordance with the requirements specified in Schedule 4, as applicable, of the Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011(India) and such other guidelines as specified from time to time under the provisions of the Food Safety and Standard Act, 2006.
+                                <span class="ind-alpha">c)</span> prepared, packed, held and transported prior to export under good hygienic conditions and an effective food safety control system, implemented within the context of HACCP systems where appropriate and in accordance with the requirements specified in Schedule 4, as applicable, of the Food Safety and Standards (Licensing and Registration of Food Businesses) Regulations, 2011 (India) and such other guidelines as specified from time to time under the provisions of the Food Safety and Standard Act, 2006.
                             </p>
                             <p class="ind-attest-p"><span class="ind-alpha">d)</span> conforms to the microbiological requirements specified in Appendix ‘B’ of Food Safety and Standards (Food Product Standards and Food Additives) Regulations, 2011.</p>
                             <p class="ind-attest-p">
@@ -432,9 +450,14 @@
                     </div>
 
                     <div class="ind-proc-fields-block text-xs leading-relaxed">
-                        <div class="mb-2">
-                            <span class="font-bold">Item: </span>
-                            <input pInputText formControlName="itemDescription" class="ind-line-input font-bold" />
+                        <div class="mb-2 flex items-center gap-2">
+                            <span class="font-bold whitespace-nowrap">Item: </span>
+                            <app-fish-product-input
+                                formControlName="itemDescription"
+                                inputClass="ind-line-input font-bold"
+                                class="flex-1"
+                                placeholder="Select or type item..."
+                            ></app-fish-product-input>
                         </div>
                         <div class="mb-2">
                             <span class="font-bold">No. of packages: </span>
@@ -541,23 +564,23 @@
                                 <td>&lt;100 MPN/g</td>
                             </tr>
                             <tr>
-                                <td>Escherichia coli</td>
-                                <td>&lt;500MPN/g</td>
+                                <td><em>Escherichia coli</em></td>
+                                <td>&lt;500 MPN/g</td>
                             </tr>
                             <tr>
-                                <td>Salmonella spp</td>
+                                <td><em>Salmonella</em> spp.</td>
                                 <td>Absence in 25g</td>
                             </tr>
                             <tr>
-                                <td>Staphylococcus aureus</td>
+                                <td><em>Staphylococcus aureus</em></td>
                                 <td>&lt;100 cfu/g</td>
                             </tr>
                             <tr>
-                                <td>Vibrio parahaemoliticus</td>
+                                <td><em>Vibrio parahaemolyticus</em></td>
                                 <td>Absence in 25g</td>
                             </tr>
                             <tr>
-                                <td>Vibrio cholera</td>
+                                <td><em>Vibrio cholerae</em></td>
                                 <td>Absence in 25g</td>
                             </tr>
                         </tbody>
@@ -565,8 +588,24 @@
 
                     <div class="text-xs mb-1">
                         <div class="font-bold underline">Standard Condition for import of Processed Seafood into India</div>
-                        <div class="flex items-center gap-2 mt-1"><span class="font-bold whitespace-nowrap">Product Description: </span><input pInputText formControlName="productDescription" class="ind-line-input font-bold flex-1" /></div>
-                        <div class="flex items-center gap-2 mt-1"><span class="font-bold whitespace-nowrap">Species (Common name and scientific name): </span><input pInputText formControlName="speciesName" class="ind-line-input italic flex-1" /></div>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="font-bold whitespace-nowrap">Product Description: </span>
+                            <app-fish-product-input
+                                formControlName="productDescription"
+                                inputClass="ind-line-input font-bold"
+                                class="flex-1"
+                                placeholder="Select or type product description..."
+                            ></app-fish-product-input>
+                        </div>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="font-bold whitespace-nowrap">Species (Common name and scientific name): </span>
+                            <app-fish-product-input
+                                formControlName="speciesName"
+                                inputClass="ind-line-input"
+                                class="flex-1"
+                                placeholder="Select or type species..."
+                            ></app-fish-product-input>
+                        </div>
                     </div>
 
                     <!-- 16-Grid Processed Seafood Table -->

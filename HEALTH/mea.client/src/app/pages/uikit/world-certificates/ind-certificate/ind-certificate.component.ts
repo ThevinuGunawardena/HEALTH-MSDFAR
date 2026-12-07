@@ -26,6 +26,9 @@ import { UserService, User } from '@/pages/service/user.service';
 import { ConfirmPasswordDialogComponent } from '@/shared/components/confirm-password-dialog/confirm-password-dialog.component';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-ind-certificate',
@@ -43,7 +46,7 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
         RadioButton,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './ind-certificate.component.html',
     styleUrls: ['./ind-certificate.component.css', '../certificate-print.css']
@@ -194,7 +197,7 @@ export class IndCertificateComponent implements OnInit {
         return this.form.get('products') as FormArray;
     }
 
-    createProductRow(name: string = '', lot: string = '', pkg: string = 'VACUUMED PACKED BAGS WRAPPED IN A POLYTHENE COVER & PUT IN TO A MASTER CARTONS', numPackages: number | null = null, netWeight: number | null = null): FormGroup {
+    createProductRow(name: string = '', lot: string = '', pkg: string = 'VACUUM-PACKED BAGS WRAPPED IN A POLYTHENE COVER & PACKED INTO MASTER CARTONS', numPackages: number | null = null, netWeight: number | null = null): FormGroup {
         return this.fb.group({
             nameOfProduct: [name],
             lotNo: [lot],
@@ -206,6 +209,34 @@ export class IndCertificateComponent implements OnInit {
 
     addProduct(name: string = '', lot: string = '', pkg: string = '', numPackages: number | null = null, netWeight: number | null = null) {
         this.products.push(this.createProductRow(name, lot, pkg, numPackages, netWeight));
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const row = this.products.at(index);
+        if (row) {
+            row.patchValue({ nameOfProduct: formatted });
+        }
+        if (!String(this.form.get('foodDescription')?.value || '').trim()) {
+            const desc = species.hsCode ? `${formatted} (HS: ${species.hsCode})` : formatted;
+            this.form.patchValue({ foodDescription: desc });
+        }
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const emptyIdx = this.products.controls.findIndex(
+            (ctrl) => !String(ctrl.get('nameOfProduct')?.value || '').trim()
+        );
+        if (emptyIdx >= 0) {
+            this.onFishRowSelected(emptyIdx, species);
+        } else {
+            this.addProduct(formatted);
+            if (!String(this.form.get('foodDescription')?.value || '').trim()) {
+                const desc = species.hsCode ? `${formatted} (HS: ${species.hsCode})` : formatted;
+                this.form.patchValue({ foodDescription: desc });
+            }
+        }
     }
 
     removeProduct(index: number) {
