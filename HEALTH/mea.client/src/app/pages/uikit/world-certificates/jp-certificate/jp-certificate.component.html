@@ -65,11 +65,11 @@
                         </div>
                         <div class="cert-header-qr-slot">
                             <app-certificate-qr
-                                [refNumber]="form.get('certificateNumber')?.value || form.get('myRef')?.value || refNumber || ''"
+                                [refNumber]="form.get('myRef')?.value || refNumber || ''"
                                 [certificateRequestId]="certificateRequestId"
                                 [consignor]="form.get('consignorName')?.value"
                                 [consignee]="form.get('consigneeName')?.value"
-                                [item]="form.get('descriptionOfGoods')?.value"
+                                [item]="form.get('itemName')?.value"
                                 [date]="form.get('date')?.value"
                                 [officer]="form.get('signatoryName')?.value"
                                 [destination]="'JAPAN'"
