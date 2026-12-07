@@ -71,6 +71,20 @@
     display: none !important;
 }
 
+/* Keep table row delete/action buttons compact inside narrow certificate columns */
+:host ::ng-deep table td button.p-button-danger.p-button-icon-only,
+:host ::ng-deep table td .p-button-danger.p-button-icon-only {
+    width: 22px !important;
+    min-width: 22px !important;
+    max-width: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
 @media print {
     /* Hide non-printable elements */
     .print-hide,
