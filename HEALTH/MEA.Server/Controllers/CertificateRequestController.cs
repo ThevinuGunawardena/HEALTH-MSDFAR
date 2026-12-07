@@ -1171,6 +1171,30 @@ namespace MEA.Server.Controllers
             request.Status = status;
             await _certificateRequestRepository.UpdateAsync(request);
 
+            // Keep matching ReplacementRequest audit record synchronized when Admin confirms/rejects a replacement certificate
+            if (!string.IsNullOrWhiteSpace(request.ReferenceNumber) &&
+                (request.ReplacedCertificateRequestId.HasValue || request.ReferenceNumber.StartsWith("*")))
+            {
+                var repRecord = await _context.ReplacementRequests
+                    .FirstOrDefaultAsync(r => r.ReplacementReferenceNumber == request.ReferenceNumber);
+                if (repRecord != null)
+                {
+                    if (status == CertificateStatus.Confirmed)
+                    {
+                        repRecord.Status = ReplacementStatus.Approved;
+                        repRecord.ProcessedAt = DateTime.UtcNow;
+                        repRecord.ProcessedByUserId = GetUserId();
+                    }
+                    else if (status == CertificateStatus.Rejected)
+                    {
+                        repRecord.Status = ReplacementStatus.Rejected;
+                        repRecord.ProcessedAt = DateTime.UtcNow;
+                        repRecord.ProcessedByUserId = GetUserId();
+                    }
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             return Ok(new { request.Id, request.ReferenceNumber, request.Status });
         }
 
@@ -1196,14 +1220,14 @@ namespace MEA.Server.Controllers
             var baseRefNumber = await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(originalReq.CertificateType, originalReq.CountryId, origEuIso);
             var newRefNumber = baseRefNumber.StartsWith("*") ? baseRefNumber : $"*{baseRefNumber}";
 
-            // Create replacement CertificateRequest
+            // Create replacement CertificateRequest in Pending status until Admin edits and resubmits it
             var newReq = new CertificateRequest
             {
                 ReferenceNumber = newRefNumber,
                 CertificateType = originalReq.CertificateType,
                 CountryId = originalReq.CountryId,
                 CompanyUserId = originalReq.CompanyUserId,
-                Status = CertificateStatus.Confirmed,
+                Status = CertificateStatus.Pending,
                 CreatedAt = DateTime.UtcNow,
                 CancelsAndReplacesRef = originalReq.ReferenceNumber,
                 CancelsAndReplacesDate = originalReq.CreatedAt,
@@ -1255,6 +1279,28 @@ namespace MEA.Server.Controllers
                     CountryOriginISO = origVetForm.CountryOriginISO,
                     RegionOriginISO = origVetForm.RegionOriginISO,
                     CountryDestinationISO = origVetForm.CountryDestinationISO,
+                    CountryOriginName = origVetForm.CountryOriginName,
+                    RegionOriginName = origVetForm.RegionOriginName,
+                    CountryDestinationName = origVetForm.CountryDestinationName,
+                    OperatorName = origVetForm.OperatorName,
+                    OperatorAddress = origVetForm.OperatorAddress,
+                    OperatorPostal = origVetForm.OperatorPostal,
+                    OperatorTel = origVetForm.OperatorTel,
+                    PlaceOfDestinationName = origVetForm.PlaceOfDestinationName,
+                    PlaceOfDestinationAddress = origVetForm.PlaceOfDestinationAddress,
+                    PlaceOfDestinationPostal = origVetForm.PlaceOfDestinationPostal,
+                    PlaceOfDestinationTel = origVetForm.PlaceOfDestinationTel,
+                    SealNumber = origVetForm.SealNumber,
+                    AwbNo = origVetForm.AwbNo,
+                    BillOfLadingNo = origVetForm.BillOfLadingNo,
+                    InvoiceNo = origVetForm.InvoiceNo,
+                    CatchCertificateNo = origVetForm.CatchCertificateNo,
+                    IccatNo = origVetForm.IccatNo,
+                    GoodsCertifiedAs = origVetForm.GoodsCertifiedAs,
+                    FinalConsumer = origVetForm.FinalConsumer,
+                    OperationLicenseValidity = origVetForm.OperationLicenseValidity,
+                    ExporterLicenseValidity = origVetForm.ExporterLicenseValidity,
+                    HcReferenceDate = origVetForm.HcReferenceDate,
                     ProcessingEstName = origVetForm.ProcessingEstName,
                     ProcessingEstAddress = origVetForm.ProcessingEstAddress,
                     ApprovalNo = origVetForm.ApprovalNo,
@@ -1298,8 +1344,11 @@ namespace MEA.Server.Controllers
                     Attestation61_3 = origVetForm.Attestation61_3,
                     Attestation61_4 = origVetForm.Attestation61_4,
                     Attestation61_5 = origVetForm.Attestation61_5,
+                    Attestation61_6 = origVetForm.Attestation61_6,
                     Attestation62_1 = origVetForm.Attestation62_1,
                     Attestation62_2 = origVetForm.Attestation62_2,
+                    Attestation62_3 = origVetForm.Attestation62_3,
+                    Attestation62_4 = origVetForm.Attestation62_4,
                     CreatedAt = DateTime.UtcNow,
                     Products = origVetForm.Products?.Select(p => new VetCertificateProduct
                     {
@@ -1363,12 +1412,12 @@ namespace MEA.Server.Controllers
                 CompanyName = companyNameResolved,
                 Country = countryName ?? (originalReq.CertificateType == CertificateType.EU ? "European Union" : "N/A"),
                 CertificateType = originalReq.CertificateType.ToString(),
-                Reason = "Admin issued replacement health certificate",
-                Remarks = $"Replacement issued for {originalReq.ReferenceNumber}",
-                Status = ReplacementStatus.Approved,
+                Reason = "Replacement certificate pending admin edit & resubmission",
+                Remarks = $"Replacement created for {originalReq.ReferenceNumber} (edit and resubmit to approve)",
+                Status = ReplacementStatus.Pending,
                 CreatedAt = DateTime.UtcNow,
-                ProcessedAt = DateTime.UtcNow,
-                ProcessedByUserId = userId
+                ProcessedAt = null,
+                ProcessedByUserId = null
             };
             _context.ReplacementRequests.Add(rep);
 
@@ -3100,7 +3149,14 @@ namespace MEA.Server.Controllers
                 var req = await _certificateRequestRepository.GetByIdAsync(certRequestId.Value);
                 if (req != null)
                 {
-                    req.Status = CertificateStatus.Pending;
+                    var oldRefNumber = req.ReferenceNumber;
+                    var isReplacementRequest = req.ReplacedCertificateRequestId.HasValue
+                        || (!string.IsNullOrEmpty(req.ReferenceNumber) && req.ReferenceNumber.StartsWith("*"));
+
+                    req.Status = (isReplacementRequest && IsPrivilegedStaff())
+                        ? CertificateStatus.Confirmed
+                        : CertificateStatus.Pending;
+
                     if (req.CertificateType == CertificateType.EU)
                     {
                         var euIso = CertificateRequestRepository.ResolveEuCountryIso(entity.CountryDestinationISO)
@@ -3117,12 +3173,54 @@ namespace MEA.Server.Controllers
                         entity.HealthCertNo = req.ReferenceNumber;
                     }
                     await _certificateRequestRepository.UpdateAsync(req);
+
+                    if (isReplacementRequest && IsPrivilegedStaff())
+                    {
+                        await SyncReplacementApprovedAsync(req, oldRefNumber, userId);
+                    }
                 }
             }
 
             await _vetCertificateFormRepository.CreateAsync(entity);
 
             return Ok(new { entity.Id, entity.CertificateRequestId, entity.CreatedAt });
+        }
+
+        private async Task MarkReplacementApprovedOnAdminResubmitAsync(int? certificateRequestId, string? adminUserId)
+        {
+            if (!certificateRequestId.HasValue || !IsPrivilegedStaff()) return;
+
+            var req = await _certificateRequestRepository.GetByIdAsync(certificateRequestId.Value);
+            if (req == null) return;
+
+            var isReplacementRequest = req.ReplacedCertificateRequestId.HasValue
+                || (!string.IsNullOrEmpty(req.ReferenceNumber) && req.ReferenceNumber.StartsWith("*"));
+            if (!isReplacementRequest) return;
+
+            if (req.Status != CertificateStatus.Confirmed)
+            {
+                req.Status = CertificateStatus.Confirmed;
+                await _certificateRequestRepository.UpdateAsync(req);
+            }
+
+            await SyncReplacementApprovedAsync(req, req.ReferenceNumber, adminUserId);
+        }
+
+        private async Task SyncReplacementApprovedAsync(CertificateRequest req, string? previousRefNumber, string? adminUserId)
+        {
+            var repRecord = await _context.ReplacementRequests.FirstOrDefaultAsync(r =>
+                r.ReplacementReferenceNumber == req.ReferenceNumber
+                || (!string.IsNullOrEmpty(previousRefNumber) && r.ReplacementReferenceNumber == previousRefNumber)
+                || (req.ReplacedCertificateRequestId.HasValue && r.OriginalCertificateRequestId == req.ReplacedCertificateRequestId.Value && r.Status == ReplacementStatus.Pending));
+
+            if (repRecord != null)
+            {
+                repRecord.ReplacementReferenceNumber = req.ReferenceNumber;
+                repRecord.Status = ReplacementStatus.Approved;
+                repRecord.ProcessedAt = DateTime.UtcNow;
+                repRecord.ProcessedByUserId = adminUserId;
+                await _context.SaveChangesAsync();
+            }
         }
 
         [HttpPost("au-certificates")]
@@ -3137,6 +3235,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateAuCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.CertificateRequestId, entity.CreatedAt });
         }
 
@@ -3152,6 +3251,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateAmCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.CertificateRequestId, entity.CreatedAt });
         }
 
@@ -3167,6 +3267,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateBrCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.RefNumber, entity.DateOfIssue });
         }
 
@@ -3182,6 +3283,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateChCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.DateOfIssue });
         }
 
@@ -3197,6 +3299,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateHkCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.DateOfIssue });
         }
 
@@ -3212,6 +3315,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateIdCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.CertifiedDate });
         }
 
@@ -3227,6 +3331,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateIndCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.AttestationDate });
         }
 
@@ -3242,6 +3347,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateJpCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3257,6 +3363,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateKwCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3272,6 +3379,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateMyCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3287,6 +3395,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateNzCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3302,6 +3411,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateRuCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3317,6 +3427,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateKzCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3332,6 +3443,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateTwCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3347,6 +3459,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateUaCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3362,6 +3475,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateUkCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3377,6 +3491,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateUsaCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id });
         }
 
@@ -3392,6 +3507,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateIlCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.CertificateRequestId, entity.CreatedAt });
         }
 
@@ -3407,6 +3523,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateMvCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.CertificateRequestId, entity.CreatedAt });
         }
 
@@ -3422,6 +3539,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateCaCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.CertificateRequestId, entity.CreatedAt });
         }
 
@@ -3437,6 +3555,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateSaCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.CertificateRequestId, entity.CreatedAt });
         }
 
@@ -3452,6 +3571,7 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "Certificate request not found." });
 
             var entity = await _certificateService.CreateZaCertificateAsync(dto, targetCompanyUserId);
+            await MarkReplacementApprovedOnAdminResubmitAsync(dto.CertificateRequestId, userId);
             return Ok(new { entity.Id, entity.CertificateRequestId, entity.CreatedAt });
         }
 

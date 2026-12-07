@@ -446,17 +446,17 @@ export class CertificateRequestsComponent implements OnInit, OnDestroy {
     }
 
     onReplacement(request: CertificateRequest) {
-        if (!confirm(`Are you sure you want to create a Replacement Certificate for ${request.refNumber}? This will issue a new reference number and clone the existing certificate details.`)) {
+        if (!confirm(`Are you sure you want to create a Replacement Certificate for ${request.refNumber}? It will be created with Pending status so you can edit and resubmit it before approval.`)) {
             return;
         }
 
         this.certificateRequestService.createReplacement(request.id).subscribe({
             next: (res) => {
                 this.messageService.add({
-                    severity: 'success',
-                    summary: 'Replacement Created',
-                    detail: `New replacement certificate ${res.newReferenceNumber} created successfully. Loaded into Replacement Requests section.`,
-                    life: 4000
+                    severity: 'info',
+                    summary: 'Replacement Created (Pending)',
+                    detail: `Replacement certificate ${res.newReferenceNumber} created as Pending. Edit and resubmit the certificate to mark it Approved.`,
+                    life: 5000
                 });
 
                 this.router.navigate(['/uikit/admin/replacement-requests']);

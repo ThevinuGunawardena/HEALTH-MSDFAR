@@ -231,7 +231,7 @@ export class CertificateRequestsViewComponent implements OnInit {
     onReplacementRequest(): void {
         if (!this.isAdmin || !this.requestId || this.isProcessing) return;
 
-        if (!confirm(`Are you sure you want to create a Replacement Certificate for ${this.requestRef}? This will issue a new reference number and clone all certificate details.`)) {
+        if (!confirm(`Are you sure you want to create a Replacement Certificate for ${this.requestRef}? It will be created with Pending status so you can edit and resubmit it before approval.`)) {
             return;
         }
 
@@ -240,44 +240,34 @@ export class CertificateRequestsViewComponent implements OnInit {
             next: (res) => {
                 this.isProcessing = false;
                 this.messageService.add({
-                    severity: 'success',
-                    summary: 'Replacement Created',
-                    detail: `New replacement certificate ${res.newReferenceNumber} created successfully.`
+                    severity: 'info',
+                    summary: 'Replacement Created (Pending)',
+                    detail: `Replacement certificate ${res.newReferenceNumber} created as Pending. Edit and resubmit to approve.`
                 });
 
-                if (res.certificateType === 'EU' && (!res.countryName || res.countryName.toLowerCase() === 'european union')) {
-                    this.router.navigate(['/uikit/certificate'], {
-                        queryParams: {
-                            requestId: res.newRequestId,
-                            ref: res.newReferenceNumber,
-                            type: 'EU',
-                            adminEdit: 'true'
-                        }
-                    });
+                const repParams: Record<string, string | number> = {
+                    requestId: res.newRequestId,
+                    ref: res.newReferenceNumber,
+                    adminEdit: 'true'
+                };
+                if (res.originalReferenceNumber) repParams['cancelsAndReplacesRef'] = res.originalReferenceNumber;
+                if (res.originalDate) repParams['cancelsAndReplacesDate'] = res.originalDate;
+
+                if (res.certificateType === 'EU') {
+                    repParams['type'] = 'EU';
+                    this.router.navigate(['/uikit/certificate'], { queryParams: repParams });
                     return;
                 }
 
                 if (res.countryName) {
                     const templates = getCertificateTemplates(res.countryName, res.certificateType);
                     if (templates.length > 0) {
-                        this.router.navigate([templates[0].path], {
-                            queryParams: {
-                                requestId: res.newRequestId,
-                                ref: res.newReferenceNumber,
-                                adminEdit: 'true'
-                            }
-                        });
+                        this.router.navigate([templates[0].path], { queryParams: repParams });
                         return;
                     }
                 }
 
-                this.router.navigate(['/uikit/certificate'], {
-                    queryParams: {
-                        requestId: res.newRequestId,
-                        ref: res.newReferenceNumber,
-                        adminEdit: 'true'
-                    }
-                });
+                this.router.navigate(['/uikit/certificate'], { queryParams: repParams });
             },
             error: (err) => {
                 this.isProcessing = false;

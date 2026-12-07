@@ -38,8 +38,11 @@ namespace MEA.Server.Controllers
             _certificateRequestRepository = certificateRequestRepository;
         }
 
-        private string? GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
-        private string? GetUserRole() => User.FindFirstValue(ClaimTypes.Role);
+        private string? GetUserId() =>
+            User.FindFirstValue("UserID")
+            ?? User.FindFirstValue("UserId")
+            ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+        private string? GetUserRole() => User.FindFirstValue(ClaimTypes.Role) ?? User.FindFirstValue("role");
 
         [HttpGet]
         [Authorize(Roles = "Admin,Company,User")]
@@ -201,34 +204,41 @@ namespace MEA.Server.Controllers
                 return BadRequest(new { Message = "This replacement request has already been approved." });
             }
 
-            // Generate replacement reference number with star sign '*'
-            string baseRef = item.OriginalReferenceNumber.Trim();
+            // Reuse existing pending replacement reference number if already created, otherwise generate a new one with '*'
             string replacementRef;
-            if (item.OriginalCertificateRequestId.HasValue)
+            if (!string.IsNullOrWhiteSpace(item.ReplacementReferenceNumber))
             {
-                var origReq = await _certificateRequestRepository.GetByIdAsync(item.OriginalCertificateRequestId.Value);
-                if (origReq != null)
+                replacementRef = item.ReplacementReferenceNumber.Trim();
+            }
+            else
+            {
+                string baseRef = item.OriginalReferenceNumber.Trim();
+                if (item.OriginalCertificateRequestId.HasValue)
                 {
-                    var origEuIso = CertificateRequestRepository.ExtractEuIsoFromReference(origReq.ReferenceNumber);
-                    var newSeq = await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(origReq.CertificateType, origReq.CountryId, origEuIso);
-                    replacementRef = newSeq.StartsWith("*") ? newSeq : $"*{newSeq}";
+                    var origReq = await _certificateRequestRepository.GetByIdAsync(item.OriginalCertificateRequestId.Value);
+                    if (origReq != null)
+                    {
+                        var origEuIso = CertificateRequestRepository.ExtractEuIsoFromReference(origReq.ReferenceNumber);
+                        var newSeq = await _certificateRequestRepository.GenerateUniqueReferenceNumberAsync(origReq.CertificateType, origReq.CountryId, origEuIso);
+                        replacementRef = newSeq.StartsWith("*") ? newSeq : $"*{newSeq}";
+                    }
+                    else
+                    {
+                        replacementRef = baseRef.StartsWith("*") ? $"{baseRef}-R1" : $"*{baseRef}-R1";
+                    }
                 }
                 else
                 {
                     replacementRef = baseRef.StartsWith("*") ? $"{baseRef}-R1" : $"*{baseRef}-R1";
                 }
-            }
-            else
-            {
-                replacementRef = baseRef.StartsWith("*") ? $"{baseRef}-R1" : $"*{baseRef}-R1";
-            }
 
-            // Ensure unique reference number
-            int rCount = 1;
-            while (await _context.ReplacementRequests.AnyAsync(r => r.ReplacementReferenceNumber == replacementRef && r.Id != item.Id))
-            {
-                rCount++;
-                replacementRef = baseRef.StartsWith("*") ? $"{baseRef}-R{rCount}" : $"*{baseRef}-R{rCount}";
+                // Ensure unique reference number
+                int rCount = 1;
+                while (await _context.ReplacementRequests.AnyAsync(r => r.ReplacementReferenceNumber == replacementRef && r.Id != item.Id))
+                {
+                    rCount++;
+                    replacementRef = baseRef.StartsWith("*") ? $"{baseRef}-R{rCount}" : $"*{baseRef}-R{rCount}";
+                }
             }
 
             item.ReplacementReferenceNumber = replacementRef;
@@ -242,7 +252,11 @@ namespace MEA.Server.Controllers
                 if (origReq != null)
                 {
                     var existingRepReq = await _context.CertificateRequests.FirstOrDefaultAsync(r => r.ReferenceNumber == replacementRef);
-                    if (existingRepReq == null)
+                    if (existingRepReq != null)
+                    {
+                        existingRepReq.Status = CertificateStatus.Confirmed;
+                    }
+                    else
                     {
                         var newReq = new CertificateRequest
                         {
@@ -250,7 +264,7 @@ namespace MEA.Server.Controllers
                             CertificateType = origReq.CertificateType,
                             CountryId = origReq.CountryId,
                             CompanyUserId = origReq.CompanyUserId,
-                            Status = CertificateStatus.Confirmed,
+                            Status = CertificateStatus.Pending,
                             CreatedAt = DateTime.UtcNow,
                             CancelsAndReplacesRef = origReq.ReferenceNumber,
                             CancelsAndReplacesDate = origReq.CreatedAt,
@@ -410,6 +424,16 @@ namespace MEA.Server.Controllers
             item.RejectionReason = !string.IsNullOrWhiteSpace(dto.Reason) ? dto.Reason.Trim() : "Rejected by Administrator.";
             item.ProcessedAt = DateTime.UtcNow;
             item.ProcessedByUserId = GetUserId();
+
+            if (!string.IsNullOrWhiteSpace(item.ReplacementReferenceNumber))
+            {
+                var repCertReq = await _context.CertificateRequests
+                    .FirstOrDefaultAsync(r => r.ReferenceNumber == item.ReplacementReferenceNumber);
+                if (repCertReq != null && repCertReq.Status == CertificateStatus.Pending)
+                {
+                    repCertReq.Status = CertificateStatus.Rejected;
+                }
+            }
 
             await _context.SaveChangesAsync();
 
