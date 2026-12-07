@@ -141,25 +141,22 @@
                             <tbody>
                                 <tr *ngFor="let product of products.controls; let i = index">
                                     <td>
-                                        <textarea
-                                            pInputTextarea
-                                            rows="1"
-                                            [autoResize]="true"
-                                            class="hk-tinput font-bold"
-                                            [value]="product.get('description')?.value || (i === 0 ? 'SEE THE ATTACHMENT' : '')"
-                                            (input)="updateProductField(i, 'description', $any($event.target).value)"
-                                            [placeholder]="i === 0 ? 'SEE THE ATTACHMENT' : ''"
-                                        ></textarea>
+                                        <app-fish-product-input
+                                            [formControl]="getProductControl(i, 'description')"
+                                            valueFormat="common"
+                                            inputClass="hk-tinput font-bold"
+                                            [placeholder]="i === 0 ? 'Select fish or SEE THE ATTACHMENT' : 'Select or type product...'"
+                                            (speciesSelected)="onFishRowSelected(i, $event)"
+                                        ></app-fish-product-input>
                                     </td>
                                     <td>
-                                        <textarea
-                                            pInputTextarea
-                                            rows="1"
-                                            [autoResize]="true"
-                                            class="hk-tinput italic"
-                                            [value]="product.get('species')?.value || ''"
-                                            (input)="updateProductField(i, 'species', $any($event.target).value)"
-                                        ></textarea>
+                                        <app-fish-product-input
+                                            [formControl]="getProductControl(i, 'species')"
+                                            valueFormat="scientific"
+                                            inputClass="hk-tinput italic"
+                                            placeholder="Scientific name..."
+                                            (speciesSelected)="onFishRowSelected(i, $event)"
+                                        ></app-fish-product-input>
                                     </td>
                                     <td>
                                         <textarea
@@ -233,7 +230,14 @@
                                 </tr>
                             </tfoot>
                         </table>
-                        <div class="print-hide p-2 flex justify-end" *ngIf="!viewOnly">
+                        <div class="print-hide p-2 flex flex-wrap items-center justify-end gap-2" *ngIf="!viewOnly">
+                            <app-fish-species-picker
+                                placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                width="320px"
+                                [compact]="true"
+                                [resetOnSelect]="true"
+                                (speciesSelected)="addFishFromCatalog($event)"
+                            ></app-fish-species-picker>
                             <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProduct()"></p-button>
                         </div>
                     </div>
@@ -410,24 +414,22 @@
                             <tbody>
                                 <tr *ngFor="let product of products.controls; let i = index">
                                     <td>
-                                        <textarea
-                                            pInputTextarea
-                                            rows="1"
-                                            [autoResize]="true"
-                                            class="hk-tinput font-bold"
-                                            [value]="product.get('description')?.value || ''"
-                                            (input)="updateProductField(i, 'description', $any($event.target).value)"
-                                        ></textarea>
+                                        <app-fish-product-input
+                                            [formControl]="getProductControl(i, 'description')"
+                                            valueFormat="common"
+                                            inputClass="hk-tinput font-bold"
+                                            placeholder="Select or type product..."
+                                            (speciesSelected)="onFishRowSelected(i, $event)"
+                                        ></app-fish-product-input>
                                     </td>
                                     <td>
-                                        <textarea
-                                            pInputTextarea
-                                            rows="1"
-                                            [autoResize]="true"
-                                            class="hk-tinput italic"
-                                            [value]="product.get('species')?.value || ''"
-                                            (input)="updateProductField(i, 'species', $any($event.target).value)"
-                                        ></textarea>
+                                        <app-fish-product-input
+                                            [formControl]="getProductControl(i, 'species')"
+                                            valueFormat="scientific"
+                                            inputClass="hk-tinput italic"
+                                            placeholder="Scientific name..."
+                                            (speciesSelected)="onFishRowSelected(i, $event)"
+                                        ></app-fish-product-input>
                                     </td>
                                     <td>
                                         <textarea
@@ -493,7 +495,14 @@
                         </table>
                         <div class="print-hide p-2 flex flex-wrap items-center justify-between gap-2" *ngIf="!viewOnly">
                             <p-button label="Load 11 Standard Species" icon="pi pi-refresh" severity="info" size="small" [outlined]="true" (onClick)="loadDefaultAttachmentProducts()"></p-button>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <app-fish-species-picker
+                                    placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                    width="300px"
+                                    [compact]="true"
+                                    [resetOnSelect]="true"
+                                    (speciesSelected)="addFishFromCatalog($event)"
+                                ></app-fish-species-picker>
                                 <p-button label="Clear Quantities" icon="pi pi-times" severity="secondary" size="small" [text]="true" (onClick)="clearAttachmentQuantities()"></p-button>
                                 <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProduct()"></p-button>
                             </div>
@@ -587,24 +596,22 @@
                             <tbody>
                                 <tr *ngFor="let product of products.controls; let i = index">
                                     <td>
-                                        <textarea
-                                            pInputTextarea
-                                            rows="1"
-                                            [autoResize]="true"
-                                            class="hk-tinput font-bold"
-                                            [value]="product.get('description')?.value || ''"
-                                            (input)="updateProductField(i, 'description', $any($event.target).value)"
-                                        ></textarea>
+                                        <app-fish-product-input
+                                            [formControl]="getProductControl(i, 'description')"
+                                            valueFormat="common"
+                                            inputClass="hk-tinput font-bold"
+                                            placeholder="Select or type product..."
+                                            (speciesSelected)="onFishRowSelected(i, $event)"
+                                        ></app-fish-product-input>
                                     </td>
                                     <td>
-                                        <textarea
-                                            pInputTextarea
-                                            rows="1"
-                                            [autoResize]="true"
-                                            class="hk-tinput italic"
-                                            [value]="product.get('species')?.value || ''"
-                                            (input)="updateProductField(i, 'species', $any($event.target).value)"
-                                        ></textarea>
+                                        <app-fish-product-input
+                                            [formControl]="getProductControl(i, 'species')"
+                                            valueFormat="scientific"
+                                            inputClass="hk-tinput italic"
+                                            placeholder="Scientific name..."
+                                            (speciesSelected)="onFishRowSelected(i, $event)"
+                                        ></app-fish-product-input>
                                     </td>
                                     <td>
                                         <textarea
@@ -678,7 +685,14 @@
                                 </tr>
                             </tfoot>
                         </table>
-                        <div class="print-hide p-2 flex justify-end" *ngIf="!viewOnly">
+                        <div class="print-hide p-2 flex flex-wrap items-center justify-end gap-2" *ngIf="!viewOnly">
+                            <app-fish-species-picker
+                                placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                width="320px"
+                                [compact]="true"
+                                [resetOnSelect]="true"
+                                (speciesSelected)="addFishFromCatalog($event)"
+                            ></app-fish-species-picker>
                             <p-button label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (onClick)="addProduct()"></p-button>
                         </div>
                     </div>

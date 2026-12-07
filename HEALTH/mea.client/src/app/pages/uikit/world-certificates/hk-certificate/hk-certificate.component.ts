@@ -2,7 +2,7 @@ import { ReplacementBannerComponent } from '@/shared/components/replacement-bann
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { ButtonModule } from 'primeng/button';
@@ -27,6 +27,9 @@ import { ConfirmPasswordDialogComponent } from '@/shared/components/confirm-pass
 import { TooltipModule } from 'primeng/tooltip';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-hk-certificate',
@@ -44,7 +47,7 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
         RadioButton,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './hk-certificate.component.html',
     styleUrls: ['./hk-certificate.component.css', '../certificate-print.css']
@@ -246,6 +249,33 @@ export class HkCertificateComponent implements OnInit {
     removeProduct(index: number): void {
         if (this.products.length > 1) {
             this.products.removeAt(index);
+        }
+    }
+
+    getProductControl(index: number, field: string): FormControl {
+        return this.products.at(index).get(field) as FormControl;
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.products.at(index);
+        if (!row) return;
+        row.patchValue({
+            description: species.commonName,
+            species: species.scientificName
+        });
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const emptyRow = this.products.controls.find(
+            (ctrl) => !String(ctrl.get('description')?.value || '').trim() && !String(ctrl.get('species')?.value || '').trim()
+        );
+        if (emptyRow) {
+            emptyRow.patchValue({
+                description: species.commonName,
+                species: species.scientificName
+            });
+        } else {
+            this.addProduct(species.commonName, species.scientificName);
         }
     }
 
