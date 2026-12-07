@@ -113,8 +113,8 @@
                         <app-certificate-qr
                             [refNumber]="form.get('referenceNo')?.value || refNumber || ''"
                             [certificateRequestId]="certificateRequestId"
-                            [consignor]="form.get('consignorNameAddress')?.value"
-                            [consignee]="form.get('consigneeNameAddress')?.value"
+                            [consignor]="(form.get('consignorName')?.value || '') + (form.get('consignorAddress')?.value ? ', ' + form.get('consignorAddress')?.value : '')"
+                            [consignee]="(form.get('consigneeName')?.value || '') + (form.get('consigneeAddress')?.value ? ', ' + form.get('consigneeAddress')?.value : '')"
                             [destination]="'Taiwan'"
                             [viewOnly]="viewOnly"
                             [size]="68"
@@ -521,7 +521,7 @@
                         <app-certificate-qr
                             [refNumber]="form.get('qualityDocumentReferenceNo')?.value || form.get('referenceNo')?.value || refNumber || ''"
                             [certificateRequestId]="certificateRequestId"
-                            [consignor]="form.get('qualityEstablishmentName')?.value || form.get('consignorNameAddress')?.value"
+                            [consignor]="form.get('qualityEstablishmentName')?.value || form.get('consignorName')?.value"
                             [destination]="'Taiwan'"
                             [viewOnly]="viewOnly"
                             [size]="68"
