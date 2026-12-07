@@ -351,8 +351,24 @@
                                 <tbody formArrayName="products">
                                     <tr *ngFor="let p of products.controls; let i = index" [formGroupName]="i">
                                         <td><textarea pInputTextarea formControlName="hsCode" rows="1" [autoResize]="true" class="my-tinp font-bold"></textarea></td>
-                                        <td><textarea pInputTextarea formControlName="description" rows="2" [autoResize]="true" class="my-tinp"></textarea></td>
-                                        <td><textarea pInputTextarea formControlName="scientificName" rows="2" [autoResize]="true" class="my-tinp italic"></textarea></td>
+                                        <td>
+                                            <app-fish-product-input
+                                                formControlName="description"
+                                                valueFormat="common"
+                                                inputClass="my-tinp"
+                                                placeholder="Select or type product..."
+                                                (speciesSelected)="onFishRowSelected(i, $event)"
+                                            ></app-fish-product-input>
+                                        </td>
+                                        <td>
+                                            <app-fish-product-input
+                                                formControlName="scientificName"
+                                                valueFormat="scientific"
+                                                inputClass="my-tinp italic"
+                                                placeholder="Scientific name..."
+                                                (speciesSelected)="onFishRowSelected(i, $event)"
+                                            ></app-fish-product-input>
+                                        </td>
                                         <td><textarea pInputTextarea formControlName="batchCode" rows="2" [autoResize]="true" class="my-tinp"></textarea></td>
                                         <td><textarea pInputTextarea formControlName="numberOfPackages" rows="1" [autoResize]="true" class="my-tinp text-center"></textarea></td>
                                         <td><textarea pInputTextarea formControlName="netWeight" rows="1" [autoResize]="true" class="my-tinp text-right"></textarea></td>
@@ -371,7 +387,14 @@
                                 </tfoot>
                             </table>
 
-                            <div class="print-hide my-mt4" *ngIf="!viewOnly">
+                            <div class="print-hide my-mt4 flex flex-wrap items-center gap-2" *ngIf="!viewOnly">
+                                <app-fish-species-picker
+                                    placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                    width="320px"
+                                    [compact]="true"
+                                    [resetOnSelect]="true"
+                                    (speciesSelected)="addFishFromCatalog($event)"
+                                ></app-fish-species-picker>
                                 <button pButton label="Add Product Row" icon="pi pi-plus" class="p-button-secondary p-button-sm" (click)="addProduct()"></button>
                             </div>
                         </div>
@@ -412,7 +435,7 @@
                             <div class="my-attest-block">
                                 <p class="my-attest-p"><span class="my-alpha">a)</span> Fishery and aquaculture products have been caught and handled in accordance with health and hygiene requirements laid down in the Fish Products (Export) Regulation 1998 of Sri Lanka;</p>
                                 <p class="my-attest-p"><span class="my-alpha">b)</span> Fishery and/or aquaculture products were landed, handled, packaged, prepared, processed, frozen, stored and transported in a hygienic – sanitary way in establishments officially approved by the competent health authority, in compliance with the organoleptic, parasitological, chemical, virological or microbiological criteria of the exporting country and under conditions at least equivalent to the Standards and Codes of Practice established in the Codex Alimentarius ;</p>
-                                <p class="my-attest-p"><span class="my-alpha">c)</span> Fishery and / or aquaculture products were processed under sanitary conditions in approved establishments based on Good Manufacturing Practices (GMP), Sanitation Standard Operating Procedures (SOPs) and the Hazard Analysis and Critical Control Point(HACCP), with systematic verification by the Competent Authority;</p>
+                                <p class="my-attest-p"><span class="my-alpha">c)</span> Fishery and / or aquaculture products were processed under sanitary conditions in approved establishments based on Good Manufacturing Practices (GMP), Sanitation Standard Operating Procedures (SOPs) and the Hazard Analysis and Critical Control Point (HACCP), with systematic verification by the Competent Authority;</p>
                                 <p class="my-attest-p"><span class="my-alpha">d)</span> This consignment of fish and fishery products meets all the quality and safety requirements stipulated by the Fish Products (Export) Regulation 1998 of Sri Lanka and are in compliance with organoleptic and microbiological criteria of the said regulations and where aquacultured products are concerned such products are subjected to a national aquaculture chemical residue monitoring programme in accordance with the Aquaculture (Monitoring of Residues) Regulation 2002 of Sri Lanka and therefore, fit for human consumption;</p>
                                 <p class="my-attest-p"><span class="my-alpha">e)</span> The material used for packaging meets the food safety requirements stipulated in the national fish products export regulations;</p>
                                 <p class="my-attest-p"><span class="my-alpha">f)</span> The cargo to be exported has a printed identification which certifies that these products come from the establishment stated in this certificate and is labeled correctly.</p>
@@ -572,7 +595,13 @@
                         </thead>
                         <tbody formArrayName="qualityProducts">
                             <tr *ngFor="let p of qualityProducts.controls; let i = index" [formGroupName]="i">
-                                <td><textarea pInputTextarea formControlName="productName" rows="4" [autoResize]="true" class="my-q-tinp font-bold uppercase"></textarea></td>
+                                <td>
+                                    <app-fish-product-input
+                                        formControlName="productName"
+                                        inputClass="my-q-tinp font-bold"
+                                        placeholder="Select or type product..."
+                                    ></app-fish-product-input>
+                                </td>
                                 <td><textarea pInputTextarea formControlName="productType" rows="4" [autoResize]="true" class="my-q-tinp font-bold uppercase"></textarea></td>
                                 <td><textarea pInputTextarea formControlName="testResults" rows="8" [autoResize]="true" class="my-q-tinp uppercase"></textarea></td>
                                 <td><textarea pInputTextarea formControlName="lotCode" rows="4" [autoResize]="true" class="my-q-tinp font-bold uppercase"></textarea></td>
@@ -594,7 +623,14 @@
                         </tfoot>
                     </table>
 
-                    <div class="print-hide my-mt2" *ngIf="!viewOnly">
+                    <div class="print-hide my-mt2 flex flex-wrap items-center gap-2" *ngIf="!viewOnly">
+                        <app-fish-species-picker
+                            placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                            width="320px"
+                            [compact]="true"
+                            [resetOnSelect]="true"
+                            (speciesSelected)="addQualityFishFromCatalog($event)"
+                        ></app-fish-species-picker>
                         <button pButton label="Add Row" icon="pi pi-plus" class="p-button-secondary p-button-sm" (click)="addQualityProduct()"></button>
                     </div>
                 </div>

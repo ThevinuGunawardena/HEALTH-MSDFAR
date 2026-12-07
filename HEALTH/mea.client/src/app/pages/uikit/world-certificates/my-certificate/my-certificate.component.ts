@@ -21,6 +21,9 @@ import { CertificateQrComponent } from '@/shared/components/certificate-qr/certi
 import { CertificateRequestService, MyCertificateView, VetFormFieldResponse } from 'src/app/pages/service/certificate-request.service';
 import { TableModule } from 'primeng/table';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 @Component({
     selector: 'app-my-certificate',
@@ -39,7 +42,7 @@ import { toLocalISOString } from '@/shared/utils/date-utils';
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './my-certificate.component.html',
     styleUrls: ['./my-certificate.component.css', '../certificate-print.css']
@@ -561,20 +564,20 @@ export class MyCertificateComponent implements OnInit {
         return (this.form.get('products') as FormArray).getRawValue() ?? [];
     }
 
-    createProductRow(): FormGroup {
+    createProductRow(data?: { hsCode?: string; description?: string; scientificName?: string; batchCode?: string; numberOfPackages?: string; netWeight?: string }): FormGroup {
         return this.fb.group({
-            hsCode: [''],
-            description: [''],
-            scientificName: [''],
-            batchCode: [''],
-            numberOfPackages: [''],
-            netWeight: ['']
+            hsCode: [data?.hsCode || ''],
+            description: [data?.description || ''],
+            scientificName: [data?.scientificName || ''],
+            batchCode: [data?.batchCode || ''],
+            numberOfPackages: [data?.numberOfPackages || ''],
+            netWeight: [data?.netWeight || '']
         });
     }
 
-    createQualityProductRow(): FormGroup {
+    createQualityProductRow(data?: { productName?: string }): FormGroup {
         return this.fb.group({
-            productName: [''],
+            productName: [data?.productName || ''],
             productType: [''],
             testResults: [''],
             lotCode: [''],
@@ -582,6 +585,48 @@ export class MyCertificateComponent implements OnInit {
             numberOfBoxes: [''],
             lotWeight: ['']
         });
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.products.at(index);
+        if (!row) return;
+        const patch: any = {
+            description: species.commonName,
+            scientificName: species.scientificName
+        };
+        if (species.hsCode) {
+            patch.hsCode = species.hsCode;
+        }
+        row.patchValue(patch);
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const emptyIdx = this.products.controls.findIndex(
+            (ctrl) => !String(ctrl.get('description')?.value || '').trim() && !String(ctrl.get('scientificName')?.value || '').trim()
+        );
+        if (emptyIdx >= 0) {
+            this.onFishRowSelected(emptyIdx, species);
+        } else {
+            this.products.push(
+                this.createProductRow({
+                    hsCode: species.hsCode || '',
+                    description: species.commonName,
+                    scientificName: species.scientificName
+                })
+            );
+        }
+    }
+
+    addQualityFishFromCatalog(species: FishSpeciesItem): void {
+        const formatted = formatFishAttachmentName(species);
+        const emptyRow = this.qualityProducts.controls.find(
+            (ctrl) => !String(ctrl.get('productName')?.value || '').trim()
+        );
+        if (emptyRow) {
+            emptyRow.patchValue({ productName: formatted });
+        } else {
+            this.qualityProducts.push(this.createQualityProductRow({ productName: formatted }));
+        }
     }
 
     addProductRow(): void {
