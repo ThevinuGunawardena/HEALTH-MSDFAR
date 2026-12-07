@@ -703,7 +703,7 @@
                 <tr>
                     <td class="p-2 border border-black align-top" colspan="2">
                         <span class="font-bold block">3. Competent Authority:</span>
-                        <input pInputText formControlName="competentAuthority" class="w-full font-bold uppercase-text text-2xs" />
+                        <textarea pInputTextarea formControlName="competentAuthority" rows="1" [autoResize]="true" class="w-full font-bold uppercase-text text-2xs"></textarea>
                     </td>
                 </tr>
                 <tr>
@@ -719,7 +719,7 @@
                     </td>
                     <td class="p-2 border border-black align-top">
                         <span class="font-bold block">6. Country of Destination:</span>
-                        <input pInputText formControlName="countryOfDestination" class="w-full font-bold uppercase-text" />
+                        <textarea pInputTextarea formControlName="countryOfDestination" rows="1" [autoResize]="true" class="w-full font-bold uppercase-text"></textarea>
                         <span class="text-3xs text-slate-500 font-mono">ISO: {{ form.get('countryOfDestinationISO')?.value }}</span>
                     </td>
                 </tr>
@@ -739,7 +739,7 @@
                         <div class="grid grid-cols-3 gap-2 mt-1">
                             <div>
                                 <span class="text-3xs font-semibold block">Description / Commodity:</span>
-                                <input pInputText formControlName="itemName" class="w-full font-bold uppercase-text" />
+                                <textarea pInputTextarea formControlName="itemName" rows="1" [autoResize]="true" class="w-full font-bold uppercase-text"></textarea>
                             </div>
                             <div>
                                 <span class="text-3xs font-semibold block">No. of Packages:</span>
