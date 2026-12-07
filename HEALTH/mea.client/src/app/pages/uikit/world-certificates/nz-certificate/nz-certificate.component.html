@@ -293,10 +293,10 @@
                                 <td class="nz-td p-0" colspan="4">
                                     <table class="nz-product-grid">
                                         <colgroup>
-                                            <col style="width: 25%;" />
-                                            <col style="width: 30%;" />
-                                            <col style="width: 15%;" />
-                                            <col style="width: 15%;" />
+                                            <col style="width: 28%;" />
+                                            <col style="width: 27%;" />
+                                            <col style="width: 14%;" />
+                                            <col style="width: 16%;" />
                                             <col style="width: 15%;" />
                                             <col class="print-hide" style="width: 35px;" *ngIf="!viewOnly" />
                                         </colgroup>
@@ -313,16 +313,27 @@
                                         <tbody formArrayName="products">
                                             <tr *ngFor="let prod of products.controls; let i = index" [formGroupName]="i">
                                                 <td>
-                                                    <textarea pInputTextarea formControlName="productName" rows="2" [autoResize]="true" class="nz-cell-input font-bold uppercase"></textarea>
-                                                    <div class="text-2xs text-slate-500 mt-1">
+                                                    <app-fish-product-input
+                                                        formControlName="productName"
+                                                        inputClass="nz-cell-input font-bold"
+                                                        placeholder="Select or type fish product..."
+                                                        (speciesSelected)="onFishRowSelected(i, $event)"
+                                                    ></app-fish-product-input>
+                                                    <div class="print-show text-2xs text-slate-500 mt-1">
                                                         (Date of production: {{ prod.get('productionDate')?.value | date: 'dd/MM/yyyy' }})
                                                     </div>
-                                                    <div class="print-hide mt-1">
-                                                        <p-datepicker formControlName="productionDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" placeholder="Prod Date" styleClass="w-full text-xs"></p-datepicker>
+                                                    <div class="print-hide mt-1 nz-prod-date-wrap">
+                                                        <p-datepicker formControlName="productionDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" placeholder="Prod Date" styleClass="nz-prod-datepicker"></p-datepicker>
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <textarea pInputTextarea formControlName="aquaticAnimalSpecies" rows="2" [autoResize]="true" class="nz-cell-input italic"></textarea>
+                                                    <app-fish-product-input
+                                                        formControlName="aquaticAnimalSpecies"
+                                                        valueFormat="scientific"
+                                                        inputClass="nz-cell-input italic"
+                                                        placeholder="Scientific name..."
+                                                        (speciesSelected)="onFishRowSelected(i, $event)"
+                                                    ></app-fish-product-input>
                                                 </td>
                                                 <td>
                                                     <input pInputText formControlName="numberOfPackages" (keypress)="onlyDigits($event)" inputmode="numeric" type="number" class="nz-cell-input text-center" />
@@ -348,7 +359,14 @@
                                             </tr>
                                         </tfoot>
                                     </table>
-                                    <div class="print-hide p-2 bg-slate-50 border-t border-slate-200" *ngIf="!viewOnly">
+                                    <div class="print-hide p-2 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center gap-2" *ngIf="!viewOnly">
+                                        <app-fish-species-picker
+                                            placeholder="+ Add Fish from List (Name / Scientific / HS Code)..."
+                                            width="320px"
+                                            [compact]="true"
+                                            [resetOnSelect]="true"
+                                            (speciesSelected)="addFishFromCatalog($event)"
+                                        ></app-fish-species-picker>
                                         <button pButton label="Add Product Row" icon="pi pi-plus" size="small" [outlined]="true" (click)="addProduct()"></button>
                                     </div>
                                 </td>
@@ -836,7 +854,7 @@
                                             </div>
                                             <div class="nz-field-row border-t border-slate-300 pt-1 mt-1">
                                                 <span class="nz-field-label">Date</span>
-                                                <span class="font-bold text-xs">{{ form.get('signatureDate')?.value | date: 'dd/MM/yyyy' }}</span>
+                                                <span class="print-show font-bold text-xs">{{ form.get('signatureDate')?.value | date: 'dd/MM/yyyy' }}</span>
                                                 <div class="print-hide ml-2">
                                                     <p-datepicker formControlName="signatureDate" [showIcon]="true" appendTo="body" dateFormat="dd/mm/yy" styleClass="text-xs"></p-datepicker>
                                                 </div>

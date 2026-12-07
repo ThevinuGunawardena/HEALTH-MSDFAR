@@ -25,6 +25,9 @@ import { UserService, User } from '@/pages/service/user.service';
 import { ConfirmPasswordDialogComponent } from '@/shared/components/confirm-password-dialog/confirm-password-dialog.component';
 import { CertificateQrComponent } from '@/shared/components/certificate-qr/certificate-qr.component';
 import { toLocalISOString } from '@/shared/utils/date-utils';
+import { FishSpeciesPickerComponent } from '@/shared/components/fish-species-picker/fish-species-picker.component';
+import { FishProductInputComponent } from '@/shared/components/fish-product-input/fish-product-input.component';
+import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export interface NzDeletions {
     c3?: boolean;
@@ -79,7 +82,7 @@ export interface NzDeletions {
         Select,
         TooltipModule,
         ConfirmPasswordDialogComponent,
-        CertificateQrComponent, ReplacementBannerComponent],
+        CertificateQrComponent, ReplacementBannerComponent, FishSpeciesPickerComponent, FishProductInputComponent],
     providers: [MessageService],
     templateUrl: './nz-certificate.component.html',
     styleUrls: ['./nz-certificate.component.css', '../certificate-print.css']
@@ -450,7 +453,7 @@ export class NzCertificateComponent implements OnInit {
 
         const sampleProducts = [
             {
-                productName: 'FROZEN YELLOW FIN TUNA (Thunnus albacares)',
+                productName: 'FROZEN YELLOWFIN TUNA (Thunnus albacares)',
                 aquaticAnimalSpecies: 'Thunnus albacares',
                 productionDate: new Date(),
                 numberOfPackages: 15,
@@ -458,7 +461,7 @@ export class NzCertificateComponent implements OnInit {
                 hsCode: '0303.42.00'
             },
             {
-                productName: 'FROZEN SWORD FISH (Xiphias gladius)',
+                productName: 'FROZEN SWORDFISH (Xiphias gladius)',
                 aquaticAnimalSpecies: 'Xiphias gladius',
                 productionDate: new Date(),
                 numberOfPackages: 10,
@@ -663,19 +666,49 @@ export class NzCertificateComponent implements OnInit {
         }
     }
 
-    createProductRow(): FormGroup {
+    createProductRow(data?: { productName?: string; aquaticAnimalSpecies?: string; hsCode?: string }): FormGroup {
         return this.fb.group({
-            productName: [''],
-            aquaticAnimalSpecies: [''],
+            productName: [data?.productName || ''],
+            aquaticAnimalSpecies: [data?.aquaticAnimalSpecies || ''],
             productionDate: [new Date()],
             numberOfPackages: [''],
             netWeightKg: [''],
-            hsCode: ['']
+            hsCode: [data?.hsCode || '']
         });
     }
 
     addProduct(): void {
         this.products.push(this.createProductRow());
+    }
+
+    onFishRowSelected(index: number, species: FishSpeciesItem): void {
+        const row = this.products.at(index);
+        if (!row) return;
+        const patch: any = {
+            productName: formatFishAttachmentName(species),
+            aquaticAnimalSpecies: species.scientificName
+        };
+        if (species.hsCode) {
+            patch.hsCode = species.hsCode;
+        }
+        row.patchValue(patch);
+    }
+
+    addFishFromCatalog(species: FishSpeciesItem): void {
+        const emptyIdx = this.products.controls.findIndex(
+            (ctrl) => !String(ctrl.get('productName')?.value || '').trim() && !String(ctrl.get('aquaticAnimalSpecies')?.value || '').trim()
+        );
+        if (emptyIdx >= 0) {
+            this.onFishRowSelected(emptyIdx, species);
+        } else {
+            this.products.push(
+                this.createProductRow({
+                    productName: formatFishAttachmentName(species),
+                    aquaticAnimalSpecies: species.scientificName,
+                    hsCode: species.hsCode || ''
+                })
+            );
+        }
     }
 
     removeProduct(index: number): void {
