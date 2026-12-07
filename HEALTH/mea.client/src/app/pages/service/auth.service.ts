@@ -130,7 +130,11 @@ export class AuthService {
 
         try {
             const payload = JSON.parse(atob(token.split('.')[1]));
-            return payload.role || '';
+            const rawRole = payload.role;
+            if (Array.isArray(rawRole)) {
+                return String(rawRole[0] || '');
+            }
+            return String(rawRole || '');
         } catch (error) {
             return '';
         }
