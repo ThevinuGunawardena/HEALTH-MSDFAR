@@ -30,13 +30,13 @@ import { FishProductInputComponent } from '@/shared/components/fish-product-inpu
 import { FishSpeciesItem, formatFishAttachmentName } from '@/shared/fish-species-catalog';
 
 export const DEFAULT_UA_PRODUCTS = [
-    { species: 'Y/F TUNA( (Thunnus albacares)', netWeight: '', numberOfPackaging: '' },
-    { species: 'RED MULLET(Parupeneus indicus)', netWeight: '', numberOfPackaging: '' },
-    { species: 'MAHI MAHI(Coryphaena hippurus)', netWeight: '', numberOfPackaging: '' },
-    { species: 'RED SNAPPER( Lutjanus sp)', netWeight: '', numberOfPackaging: '' },
-    { species: 'PARROT FISH( Scarus sp)', netWeight: '', numberOfPackaging: '' },
+    { species: 'YELLOWFIN TUNA (Thunnus albacares)', netWeight: '', numberOfPackaging: '' },
+    { species: 'RED MULLET (Parupeneus indicus)', netWeight: '', numberOfPackaging: '' },
+    { species: 'MAHI MAHI (Coryphaena hippurus)', netWeight: '', numberOfPackaging: '' },
+    { species: 'RED SNAPPER (Lutjanus sp.)', netWeight: '', numberOfPackaging: '' },
+    { species: 'PARROTFISH (Scarus sp.)', netWeight: '', numberOfPackaging: '' },
     { species: 'COBIA (Rachycentron canadum)', netWeight: '', numberOfPackaging: '' },
-    { species: 'BLUBBER LIP SNAPPER (Lutjanus rivulatus)', netWeight: '', numberOfPackaging: '' },
+    { species: 'BLUBBERLIP SNAPPER (Lutjanus rivulatus)', netWeight: '', numberOfPackaging: '' },
     { species: 'SPOTTED GROUPER (Epinephelus malabaricus)', netWeight: '', numberOfPackaging: '' },
     { species: 'SCAMPI (Macrobrachium rosenbergii)', netWeight: '', numberOfPackaging: '' },
     { species: 'BLUE CRAB (Portunus pelagicus)', netWeight: '', numberOfPackaging: '' }
