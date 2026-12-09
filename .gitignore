@@ -36,6 +36,8 @@ Generated_Code/
 **/.local/
 .nuget/
 **/.nuget/
+.aspnet/
+**/.aspnet/
 Library/
 **/Library/
 
